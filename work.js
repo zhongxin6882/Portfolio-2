@@ -131,7 +131,12 @@ projects.push({
   image: eternAIAssets + '01.webp',
   remote: eternAIAssets + '01.webp',
   openingVideo: eternAIAssets + 'demo.mp4',
-  gallery: Array.from({length: 28}, (_, i) => eternAIAssets + String(i + 1).padStart(2, '0') + '.webp'),
+  gallery: Array.from({length: 28}, (_, i) => {
+    const page = i + 1;
+    const src = eternAIAssets + String(page).padStart(2, '0') + '.webp';
+    const revision = {23: '4ed7fba7f846', 24: '8f72d391d85c'}[page];
+    return revision ? src + '?v=' + revision : src;
+  }),
   theme: 'white'
 });
 projects.forEach((p,i)=>p.number=i+1);
