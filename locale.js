@@ -20,6 +20,9 @@
   const zh = {
     'Theme':'主题', 'Gray':'灰色', 'Black':'黑色', 'White':'白色',
 
+    'Visual Identity':'品牌视觉识别',
+    'A visual identity system for Etern AI, covering the logo, color, typography, brand character and digital applications.':'Etern AI 品牌视觉识别系统，涵盖标志、色彩、字体、品牌角色和数字端应用。',
+
     'POP VISUAL STORIES':'波普视觉故事', 'Illustration & Brand Design':'插画与品牌设计',
     'A pop-art visual portfolio featuring illustration, brand identities, posters and campaign applications.':'波普风格视觉作品集，涵盖插画、品牌视觉、海报与活动应用。',
     'KUNLUN':'昆仑', 'Product Design':'产品设计',

@@ -120,6 +120,20 @@ const visibleProjects = new Set(['XIAOLU TENNIS', 'JINGWUTONG APP', 'LOW-ALTITUD
 for (let i = projects.length - 1; i >= 0; i--) {
   if (!visibleProjects.has(projects[i].name)) projects.splice(i, 1);
 }
+const eternAIAssets = 'assets/work/etern-ai/';
+projects.push({
+  name: 'Etern AI',
+  type: 'Visual Identity',
+  date: '',
+  description: 'A visual identity system for Etern AI, covering the logo, color, typography, brand character and digital applications.',
+  role: '',
+  awards: '',
+  image: eternAIAssets + '01.webp',
+  remote: eternAIAssets + '01.webp',
+  openingVideo: eternAIAssets + 'demo.mp4',
+  gallery: Array.from({length: 28}, (_, i) => eternAIAssets + String(i + 1).padStart(2, '0') + '.webp'),
+  theme: 'white'
+});
 projects.forEach((p,i)=>p.number=i+1);
 // 右侧索引卡片的配色 chips，12 组，按 i % 12 循环取用。
 const palettes=[['#090f25','#f5f1db','#075ad8'],['#14151e','#d9d7ed','#8a72e9'],['#c83e35','#e3ddd3','#ffac51'],['#332c25','#efe5d4','#90a2a6'],['#251e22','#e5b59b','#dc6058'],['#d453cc','#f4e2f3','#7e319d'],['#d9d5d3','#4a3b53','#ec9d48'],['#4236ce','#f1f1ee','#111'],['#e5c2b0','#24201e','#cf4660'],['#ef6b83','#10264e','#e8dbca'],['#071b5c','#d45c7c','#f0a760'],['#b9c7bf','#26201d','#bb5248']];
@@ -284,7 +298,10 @@ function openDetail(i){
   detail.classList.toggle('urban-air', Boolean(p.urbanAir)); detail.classList.add('reference-detail'); document.body.style.overflow='hidden';
   detail.classList.toggle('reference-detail-wide', Boolean(p.gallery));
   let media;
-  if(p.gallery) media=p.gallery.map(src=>({type:'image',src}));
+  if(p.gallery){
+    media=p.gallery.map(src=>({type:'image',src}));
+    if(p.openingVideo) media.unshift({type:'video',src:p.openingVideo,poster:p.image});
+  }
   else if(p.jingwutong) media=Array.from({length:18},(_,n)=>({type:'image',src:`assets/work/jingwutong/${n+1}.webp`}));
   else if(p.neonHound) media=Array.from({length:16},(_,n)=>({type:'image',src:`assets/work/neon-hound/${String(n+1).padStart(2,'0')}.webp`}));
   else if(p.urbanAir){
@@ -362,13 +379,17 @@ function openDetail(i){
 const imageViewer=document.createElement('dialog');
 imageViewer.className='work-image-viewer';
 imageViewer.setAttribute('aria-label','作品图片查看器');
-imageViewer.innerHTML=`<div class="work-viewer-top"><span>WORK / PROJECT</span><button type="button" data-close aria-label="关闭">CLOSE ×</button></div><div class="work-viewer-stage"><img alt=""></div><button type="button" class="work-viewer-prev" aria-label="上一张">← PREVIOUS</button><button type="button" class="work-viewer-next" aria-label="下一张">NEXT →</button><div class="work-viewer-bottom"><span class="work-viewer-title"></span><div class="work-viewer-tools"><button type="button" data-out aria-label="缩小">−</button><button type="button" data-reset aria-label="重置缩放">100%</button><button type="button" data-in aria-label="放大">+</button><span class="work-viewer-count" aria-live="polite"></span></div></div>`;
+imageViewer.innerHTML=`<div class="work-viewer-top"><button type="button" data-close aria-label="关闭">CLOSE ×</button></div><div class="work-viewer-stage"><img alt=""></div><button type="button" class="work-viewer-prev" aria-label="上一张">PREVIOUS</button><button type="button" class="work-viewer-next" aria-label="下一张">NEXT</button><div class="work-viewer-bottom"><span class="work-viewer-title"></span><div class="work-viewer-tools"><button type="button" data-out aria-label="缩小">−</button><button type="button" data-in aria-label="放大">+</button><span class="work-viewer-count" aria-live="polite"></span></div></div>`;
 document.body.append(imageViewer);
 let viewerImages=[], viewerIndex=0, viewerScale=1, viewerTrigger=null;
 const viewerImage=imageViewer.querySelector('.work-viewer-stage img');
 const viewerStage=imageViewer.querySelector('.work-viewer-stage');
 function setViewerScale(scale){
-  if(viewerScale===1) viewerImage.dataset.fitWidth=viewerImage.getBoundingClientRect().width;
+  if(viewerScale===1&&scale>1){
+    const fitWidth=viewerImage.getBoundingClientRect().width;
+    if(!viewerImage.naturalWidth||!fitWidth) return;
+    viewerImage.dataset.fitWidth=fitWidth;
+  }
   viewerScale=Math.max(1,Math.min(4,scale));
   viewerImage.style.transform='';
   viewerImage.style.maxWidth=viewerScale===1?'100%':'none';
@@ -376,7 +397,6 @@ function setViewerScale(scale){
   viewerImage.style.width=viewerScale===1?'':`${viewerImage.dataset.fitWidth*viewerScale}px`;
   viewerStage.classList.toggle('is-zoomed',viewerScale>1);
   viewerImage.style.cursor=viewerScale>1?'zoom-out':'zoom-in';
-  imageViewer.querySelector('[data-reset]').textContent=`${Math.round(viewerScale*100)}%`;
 }
 function renderImageViewer(){
   const image=viewerImages[viewerIndex];
@@ -399,7 +419,6 @@ imageViewer.querySelector('.work-viewer-prev').addEventListener('click',()=>chan
 imageViewer.querySelector('.work-viewer-next').addEventListener('click',()=>changeViewerImage(1));
 imageViewer.querySelector('[data-in]').addEventListener('click',()=>setViewerScale(viewerScale+.5));
 imageViewer.querySelector('[data-out]').addEventListener('click',()=>setViewerScale(viewerScale-.5));
-imageViewer.querySelector('[data-reset]').addEventListener('click',()=>setViewerScale(1));
 viewerImage.addEventListener('click',()=>setViewerScale(viewerScale===1?2:1));
 imageViewer.addEventListener('click',event=>{if(event.target===imageViewer)imageViewer.close()});
 imageViewer.addEventListener('close',()=>{setViewerScale(1);viewerTrigger?.focus({preventScroll:true})});
