@@ -94,7 +94,7 @@ projects.push({
   role:'', awards:'', image:'assets/work/neon-hound/cover-white.webp',
   remote:'assets/work/neon-hound/cover-white.webp', neonHound:true, theme:'black'
 });
-const kunlunCover = updatedCover('kunlun', '9f11544aabb8');
+const kunlunCover = updatedCover('kunlun', 'b7bc116e5cb5');
 projects.push({
   name:'KUNLUN', type:'Product Design', date:'2022',
   description:'A smart-city visual intelligence platform and its product design system.',
@@ -124,7 +124,7 @@ const visibleProjects = new Set(['XIAOLU TENNIS', 'JINGWUTONG APP', 'LOW-ALTITUD
 for (let i = projects.length - 1; i >= 0; i--) {
   if (!visibleProjects.has(projects[i].name)) projects.splice(i, 1);
 }
-const eternAICover = 'assets/work/etern-ai/cover.webp?v=4014948dbe9b';
+const eternAICover = 'assets/work/etern-ai/cover.webp?v=3446cfec04a3';
 const eternAIAsset = file => `assets/work/etern-ai/${file}?v=b388997406ef`;
 projects.push({
   name: 'Etern AI',
@@ -139,6 +139,22 @@ projects.push({
   gallery: Array.from({length: 32}, (_, i) =>
     eternAIAsset(String(i + 1).padStart(2, '0') + '.webp')),
   theme: 'white'
+});
+// Display order is independent of project insertion order and gallery numbering.
+// Tone first, then related disciplines, then stable editorial rank.
+const presentation = {
+  'Etern AI': [0, 0, 0], 'YOUNG READING': [0, 1, 0],
+  'ISLE 海屿': [0, 0, 1], 'NEON HOUND': [0, 2, 0],
+  'XIAOLU TENNIS': [1, 2, 0], 'POP VISUAL STORIES': [1, 3, 0],
+  'KUNLUN': [2, 0, 0], 'SMART CITY VISION': [2, 0, 1],
+  'JINGWUTONG APP': [2, 1, 0], 'LOW-ALTITUDE DIGITAL TWIN': [2, 2, 0]
+};
+const displayOrder = project => project.displayOrder ?? presentation[project.name]
+  ?? [project.theme === 'black' ? 2 : 0, 4, 0];
+projects.sort((a, b) => {
+  const left = displayOrder(a), right = displayOrder(b);
+  return left[0] - right[0] || left[1] - right[1] || left[2] - right[2]
+    || a.name.localeCompare(b.name);
 });
 projects.forEach((p,i)=>p.number=i+1);
 // 右侧索引卡片的配色 chips，12 组，按 i % 12 循环取用。
@@ -465,10 +481,10 @@ if (loader) {
         clearProps: 'opacity,visibility,transform'
       });
     }
-    timeline.fromTo(['.work-info', '.work-index'], { autoAlpha: 0 }, {
-      autoAlpha: 1, duration: .30, stagger: .06, ease: 'power2.out',
-      clearProps: 'opacity,visibility'
-    }, desktopEntrance ? '-=.12' : '+=.04');
+    timeline.fromTo(['.work-info', '.work-index'], { autoAlpha: 0, y: 6 }, {
+      autoAlpha: 1, y: 0, duration: .26, stagger: .09, ease: 'power2.out',
+      clearProps: 'opacity,visibility,transform'
+    }, desktopEntrance ? '-=.06' : '+=.04');
 
     loader.classList.add('is-done');
     const curtain = loader.getAnimations().find(animation => animation.transitionProperty === 'transform');

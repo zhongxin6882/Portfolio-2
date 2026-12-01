@@ -27,6 +27,15 @@ async function open(viewport, noWebGL = false) {
   return page;
 }
 
+async function selectProject(page, path) {
+  const index = await page.locator('.work-card img').evaluateAll((images, path) =>
+    images.findIndex(image => image.src.includes(path)), path);
+  assert(index >= 0, 'Project not found: ' + path);
+  await page.evaluate(index => window.dispatchEvent(new CustomEvent('work:quick-switch', { detail: { index } })), index);
+  await page.waitForFunction(index => document.querySelector('#work-number')?.textContent === String(index + 1).padStart(2, '0'), index);
+  await page.waitForFunction(index => Math.abs(window.__portfolioWorkPaper21.state().position - index) < .03, index);
+}
+
 async function ready(page, engine) {
   await page.waitForFunction(() => document.body.classList.contains('work-paper-ready') &&
     window.__portfolioWorkPaper21?.state().loaded >= 3, null, { timeout: 30000 });
@@ -72,7 +81,8 @@ try {
       await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '10');
       for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowUp');
       await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '05');
-      const cover = page.locator('.work-card img').nth(4);
+      await selectProject(page, '/neon-hound/');
+      const cover = page.locator('.work-card img[src*="/neon-hound/"]');
       const coverInfo = await cover.evaluate(async img => {
         await img.decode();
         return {src: img.currentSrc, width: img.naturalWidth, height: img.naturalHeight};
@@ -115,15 +125,14 @@ try {
       await page.keyboard.press('Escape');
       assert(await page.locator('#work-detail').isHidden(), 'Project detail did not close');
 
-      await page.keyboard.press('ArrowUp');
-      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '04');
+      await selectProject(page, '/smart-city-vision/');
       for (const project of ['xiaolu-tennis', 'kunlun', 'smart-city-vision', 'isle', 'young-reading', 'pop-visual', 'etern-ai']) {
         const coverPath = `assets/work/${project}/${project === 'young-reading' ? 'revised/' : ''}cover.webp`;
         const cover = await page.locator(`.work-card img[src="${coverPath}"], .work-card img[src^="${coverPath}?"]`).evaluate(async img => {
           await img.decode();
           return [img.naturalWidth, img.naturalHeight];
         });
-        assert.deepEqual(cover, [1420, 1000], `Unexpected cover dimensions for ${project}`);
+        assert.deepEqual(cover, ['kunlun', 'etern-ai'].includes(project) ? [1494, 1052] : [1420, 1000], `Unexpected cover dimensions for ${project}`);
       }
       await page.locator('.work-paper-hotspot').click();
       await page.locator('#work-detail').waitFor({ state: 'visible' });
@@ -134,8 +143,7 @@ try {
       await cityImages.first().evaluate(img => img.decode());
       await page.keyboard.press('Escape');
       assert(await page.locator('#work-detail').isHidden(), 'Smart City Vision detail did not close');
-      await page.evaluate(() => window.dispatchEvent(new CustomEvent('work:quick-switch', {detail:{index:8}})));
-      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '09');
+      await selectProject(page, '/pop-visual/');
       await page.locator('.work-paper-hotspot').click();
       const popImages = page.locator('#work-detail .reference-gallery img');
       assert.deepEqual(await popImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
