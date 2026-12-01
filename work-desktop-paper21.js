@@ -31,7 +31,7 @@ function entranceBeat(d) {
   const phase = clamp((entrance.progress - lane * .04) / .38, 0, 1);
   const envelope = Math.sin(Math.PI * phase);
   const impulse = Math.sin(2 * Math.PI * phase) * envelope;
-  const terminal = ease(clamp(d, 0, 1)) * ease(clamp(3 - d, 0, 1));
+  const terminal = ease(clamp(d + 1, 0, 1)) * ease(clamp(3 - d, 0, 1));
   const returnPhase = clamp((entrance.progress - .53 - clamp(d - 1, 0, 1) * .04) / .22, 0, 1);
   const recoil = terminal * Math.sin(2 * Math.PI * returnPhase) * Math.sin(Math.PI * returnPhase);
   return impulse + recoil * .65;
@@ -56,26 +56,24 @@ const resting = {
   alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
 };
 if (progress >= 1) return resting;
-// A bending impulse runs down the deck before the selected card is extracted.
+// Every card unfolds on the same top-to-bottom spring, including the selected card.
 const lane = clamp(d + 4, 0, 8);
 const delay = lane * .04;
-const centerWeight = 1 - ease(clamp(a, 0, 1));
 const travel = clamp((progress - delay) / .38, 0, 1);
-const extraction = entranceSpring(clamp((progress - .79) / .21, 0, 1));
-const spread = gsap.utils.interpolate(entranceSpring(travel), extraction, centerWeight);
+const spread = entranceSpring(travel);
 return {
   ...resting,
-  x: gsap.utils.interpolate(d * -12, resting.x, spread),
-  y: gsap.utils.interpolate(-H * .18 + d * 12, resting.y, spread),
-  z: resting.z - centerWeight * 75 * (1 - extraction),
-  roll: gsap.utils.interpolate(d * 2, resting.roll, spread) + entranceBeat(d) * 3.5
+  x: gsap.utils.interpolate(d * -18, resting.x, spread),
+  y: gsap.utils.interpolate(-H * .05 + d * 36, resting.y, spread),
+  z: gsap.utils.interpolate(-40 - a * 16, resting.z, spread),
+  roll: gsap.utils.interpolate(d * 1.3, resting.roll, spread) + entranceBeat(d) * (a < .5 ? 1 : 3.5)
 };
 }
 function deform(d){
 const a=Math.abs(d),u=clamp((a-cfg.flat)/(.88-cfg.flat),0,1),flat=ease(u);
 const amp=reduce.matches?0:soft*Math.exp(-Math.max(0,a-.45)*.65)*flat;
 const beat = reduce.matches || entrance.progress >= 1 ? 0 : entranceBeat(d);
-const flex = beat * (a < .5 ? 1 - ease(clamp((entrance.progress - .72) / .07, 0, 1)) : 1);
+const flex = beat * (a < .5 ? .35 : 1);
 return {fold:.95*amp*.78+Math.abs(flex)*1.05,bend:.95*amp*19+flex*42,twist:.14*amp*.4*(skew.value<0?-1:1)+flex*.5,
 skew:reduce.matches?0:skew.value*Math.exp(-Math.max(0,a-.45)*.65)*flat,
 curl:reduce.matches?0:Math.pow(Math.sin(Math.PI*clamp(a,0,1)),1.1)*flat*(.62+.38*soft)+flex*.7,
@@ -101,7 +99,8 @@ for(let i=0;i<=12;i++){const v=-.5+i/12;for(const [x,y] of [[v,-.5],[v,.5],[-.5,
 return bottom>top?clamp((Math.min(H,bottom)-Math.max(0,top))/(bottom-top),0,1):0;
 }
 function fit(){for(const [key,d,goal] of [['top',-1,.70],['bottom',1,.45]]){let lo=.18,hi=1.10;for(let i=0;i<21;i++){let mid=(lo+hi)/2;cfg[key]=mid;if(exposure(d)>goal)lo=mid;else hi=mid;}cfg[key]=(lo+hi)/2;}}
-const order=d=>Math.abs(d)<.13?90:d>0?8+Math.min(d,4.2)*5:34+d*4;
+// Keep the selected card in the middle of the pile until its neighbors clear it.
+const order=d=>Math.abs(d)<.13?(entrance.progress<.54?20:90):d>0?8+Math.min(d,4.2)*5:34+d*4;
 let gl,uni,count=0,cpu=null;
 const VS='precision highp float;attribute vec2 ap,au;uniform vec2 uv,uo,us;uniform vec3 uc,ur;uniform float uf,ub,uw,ut,uk,ul,uh,ud;varying vec2 vt;varying float shade;const float PI=3.14159265;void main(){float x=ap.x,y=ap.y,axis=x+.11*y;float px=x*us.x,py=y*us.y,pz=0.;if(ub>.00001){px=(sin(ub*axis)/ub-.11*y)*us.x;pz=us.x*(1.-cos(ub*axis))/ub;}px+=y*us.x*uk*.015;float bow=sin(PI*(x+.5))*(.7+.3*cos(y*PI));pz+=uw*bow+ut*x*y*12.;float edge=ud>0.?x+.5:.5-x;float curve=edge*edge*(3.-2.*edge);px-=ul*ud*curve*13.5;pz+=ul*(33.*curve+4.*sin(PI*edge)*sin(PI*(y+.5)));py+=ul*4.*sin(PI*edge)*sin(PI*(y+.5));px+=py*uh;vec3 p=vec3(px,py,pz);float a=radians(ur.y),c=cos(a),s=sin(a);p.xz=mat2(c,-s,s,c)*p.xz;a=radians(ur.x);c=cos(a);s=sin(a);p.yz=mat2(c,s,-s,c)*p.yz;a=radians(ur.z);c=cos(a);s=sin(a);p.xy=mat2(c,s,-s,c)*p.xy;p+=uc;float f=uf/max(320.,uf-p.z);vec2 v=uo+p.xy*f;gl_Position=vec4(v.x/uv.x*2.-1.,1.-v.y/uv.y*2.,0.,1.);vt=au;shade=clamp(1.-.023*(ub/.6)*x-.065*ul*curve,.86,1.035);}';
 const FS='precision mediump float;uniform sampler2D tex;uniform float alpha;varying vec2 vt;varying float shade;void main(){vec4 v=texture2D(tex,vt);gl_FragColor=vec4(clamp(v.rgb*shade,0.,1.),v.a*alpha);}';
@@ -250,7 +249,7 @@ window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
   for (const { e } of layers) e.hidden = true;
   schedule();
   timeline.to(entrance, {
-    progress: 1, duration: 1.3, ease: 'none', onUpdate: schedule
+    progress: 1, duration: 1.2, ease: 'none', onUpdate: schedule
   });
   timeline.eventCallback('onComplete', () => {
     entranceRunning = false;
