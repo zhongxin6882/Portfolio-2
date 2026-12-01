@@ -23,9 +23,12 @@ document.body.append(hit,cursor);
 const flipHits=[-1,1].map(direction=>{const button=document.createElement('button');button.className='work-paper-hotspot-neighbor';button.type='button';button.hidden=true;document.body.append(button);return {button,direction}});
 hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
+const fallbackHeightRatio = .775;
 const entrance = { progress: 1 };
 let entranceRunning = false;
-function pose(d, progress = entrance.progress, includeNeighborHover = true){
+function pose(d, item, progress = entrance.progress, includeNeighborHover = true){
+const img = item?.img;
+const heightRatio = img?.naturalWidth ? img.naturalHeight / img.naturalWidth : fallbackHeightRatio;
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
 const x=(d===0?0:top?dx*t+far*15*cfg.spacing:-dx*t+lower*16*cfg.spacing)-(d>0?width()*.10*t:0); // Lower deck shifts left by 10% of a photo width.
@@ -35,7 +38,7 @@ const leaf=Math.sin(Math.PI*clamp(a,0,1));
 const lift = includeNeighborHover && !reduce.matches ? (top ? neighborHover.upper : neighborHover.lower) : 0;
 const floating = lift && lift * ease(clamp((a - .58) / .42, 0, 1)) * Math.pow(.62, Math.max(0, a - 1));
 const resting = {
-  x, y: y-(a<.72?hover.lift*13*(1-a/.72):0)+(top?8:-8)*floating, z: z+14*floating, w: width(), h: width()*.775,
+  x, y: y-(a<.72?hover.lift*13*(1-a/.72):0)+(top?8:-8)*floating, z: z+14*floating, w: width(), h: width()*heightRatio,
   pitch: cfg.depth*cfg.pitch*t+(top?1:-1)*17*leaf-(a<.72?hover.y*2.7:0),
   yaw: cfg.depth*cfg.yaw*t+(top?1:-1)*2.4*leaf+(a<.72?hover.x*3.3:0),
   roll: 1.05+(cfg.angle-1.05)*t-.8*floating, shear: cfg.shear*t,
@@ -74,8 +77,8 @@ a=p.roll*Math.PI/180;co=Math.cos(a);si=Math.sin(a);[px,py]=[co*px-si*py,si*px+co
 const q=cfg.focal/Math.max(320,cfg.focal-(pz+p.z));
 return {x:W*.489+(px+p.x)*q,y:H*.48+(py+p.y)*q};
 }
-function exposure(d){
-const p=pose(d,1,false),b=deform(d);let top=Infinity,bottom=-Infinity;
+function exposure(d, item){
+const p=pose(d,item,1,false),b=deform(d);let top=Infinity,bottom=-Infinity;
 for(let i=0;i<=12;i++){const v=-.5+i/12;for(const [x,y] of [[v,-.5],[v,.5],[-.5,v],[.5,v]]){const q=point(x,y,p,b);top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)}}
 return bottom>top?clamp((Math.min(H,bottom)-Math.max(0,top))/(bottom-top),0,1):0;
 }
@@ -110,8 +113,8 @@ for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,item.img);item.tex=t;
 }catch(e){console.warn('Work texture',e)}schedule();
 }
-function silhouette(d){
-const p=pose(d),b=deform(d),points=[],add=(x,y)=>{const q=point(x,y,p,b);points.push((q.x/W*100).toFixed(3)+'% '+(q.y/H*100).toFixed(3)+'%')};
+function silhouette(d,item){
+const p=pose(d,item),b=deform(d),points=[],add=(x,y)=>{const q=point(x,y,p,b);points.push((q.x/W*100).toFixed(3)+'% '+(q.y/H*100).toFixed(3)+'%')};
 for(let i=0;i<=10;i++)add(-.5+i/10,-.5);
 for(let i=1;i<=8;i++)add(.5,-.5+i/8);
 for(let i=9;i>=0;i--)add(-.5+i/10,.5);
@@ -121,23 +124,23 @@ return 'polygon('+points.join(',')+')';
 function masksUpdate(visible){
 const rect=counter.getBoundingClientRect(),s=getComputedStyle(counter);let j=0;
 for(const {item,d} of visible){if(!item.tex||j>=layers.length)continue;
-const z=layers[j++];z.e.hidden=false;z.e.style.clipPath=silhouette(d);z.n.textContent=counter.textContent;
+const z=layers[j++];z.e.hidden=false;z.e.style.clipPath=silhouette(d,item);z.n.textContent=counter.textContent;
 Object.assign(z.n.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',fontFamily:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing});
 }for(;j<layers.length;j++)layers[j].e.hidden=true;
 }
 
-function hitBox(d){
+function hitBox(d,item){
 // Stable hit regions keep a card from moving away from the cursor during its own hover.
-const p=pose(d,entrance.progress,false),b=deform(d),points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>point(x,y,p,b));
+const p=pose(d,item,entrance.progress,false),b=deform(d),points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>point(x,y,p,b));
 const left=Math.min(...points.map(v=>v.x)),right=Math.max(...points.map(v=>v.x)),top=Math.min(...points.map(v=>v.y)),bottom=Math.max(...points.map(v=>v.y));
 const width=Math.max(1,right-left),height=Math.max(1,bottom-top);
 return {left,top,width,height,clipPath:'polygon('+points.map(v=>`${(v.x-left)/width*100}% ${(v.y-top)/height*100}%`).join(',')+')'};
 }
 function updateHit(){
-const center=wrap(Math.round(pos)),centerBox=hitBox(delta(center,pos));
+const center=wrap(Math.round(pos)),centerBox=hitBox(delta(center,pos),images[center]);
 Object.assign(hit.style,{left:centerBox.left+'px',top:centerBox.top+'px',width:centerBox.width+'px',height:centerBox.height+'px',clipPath:centerBox.clipPath});hit.hidden=false;
 for(const {button,direction} of flipHits){
-const index=wrap(center+direction),d=delta(index,pos),box=hitBox(d);
+const index=wrap(center+direction),d=delta(index,pos),box=hitBox(d,images[index]);
 button.hidden=!images[index].tex||Math.abs(d)>1.55;
 button.dataset.index=String(index);
 button.setAttribute('aria-label',`Switch to ${articles[index].querySelector('img')?.alt||'adjacent project'}`);
@@ -153,7 +156,7 @@ const ny = entrance.progress < 1 ? 4 : 9;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 for(const {item,d} of list){
 if(!item.tex)continue;
-const img=item.img,p=pose(d),b=deform(d);
+const img=item.img,p=pose(d,item),b=deform(d);
 if(Math.abs(d)<.012&&Math.abs(hover.x)<.03&&Math.abs(hover.y)<.03){
 const factor=cfg.focal/Math.max(320,cfg.focal-p.z);
 ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(W*.489+p.x*factor,H*.48+p.y*factor);
@@ -192,7 +195,7 @@ if(cpu) drawCPU(visible);
 else {
 gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
 gl.uniform2f(uni.uv,W,H);gl.uniform2f(uni.uo,W*.489,H*.48);gl.uniform1f(uni.uf,cfg.focal);
-for(const {item,d} of visible){if(!item.tex)continue;const p=pose(d),b=deform(d);
+for(const {item,d} of visible){if(!item.tex)continue;const p=pose(d,item),b=deform(d);
 gl.uniform2f(uni.us,p.w,p.h);gl.uniform3f(uni.uc,p.x,p.y,p.z);gl.uniform3f(uni.ur,p.pitch,p.yaw,p.roll);
 gl.uniform1f(uni.ub,b.fold);gl.uniform1f(uni.uw,b.bend);gl.uniform1f(uni.ut,b.twist);gl.uniform1f(uni.uk,b.skew);gl.uniform1f(uni.ul,b.curl);gl.uniform1f(uni.uh,p.shear);gl.uniform1f(uni.ud,b.side);gl.uniform1f(uni.alpha,p.alpha);
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,item.tex);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
@@ -280,5 +283,8 @@ button.addEventListener('click',()=>{
 });
 }
 window.addEventListener('resize',()=>{document.body.classList.remove('work-paper-ready');active=false;hit.hidden=true;flipHits.forEach(({button})=>button.hidden=true);setNeighborHover(0);if(mq.matches)activate();schedule()});
-window.__portfolioWorkPaper21={state:()=>({position:pos,topVisible:exposure(-1),bottomVisible:exposure(1),center:deform(0),loaded:images.filter(i=>i.tex).length,engine:gl?'WebGL':cpu?'Canvas2D Mesh':'original'})};
+window.__portfolioWorkPaper21={state:()=>{
+const center=wrap(Math.round(pos));
+return {position:pos,topVisible:exposure(-1,images[wrap(center-1)]),bottomVisible:exposure(1,images[wrap(center+1)]),center:deform(0),loaded:images.filter(i=>i.tex).length,engine:gl?'WebGL':cpu?'Canvas2D Mesh':'original'};
+}};
 }
