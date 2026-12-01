@@ -40,6 +40,8 @@ let entranceRunning = false;
 function pose(d, item, progress = entrance.progress, includeNeighborHover = true){
 const img = item?.img;
 const heightRatio = img?.naturalWidth ? img.naturalHeight / img.naturalWidth : fallbackHeightRatio;
+// Start on the same ordered rail as the resting deck; move the entire rail together.
+d -= progress < 1 ? .8 * (1 - entranceSpring(clamp(progress / .78, 0, 1))) : 0;
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
 const x=(d===0?0:top?dx*t+far*15*cfg.spacing:-dx*t+lower*16*cfg.spacing)-(d>0?width()*.10*t:0); // Lower deck shifts left by 10% of a photo width.
@@ -53,21 +55,9 @@ const resting = {
   pitch: cfg.depth*cfg.pitch*t+(top?1:-1)*17*leaf-(a<.72?hover.y*2.7:0),
   yaw: cfg.depth*cfg.yaw*t+(top?1:-1)*2.4*leaf+(a<.72?hover.x*3.3:0),
   roll: 1.05+(cfg.angle-1.05)*t-.8*floating, shear: cfg.shear*t,
-  alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
+  alpha: 1
 };
-if (progress >= 1) return resting;
-// Every card unfolds on the same top-to-bottom spring, including the selected card.
-const lane = clamp(d + 4, 0, 8);
-const delay = lane * .04;
-const travel = clamp((progress - delay) / .38, 0, 1);
-const spread = entranceSpring(travel);
-return {
-  ...resting,
-  x: gsap.utils.interpolate(d * -18, resting.x, spread),
-  y: gsap.utils.interpolate(-H * .05 + d * 36, resting.y, spread),
-  z: gsap.utils.interpolate(-40 - a * 16, resting.z, spread),
-  roll: gsap.utils.interpolate(d * 1.3, resting.roll, spread) + entranceBeat(d) * (a < .5 ? 1 : 3.5)
-};
+return resting;
 }
 function deform(d){
 const a=Math.abs(d),u=clamp((a-cfg.flat)/(.88-cfg.flat),0,1),flat=ease(u);
@@ -249,7 +239,7 @@ window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
   for (const { e } of layers) e.hidden = true;
   schedule();
   timeline.to(entrance, {
-    progress: 1, duration: 1.2, ease: 'none', onUpdate: schedule
+    progress: 1, duration: 1.4, ease: 'none', onUpdate: schedule
   });
   timeline.eventCallback('onComplete', () => {
     entranceRunning = false;
