@@ -482,9 +482,9 @@ if (loader) {
       });
     }
     timeline.fromTo(['.work-info', '.work-index'], { autoAlpha: 0, y: 6 }, {
-      autoAlpha: 1, y: 0, duration: .26, stagger: .09, ease: 'power2.out',
+      autoAlpha: 1, y: 0, duration: .48, stagger: .14, ease: 'power3.out',
       clearProps: 'opacity,visibility,transform'
-    }, desktopEntrance ? '-=.06' : '+=.04');
+    }, desktopEntrance ? '+=.04' : '+=.04');
 
     loader.classList.add('is-done');
     const curtain = loader.getAnimations().find(animation => animation.transitionProperty === 'transform');

@@ -25,7 +25,17 @@ hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
 const fallbackHeightRatio = .775;
 const entrance = { progress: 1 };
-const entranceSpring = gsap.parseEase('back.out(1.25)');
+const entranceSpring = gsap.parseEase('back.out(1.8)');
+function entranceBeat(d) {
+  const lane = clamp(d + 4, 0, 8);
+  const phase = clamp((entrance.progress - lane * .04) / .38, 0, 1);
+  const envelope = Math.sin(Math.PI * phase);
+  const impulse = Math.sin(2 * Math.PI * phase) * envelope;
+  const terminal = ease(clamp(d, 0, 1)) * ease(clamp(3 - d, 0, 1));
+  const returnPhase = clamp((entrance.progress - .53 - clamp(d - 1, 0, 1) * .04) / .22, 0, 1);
+  const recoil = terminal * Math.sin(2 * Math.PI * returnPhase) * Math.sin(Math.PI * returnPhase);
+  return impulse + recoil * .65;
+}
 let entranceRunning = false;
 function pose(d, item, progress = entrance.progress, includeNeighborHover = true){
 const img = item?.img;
@@ -46,27 +56,29 @@ const resting = {
   alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
 };
 if (progress >= 1) return resting;
-// Alternate upper and lower cards, with one restrained overshoot before settling.
+// A bending impulse runs down the deck before the selected card is extracted.
 const lane = clamp(d + 4, 0, 8);
-const delay = lane * .035;
-const travel = clamp((progress - delay) / .64, 0, 1);
-const extraction = entranceSpring(clamp((progress - .38) / .62, 0, 1));
+const delay = lane * .04;
 const centerWeight = 1 - ease(clamp(a, 0, 1));
-const spread = entranceSpring(travel);
+const travel = clamp((progress - delay) / .38, 0, 1);
+const extraction = entranceSpring(clamp((progress - .79) / .21, 0, 1));
+const spread = gsap.utils.interpolate(entranceSpring(travel), extraction, centerWeight);
 return {
   ...resting,
   x: gsap.utils.interpolate(d * -12, resting.x, spread),
   y: gsap.utils.interpolate(-H * .18 + d * 12, resting.y, spread),
   z: resting.z - centerWeight * 75 * (1 - extraction),
-  roll: gsap.utils.interpolate(d * 2, resting.roll, spread)
+  roll: gsap.utils.interpolate(d * 2, resting.roll, spread) + entranceBeat(d) * 3.5
 };
 }
 function deform(d){
 const a=Math.abs(d),u=clamp((a-cfg.flat)/(.88-cfg.flat),0,1),flat=ease(u);
 const amp=reduce.matches?0:soft*Math.exp(-Math.max(0,a-.45)*.65)*flat;
-return {fold:.95*amp*.78,bend:.95*amp*19,twist:.14*amp*.4*(skew.value<0?-1:1),
+const beat = reduce.matches || entrance.progress >= 1 ? 0 : entranceBeat(d);
+const flex = beat * (a < .5 ? 1 - ease(clamp((entrance.progress - .72) / .07, 0, 1)) : 1);
+return {fold:.95*amp*.78+Math.abs(flex)*1.05,bend:.95*amp*19+flex*42,twist:.14*amp*.4*(skew.value<0?-1:1)+flex*.5,
 skew:reduce.matches?0:skew.value*Math.exp(-Math.max(0,a-.45)*.65)*flat,
-curl:reduce.matches?0:Math.pow(Math.sin(Math.PI*clamp(a,0,1)),1.1)*flat*(.62+.38*soft),
+curl:reduce.matches?0:Math.pow(Math.sin(Math.PI*clamp(a,0,1)),1.1)*flat*(.62+.38*soft)+flex*.7,
 side:d<0?-1:1};
 }
 function point(x,y,p,b){
@@ -157,13 +169,13 @@ Object.assign(button.style,{left:box.left+'px',top:box.top+'px',width:box.width+
 // and stable shuffled paint order. Only used when WebGL is unavailable.
 function drawCPU(list){
 const ctx = cpu, dpr = canvas.width / Math.max(1, W);
-const nx = entrance.progress < 1 ? 5 : 13;
-const ny = entrance.progress < 1 ? 4 : 9;
+const nx = entrance.progress < 1 ? 9 : 13;
+const ny = entrance.progress < 1 ? 6 : 9;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 for(const {item,d} of list){
 if(!item.tex)continue;
 const img=item.img,p=pose(d,item),b=deform(d);
-if(Math.abs(d)<.012&&Math.abs(hover.x)<.03&&Math.abs(hover.y)<.03){
+if(entrance.progress===1&&Math.abs(d)<.012&&Math.abs(hover.x)<.03&&Math.abs(hover.y)<.03){
 const factor=cfg.focal/Math.max(320,cfg.focal-p.z);
 ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(W*.489+p.x*factor,H*.48+p.y*factor);
 ctx.rotate(p.roll*Math.PI/180);ctx.drawImage(img,-p.w*factor/2,-p.h*factor/2,p.w*factor,p.h*factor);ctx.restore();continue;
@@ -238,7 +250,7 @@ window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
   for (const { e } of layers) e.hidden = true;
   schedule();
   timeline.to(entrance, {
-    progress: 1, duration: .96, ease: 'none', onUpdate: schedule
+    progress: 1, duration: 1.3, ease: 'none', onUpdate: schedule
   });
   timeline.eventCallback('onComplete', () => {
     entranceRunning = false;
