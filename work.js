@@ -42,12 +42,14 @@ const projects=[
 // 派生实际使用的对象：image 指向本地 assets/work/NN.ext（NN=数组序号+1，补零两位），
 // remote 是 framerusercontent 兜底地址。调整项目顺序时必须同步重命名本地图片文件。
 ].map(([name,type,date,description,role,awards,image],i)=>({name,type,date,description,role,awards,image:`assets/work/${String(i+1).padStart(2,'0')}.${image.split('.').pop()}`,remote:`https://framerusercontent.com/images/${image}?width=1138`,number:i+1}));
+const updatedCover = (path, version = '20261201a') => `assets/work/${path}/cover.webp?v=${version}`;
 // 小鹿网球作品集，按原文件编号展示。
+const xiaoluCover = updatedCover('xiaolu-tennis', '9ecfbb075804');
 Object.assign(projects[0], {
   name:'XIAOLU TENNIS', type:'IP Design', date:'2026',
   description:'小鹿网球 IP 形象设计，包含角色设定、插画、海报、表情和周边应用。',
-  role:'', awards:'', image:'assets/work/xiaolu-tennis/cover.webp',
-  remote:'assets/work/xiaolu-tennis/cover.webp',
+  role:'', awards:'', image:xiaoluCover,
+  remote:xiaoluCover,
   gallery:Array.from({length:28},(_,i)=>i+1)
     .filter(number=>number!==7)
     .map(number=>number===24 ? 'assets/work/xiaolu-tennis/24-replacement-v2.webp' : `assets/work/xiaolu-tennis/${String(number).padStart(2,'0')}.webp`),
@@ -73,12 +75,13 @@ Object.assign(projects[6], {
 const [defiant]=projects.splice(9,1);projects.splice(7,0,defiant);
 // The reference closes the loop through DAFI and then DISTRICT2 before 01.
 const [district2,dafi]=projects.splice(17,2);
+const smartCityCover = updatedCover('smart-city-vision', 'cb629dc41b4e');
 Object.assign(dafi, {
   name:'SMART CITY VISION', type:'Data Visualization', date:'',
   description:'A city IoT visualization dashboard for traffic management, urban operations, public safety, smart parks and retail.',
   role:'', awards:'',
-  image:'assets/work/smart-city-vision/cover.webp',
-  remote:'assets/work/smart-city-vision/cover.webp',
+  image:smartCityCover,
+  remote:smartCityCover,
   gallery:['intro.webp', ...Array.from({length:11},(_,i)=>`${String(i+1).padStart(2,'0')}.webp`)]
     .map(file=>`assets/work/smart-city-vision/${file}`),
   theme:'black'
@@ -91,15 +94,15 @@ projects.push({
   role:'', awards:'', image:'assets/work/neon-hound/cover-white.webp',
   remote:'assets/work/neon-hound/cover-white.webp', neonHound:true, theme:'black'
 });
+const kunlunCover = updatedCover('kunlun', '8e73218167d7');
 projects.push({
   name:'KUNLUN', type:'Product Design', date:'2022',
   description:'A smart-city visual intelligence platform and its product design system.',
-  role:'', awards:'', image:'assets/work/kunlun/cover.webp',
-  remote:'assets/work/kunlun/cover.webp',
+  role:'', awards:'', image:kunlunCover,
+  remote:kunlunCover,
   gallery:[2,1,...Array.from({length:20},(_,i)=>i+3)].map(i=>`assets/work/kunlun/${String(i).padStart(2,'0')}.webp`),
   theme:'black'
 });
-const updatedCover = path => `assets/work/${path}/cover.webp?v=20261201a`;
 projects.push({
   name:'ISLE 海屿', type:'Brand Identity', date:'',
   description:'ISLE 海屿烘焙品牌视觉设计，涵盖品牌标识、插画、包装、海报与门店应用。',

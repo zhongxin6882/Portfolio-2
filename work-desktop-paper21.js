@@ -11,6 +11,7 @@ const delta=(i,p)=>{let d=wrap(i-p);return d>N/2?d-N:d};
 const cfg={depth:.94,focal:1160,angle:8.4,pitch:4,yaw:2,shear:.22,spacing:2.4,flat:.24,top:.50,bottom:.74};
 let W=innerWidth,H=innerHeight,pos=0,lastPos=0,lastT=performance.now(),soft=0,velocity=0,scheduled=false,active=false;
 const skew={value:0},hover={lift:0,x:0,y:0},images=articles.map((article,i)=>({i,img:article.querySelector('img'),tex:null}));
+const neighborHover = { upper: 0, lower: 0 };
 const stage=document.createElement('div'),canvas=document.createElement('canvas'),masks=document.createElement('div');
 stage.className='work-paper-stage';canvas.className='work-paper-canvas';stage.append(canvas);document.body.append(stage);
 masks.className='work-paper-masks';document.body.append(masks);
@@ -24,18 +25,20 @@ hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
 const entrance = { progress: 1 };
 let entranceRunning = false;
-function pose(d, progress = entrance.progress){
+function pose(d, progress = entrance.progress, includeNeighborHover = true){
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
 const x=(d===0?0:top?dx*t+far*15*cfg.spacing:-dx*t+lower*16*cfg.spacing)-(d>0?width()*.10*t:0); // Lower deck shifts left by 10% of a photo width.
 const y=top?-H*cfg.top*t-far*15*cfg.spacing:H*cfg.bottom*t-lower*20*cfg.spacing;
 const z=cfg.depth*(30-102*t-27*(top?far:lower))+(a<.72?hover.lift*42*(1-a/.72):0);
 const leaf=Math.sin(Math.PI*clamp(a,0,1));
+const lift = includeNeighborHover && !reduce.matches ? (top ? neighborHover.upper : neighborHover.lower) : 0;
+const floating = lift && lift * ease(clamp((a - .58) / .42, 0, 1)) * Math.pow(.62, Math.max(0, a - 1));
 const resting = {
-  x, y: y-(a<.72?hover.lift*13*(1-a/.72):0), z, w: width(), h: width()*.775,
+  x, y: y-(a<.72?hover.lift*13*(1-a/.72):0)+(top?8:-8)*floating, z: z+14*floating, w: width(), h: width()*.775,
   pitch: cfg.depth*cfg.pitch*t+(top?1:-1)*17*leaf-(a<.72?hover.y*2.7:0),
   yaw: cfg.depth*cfg.yaw*t+(top?1:-1)*2.4*leaf+(a<.72?hover.x*3.3:0),
-  roll: 1.05+(cfg.angle-1.05)*t, shear: cfg.shear*t,
+  roll: 1.05+(cfg.angle-1.05)*t-.8*floating, shear: cfg.shear*t,
   alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
 };
 if (progress >= 1) return resting;
@@ -72,7 +75,7 @@ const q=cfg.focal/Math.max(320,cfg.focal-(pz+p.z));
 return {x:W*.489+(px+p.x)*q,y:H*.48+(py+p.y)*q};
 }
 function exposure(d){
-const p=pose(d,1),b=deform(d);let top=Infinity,bottom=-Infinity;
+const p=pose(d,1,false),b=deform(d);let top=Infinity,bottom=-Infinity;
 for(let i=0;i<=12;i++){const v=-.5+i/12;for(const [x,y] of [[v,-.5],[v,.5],[-.5,v],[.5,v]]){const q=point(x,y,p,b);top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)}}
 return bottom>top?clamp((Math.min(H,bottom)-Math.max(0,top))/(bottom-top),0,1):0;
 }
@@ -124,7 +127,8 @@ Object.assign(z.n.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+
 }
 
 function hitBox(d){
-const p=pose(d),b=deform(d),points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>point(x,y,p,b));
+// Stable hit regions keep a card from moving away from the cursor during its own hover.
+const p=pose(d,entrance.progress,false),b=deform(d),points=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>point(x,y,p,b));
 const left=Math.min(...points.map(v=>v.x)),right=Math.max(...points.map(v=>v.x)),top=Math.min(...points.map(v=>v.y)),bottom=Math.max(...points.map(v=>v.y));
 const width=Math.max(1,right-left),height=Math.max(1,bottom-top);
 return {left,top,width,height,clipPath:'polygon('+points.map(v=>`${(v.x-left)/width*100}% ${(v.y-top)/height*100}%`).join(',')+')'};
@@ -243,12 +247,38 @@ hit.addEventListener('pointermove',e=>{gsap.set(cursor,{x:e.clientX-48,y:e.clien
 const r=hit.getBoundingClientRect();gsap.to(hover,{x:clamp((e.clientX-r.left)/r.width*2-1,-1,1),y:clamp((e.clientY-r.top)/r.height*2-1,-1,1),duration:.32,onUpdate:schedule})});
 hit.addEventListener('pointerleave',()=>{cursor.classList.remove('show');gsap.to(hover,{lift:0,x:0,y:0,duration:.6,onUpdate:schedule})});
 hit.addEventListener('click',()=>document.getElementById('work-visit')?.click());
-for(const {button,direction} of flipHits){
-button.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;cursor.textContent=direction<0?'FLIP ↑':'FLIP ↓';cursor.classList.add('show')});
-button.addEventListener('pointermove',e=>gsap.set(cursor,{x:e.clientX-48,y:e.clientY-48}));
-button.addEventListener('pointerleave',()=>cursor.classList.remove('show'));
-button.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('work:quick-switch',{detail:{index:Number(button.dataset.index)}})));
+function setNeighborHover(direction) {
+  const upper = direction < 0 ? 1 : 0;
+  const lower = direction > 0 ? 1 : 0;
+  if (reduce.matches || !mq.matches) {
+    gsap.killTweensOf(neighborHover);
+    Object.assign(neighborHover, { upper: 0, lower: 0 });
+    schedule();
+    return;
+  }
+  gsap.to(neighborHover, { upper, lower, duration: direction ? .36 : .42,
+    ease: 'sine.inOut', overwrite: true, onUpdate: schedule });
 }
-window.addEventListener('resize',()=>{document.body.classList.remove('work-paper-ready');active=false;hit.hidden=true;flipHits.forEach(({button})=>button.hidden=true);if(mq.matches)activate();schedule()});
+reduce.addEventListener('change', () => {
+  if (reduce.matches) setNeighborHover(0);
+});
+for(const {button,direction} of flipHits){
+button.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='touch')return;
+  cursor.textContent=direction<0?'FLIP ↑':'FLIP ↓';
+  cursor.classList.add('show');
+  setNeighborHover(direction);
+});
+button.addEventListener('pointermove',e=>gsap.set(cursor,{x:e.clientX-48,y:e.clientY-48}));
+button.addEventListener('pointerleave',()=>{
+  cursor.classList.remove('show');
+  setNeighborHover(0);
+});
+button.addEventListener('click',()=>{
+  setNeighborHover(0);
+  window.dispatchEvent(new CustomEvent('work:quick-switch',{detail:{index:Number(button.dataset.index)}}));
+});
+}
+window.addEventListener('resize',()=>{document.body.classList.remove('work-paper-ready');active=false;hit.hidden=true;flipHits.forEach(({button})=>button.hidden=true);setNeighborHover(0);if(mq.matches)activate();schedule()});
 window.__portfolioWorkPaper21={state:()=>({position:pos,topVisible:exposure(-1),bottomVisible:exposure(1),center:deform(0),loaded:images.filter(i=>i.tex).length,engine:gl?'WebGL':cpu?'Canvas2D Mesh':'original'})};
 }
