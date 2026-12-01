@@ -25,6 +25,7 @@ hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
 const fallbackHeightRatio = .775;
 const entrance = { progress: 1 };
+const entranceSpring = gsap.parseEase('back.out(1.05)');
 let entranceRunning = false;
 function pose(d, item, progress = entrance.progress, includeNeighborHover = true){
 const img = item?.img;
@@ -45,9 +46,10 @@ const resting = {
   alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
 };
 if (progress >= 1) return resting;
-// Let each neighboring pair leave the deck on its own beat.
-const delay = Math.min(Math.round(a), 4) * .095;
-const spread = ease(clamp((progress - delay) / .62, 0, 1));
+// Alternate upper and lower cards, with one restrained overshoot before settling.
+const delay = Math.min(Math.round(a), 4) * .065 + (d > 0 ? .03 : 0);
+const travel = clamp((progress - delay) / .70, 0, 1);
+const spread = entranceSpring(travel);
 return {
   ...resting,
   x: gsap.utils.interpolate(d * -12, resting.x, spread),
@@ -232,7 +234,7 @@ window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
   for (const { e } of layers) e.hidden = true;
   schedule();
   timeline.to(entrance, {
-    progress: 1, duration: 1.68, ease: 'none', onUpdate: schedule
+    progress: 1, duration: 1.08, ease: 'none', onUpdate: schedule
   });
   timeline.eventCallback('onComplete', () => {
     entranceRunning = false;

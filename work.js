@@ -456,7 +456,8 @@ if (loader) {
     }
 
     const timeline = gsap.timeline({ paused: true });
-    if (document.body.classList.contains('work-paper-ready')) {
+    const desktopEntrance = document.body.classList.contains('work-paper-ready');
+    if (desktopEntrance) {
       window.dispatchEvent(new CustomEvent('work:entrance', { detail: { timeline } }));
     } else {
       timeline.fromTo(stack, { autoAlpha: 0, y: 16 }, {
@@ -465,9 +466,9 @@ if (loader) {
       });
     }
     timeline.fromTo(['.work-info', '.work-index'], { autoAlpha: 0 }, {
-      autoAlpha: 1, duration: .44, stagger: .08, ease: 'sine.out',
+      autoAlpha: 1, duration: .30, stagger: .06, ease: 'power2.out',
       clearProps: 'opacity,visibility'
-    }, '+=.08');
+    }, desktopEntrance ? '-=.12' : '+=.04');
 
     loader.classList.add('is-done');
     const curtain = loader.getAnimations().find(animation => animation.transitionProperty === 'transform');
