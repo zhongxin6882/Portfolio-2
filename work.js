@@ -99,21 +99,22 @@ projects.push({
   gallery:[2,1,...Array.from({length:20},(_,i)=>i+3)].map(i=>`assets/work/kunlun/${String(i).padStart(2,'0')}.webp`),
   theme:'black'
 });
+const updatedCover = path => `assets/work/${path}/cover.webp?v=20261201a`;
 projects.push({
   name:'ISLE 海屿', type:'Brand Identity', date:'',
   description:'ISLE 海屿烘焙品牌视觉设计，涵盖品牌标识、插画、包装、海报与门店应用。',
-  role:'', awards:'', image:'assets/work/isle/cover.webp', remote:'assets/work/isle/cover.webp',
+  role:'', awards:'', image:updatedCover('isle'), remote:updatedCover('isle'),
   gallery:Array.from({length:22},(_,i)=>`assets/work/isle/${String(i+1).padStart(2,'0')}.${[20,21].includes(i+1)?'gif':'webp'}`), theme:'white'
 }, {
   name:'YOUNG READING', type:'Product Design', date:'2024',
   description:'年轻阅读产品设计，展示产品理念、视觉规范与移动端界面。',
-  role:'', awards:'', image:'assets/work/young-reading/revised/cover.webp', remote:'assets/work/young-reading/revised/cover.webp',
+  role:'', awards:'', image:updatedCover('young-reading/revised'), remote:updatedCover('young-reading/revised'),
   gallery:Array.from({length:19},(_,i)=>`assets/work/young-reading/revised/${String(i+4).padStart(2,'0')}.webp`), theme:'white'
 });
 projects.push({
   name:'POP VISUAL STORIES', type:'Illustration & Brand Design', date:'',
   description:'A pop-art visual portfolio featuring illustration, brand identities, posters and campaign applications.',
-  role:'', awards:'', image:'assets/work/pop-visual/cover.webp', remote:'assets/work/pop-visual/cover.webp',
+  role:'', awards:'', image:updatedCover('pop-visual'), remote:updatedCover('pop-visual'),
   gallery:Array.from({length:9},(_,i)=>`assets/work/pop-visual/${String(i+1).padStart(2,'0')}${[0,2,4,6].includes(i)?'-fixed':''}.webp`), theme:'black'
 });
 const visibleProjects = new Set(['XIAOLU TENNIS', 'JINGWUTONG APP', 'LOW-ALTITUDE DIGITAL TWIN', 'SMART CITY VISION', 'NEON HOUND', 'KUNLUN', 'ISLE 海屿', 'YOUNG READING', 'POP VISUAL STORIES']);
@@ -128,8 +129,8 @@ projects.push({
   description: 'A visual identity system for Etern AI, covering the logo, color, typography, brand character and digital applications.',
   role: '',
   awards: '',
-  image: eternAIAsset('01.webp'),
-  remote: eternAIAsset('01.webp'),
+  image: updatedCover('etern-ai'),
+  remote: updatedCover('etern-ai'),
   openingVideo: eternAIAsset('demo.mp4'),
   gallery: Array.from({length: 32}, (_, i) =>
     eternAIAsset(String(i + 1).padStart(2, '0') + '.webp')),
@@ -439,7 +440,30 @@ try {
 document.documentElement.classList.remove('restoring-project');
 addEventListener('pageshow',event=>{if(event.persisted)closeOverlays()});
 
-// ── 开场动画收尾：5500ms 后加 .is-done（about.js 用的是 4700ms，两者并不统一）。
-// prefers-reduced-motion 时立即结束。若由站内跳转进入，page-transition.js 会直接移除该元素。
-const loader=document.getElementById('intro-loader');if(loader)setTimeout(()=>loader.classList.add('is-done'),matchMedia('(prefers-reduced-motion: reduce)').matches?0:5500);
+// Start the gallery as the intro curtain lifts. Route arrivals use their own transition.
+const loader = document.getElementById('intro-loader');
+const reducedEntrance = matchMedia('(prefers-reduced-motion: reduce)');
+if (loader) {
+  setTimeout(() => {
+    if (!loader.isConnected) return;
+    loader.classList.add('is-done');
+    if (reducedEntrance.matches || getComputedStyle(loader).display === 'none') return;
+
+    const desktopPaper = document.body.classList.contains('work-paper-ready');
+    const mobile = matchMedia('(max-width: 850px)').matches;
+    if (desktopPaper) {
+      window.dispatchEvent(new Event('work:entrance'));
+    } else {
+      gsap.fromTo(stack, { opacity: 0, y: mobile ? 20 : 46 }, {
+        opacity: 1, y: 0, duration: mobile ? .6 : .85, delay: .22,
+        ease: 'power3.out', clearProps: 'opacity,transform'
+      });
+    }
+
+    gsap.fromTo(['.chrome', '.work-meta', '.work-counter', '.work-index'], { opacity: 0 }, {
+      opacity: 1, duration: .5, stagger: .07, delay: .58,
+      ease: 'power2.out', clearProps: 'opacity'
+    });
+  }, reducedEntrance.matches ? 0 : 5500);
+}
 

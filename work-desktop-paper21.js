@@ -22,18 +22,31 @@ document.body.append(hit,cursor);
 const flipHits=[-1,1].map(direction=>{const button=document.createElement('button');button.className='work-paper-hotspot-neighbor';button.type='button';button.hidden=true;document.body.append(button);return {button,direction}});
 hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
-function pose(d){
+const entrance = { progress: 1 };
+function pose(d, progress = entrance.progress){
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
 const x=(d===0?0:top?dx*t+far*15*cfg.spacing:-dx*t+lower*16*cfg.spacing)-(d>0?width()*.10*t:0); // Lower deck shifts left by 10% of a photo width.
 const y=top?-H*cfg.top*t-far*15*cfg.spacing:H*cfg.bottom*t-lower*20*cfg.spacing;
 const z=cfg.depth*(30-102*t-27*(top?far:lower))+(a<.72?hover.lift*42*(1-a/.72):0);
 const leaf=Math.sin(Math.PI*clamp(a,0,1));
-return {x,y:y-(a<.72?hover.lift*13*(1-a/.72):0),z,w:width(),h:width()*.775,
-pitch:cfg.depth*cfg.pitch*t+(top?1:-1)*17*leaf-(a<.72?hover.y*2.7:0),
-yaw:cfg.depth*cfg.yaw*t+(top?1:-1)*2.4*leaf+(a<.72?hover.x*3.3:0),
-roll:1.05+(cfg.angle-1.05)*t,shear:cfg.shear*t,
-alpha:a>3.45?Math.max(0,(4.25-a)/.8):1};
+const resting = {
+  x, y: y-(a<.72?hover.lift*13*(1-a/.72):0), z, w: width(), h: width()*.775,
+  pitch: cfg.depth*cfg.pitch*t+(top?1:-1)*17*leaf-(a<.72?hover.y*2.7:0),
+  yaw: cfg.depth*cfg.yaw*t+(top?1:-1)*2.4*leaf+(a<.72?hover.x*3.3:0),
+  roll: 1.05+(cfg.angle-1.05)*t, shear: cfg.shear*t,
+  alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
+};
+if (progress >= 1) return resting;
+const delay = Math.min(a, 3) * .07;
+const spread = 1 - Math.pow(1 - clamp((progress-delay)/(1-delay), 0, 1), 3);
+return {
+  ...resting,
+  x: gsap.utils.interpolate(d * -18, resting.x, spread),
+  y: gsap.utils.interpolate(86 + d * 16, resting.y, spread),
+  roll: gsap.utils.interpolate(d * 4.5, resting.roll, spread),
+  alpha: resting.alpha * clamp(progress * 5, 0, 1)
+};
 }
 function deform(d){
 const a=Math.abs(d),u=clamp((a-cfg.flat)/(.88-cfg.flat),0,1),flat=ease(u);
@@ -58,7 +71,7 @@ const q=cfg.focal/Math.max(320,cfg.focal-(pz+p.z));
 return {x:W*.489+(px+p.x)*q,y:H*.48+(py+p.y)*q};
 }
 function exposure(d){
-const p=pose(d),b=deform(d);let top=Infinity,bottom=-Infinity;
+const p=pose(d,1),b=deform(d);let top=Infinity,bottom=-Infinity;
 for(let i=0;i<=12;i++){const v=-.5+i/12;for(const [x,y] of [[v,-.5],[v,.5],[-.5,v],[.5,v]]){const q=point(x,y,p,b);top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)}}
 return bottom>top?clamp((Math.min(H,bottom)-Math.max(0,top))/(bottom-top),0,1):0;
 }
@@ -197,6 +210,15 @@ for(const item of images){if(!item.img)continue;item.img.loading='eager';if(item
 item.img.addEventListener('load',()=>{upload(item);if(item.i===0)activate()})}
 if(images[0]?.tex)activate();
 }
+window.addEventListener('work:entrance', () => {
+  if (!active || !mq.matches || reduce.matches) return;
+  entrance.progress = 0;
+  schedule();
+  gsap.to(entrance, {
+    progress: 1, delay: .22, duration: 1.05, ease: 'none',
+    onUpdate: schedule
+  });
+}, { once: true });
 window.addEventListener('work:position',e=>{if(!ready||!mq.matches)return;
 const p=e.detail?.position??0,now=performance.now(),dt=clamp(now-lastT,12,100);
 velocity+=( ((p-lastPos)/dt*1000)-velocity)*.3;lastPos=p;lastT=now;pos=p;
