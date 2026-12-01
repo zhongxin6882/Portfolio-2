@@ -440,30 +440,35 @@ try {
 document.documentElement.classList.remove('restoring-project');
 addEventListener('pageshow',event=>{if(event.persisted)closeOverlays()});
 
-// Start the gallery as the intro curtain lifts. Route arrivals use their own transition.
+// Compose the deck before the curtain moves, then start once it clears the screen.
 const loader = document.getElementById('intro-loader');
 const reducedEntrance = matchMedia('(prefers-reduced-motion: reduce)');
 if (loader) {
   setTimeout(() => {
     if (!loader.isConnected) return;
-    loader.classList.add('is-done');
-    if (reducedEntrance.matches || getComputedStyle(loader).display === 'none') return;
-
-    const desktopPaper = document.body.classList.contains('work-paper-ready');
-    const mobile = matchMedia('(max-width: 850px)').matches;
-    if (desktopPaper) {
-      window.dispatchEvent(new Event('work:entrance'));
-    } else {
-      gsap.fromTo(stack, { opacity: 0, y: mobile ? 20 : 46 }, {
-        opacity: 1, y: 0, duration: mobile ? .6 : .85, delay: .22,
-        ease: 'power3.out', clearProps: 'opacity,transform'
-      });
+    if (reducedEntrance.matches || getComputedStyle(loader).display === 'none') {
+      loader.classList.add('is-done');
+      return;
     }
 
-    gsap.fromTo(['.chrome', '.work-meta', '.work-counter', '.work-index'], { opacity: 0 }, {
-      opacity: 1, duration: .5, stagger: .07, delay: .58,
-      ease: 'power2.out', clearProps: 'opacity'
-    });
+    const timeline = gsap.timeline({ paused: true });
+    if (document.body.classList.contains('work-paper-ready')) {
+      window.dispatchEvent(new CustomEvent('work:entrance', { detail: { timeline } }));
+    } else {
+      timeline.fromTo(stack, { autoAlpha: 0, y: 16 }, {
+        autoAlpha: 1, y: 0, duration: .55, ease: 'sine.out',
+        clearProps: 'opacity,visibility,transform'
+      });
+    }
+    timeline.fromTo(['.work-info', '.work-index'], { autoAlpha: 0 }, {
+      autoAlpha: 1, duration: .44, stagger: .08, ease: 'sine.out',
+      clearProps: 'opacity,visibility'
+    }, '+=.08');
+
+    loader.classList.add('is-done');
+    const curtain = loader.getAnimations().find(animation => animation.transitionProperty === 'transform');
+    const reveal = () => reducedEntrance.matches ? timeline.progress(1) : timeline.play();
+    if (curtain) curtain.finished.then(reveal, reveal);
+    else reveal();
   }, reducedEntrance.matches ? 0 : 5500);
 }
-

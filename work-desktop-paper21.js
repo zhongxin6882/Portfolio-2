@@ -23,6 +23,7 @@ const flipHits=[-1,1].map(direction=>{const button=document.createElement('butto
 hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
 const entrance = { progress: 1 };
+let entranceRunning = false;
 function pose(d, progress = entrance.progress){
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
@@ -38,14 +39,14 @@ const resting = {
   alpha: a>3.45?Math.max(0,(4.25-a)/.8):1
 };
 if (progress >= 1) return resting;
-const delay = Math.min(a, 3) * .07;
-const spread = 1 - Math.pow(1 - clamp((progress-delay)/(1-delay), 0, 1), 3);
+// Let each neighboring pair leave the deck on its own beat.
+const delay = Math.min(Math.round(a), 4) * .095;
+const spread = ease(clamp((progress - delay) / .62, 0, 1));
 return {
   ...resting,
-  x: gsap.utils.interpolate(d * -18, resting.x, spread),
-  y: gsap.utils.interpolate(86 + d * 16, resting.y, spread),
-  roll: gsap.utils.interpolate(d * 4.5, resting.roll, spread),
-  alpha: resting.alpha * clamp(progress * 5, 0, 1)
+  x: gsap.utils.interpolate(d * -12, resting.x, spread),
+  y: gsap.utils.interpolate(35 + d * 9, resting.y, spread),
+  roll: gsap.utils.interpolate(d * 2, resting.roll, spread)
 };
 }
 function deform(d){
@@ -142,7 +143,9 @@ Object.assign(button.style,{left:box.left+'px',top:box.top+'px',width:box.width+
 // Canvas 2D mesh fallback uses the same Demo 21 paperPoint/pile geometry
 // and stable shuffled paint order. Only used when WebGL is unavailable.
 function drawCPU(list){
-const ctx=cpu,dpr=canvas.width/Math.max(1,W),nx=13,ny=9;
+const ctx = cpu, dpr = canvas.width / Math.max(1, W);
+const nx = entrance.progress < 1 ? 5 : 13;
+const ny = entrance.progress < 1 ? 4 : 9;
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
 for(const {item,d} of list){
 if(!item.tex)continue;
@@ -181,15 +184,18 @@ ctx.globalAlpha=1;
 function draw(){
 if(!ready||!mq.matches||!active)return;
 const visible=images.map((item,i)=>({item,d:delta(i,pos)})).filter(x=>Math.abs(x.d)<4.2).sort((a,b)=>order(a.d)-order(b.d));
-if(cpu){drawCPU(visible);masksUpdate(visible);updateHit();return;}
+if(cpu) drawCPU(visible);
+else {
 gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
 gl.uniform2f(uni.uv,W,H);gl.uniform2f(uni.uo,W*.489,H*.48);gl.uniform1f(uni.uf,cfg.focal);
 for(const {item,d} of visible){if(!item.tex)continue;const p=pose(d),b=deform(d);
 gl.uniform2f(uni.us,p.w,p.h);gl.uniform3f(uni.uc,p.x,p.y,p.z);gl.uniform3f(uni.ur,p.pitch,p.yaw,p.roll);
 gl.uniform1f(uni.ub,b.fold);gl.uniform1f(uni.uw,b.bend);gl.uniform1f(uni.ut,b.twist);gl.uniform1f(uni.uk,b.skew);gl.uniform1f(uni.ul,b.curl);gl.uniform1f(uni.uh,p.shear);gl.uniform1f(uni.ud,b.side);gl.uniform1f(uni.alpha,p.alpha);
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,item.tex);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
-}masksUpdate(visible);
-updateHit();
+}
+}
+if (!entranceRunning) masksUpdate(visible);
+if (entrance.progress === 1) updateHit();
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(frame)}}
 function frame(){scheduled=false;const wanted=Math.min(1,Math.abs(skew.value)/10.5+Math.abs(velocity)*.1);
@@ -210,13 +216,20 @@ for(const item of images){if(!item.img)continue;item.img.loading='eager';if(item
 item.img.addEventListener('load',()=>{upload(item);if(item.i===0)activate()})}
 if(images[0]?.tex)activate();
 }
-window.addEventListener('work:entrance', () => {
+window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
   if (!active || !mq.matches || reduce.matches) return;
   entrance.progress = 0;
+  entranceRunning = true;
+  hit.hidden = true;
+  for (const { button } of flipHits) button.hidden = true;
+  for (const { e } of layers) e.hidden = true;
   schedule();
-  gsap.to(entrance, {
-    progress: 1, delay: .22, duration: 1.05, ease: 'none',
-    onUpdate: schedule
+  timeline.to(entrance, {
+    progress: 1, duration: 1.68, ease: 'none', onUpdate: schedule
+  });
+  timeline.eventCallback('onComplete', () => {
+    entranceRunning = false;
+    schedule();
   });
 }, { once: true });
 window.addEventListener('work:position',e=>{if(!ready||!mq.matches)return;
