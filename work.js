@@ -75,7 +75,7 @@ Object.assign(projects[6], {
 const [defiant]=projects.splice(9,1);projects.splice(7,0,defiant);
 // The reference closes the loop through DAFI and then DISTRICT2 before 01.
 const [district2,dafi]=projects.splice(17,2);
-const smartCityCover = updatedCover('smart-city-vision', 'cb629dc41b4e');
+const smartCityCover = updatedCover('smart-city-vision', 'f1982482806a');
 Object.assign(dafi, {
   name:'SMART CITY VISION', type:'Data Visualization', date:'',
   description:'A city IoT visualization dashboard for traffic management, urban operations, public safety, smart parks and retail.',
@@ -94,7 +94,7 @@ projects.push({
   role:'', awards:'', image:'assets/work/neon-hound/cover-white.webp',
   remote:'assets/work/neon-hound/cover-white.webp', neonHound:true, theme:'black'
 });
-const kunlunCover = updatedCover('kunlun', '8e73218167d7');
+const kunlunCover = updatedCover('kunlun', '9f11544aabb8');
 projects.push({
   name:'KUNLUN', type:'Product Design', date:'2022',
   description:'A smart-city visual intelligence platform and its product design system.',
