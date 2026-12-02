@@ -686,3 +686,9 @@ html.restoring-project body::before{content:'';position:fixed;inset:0;background
 #work-detail.reference-detail .reference-loader{display:none}
 .project-route-transition{z-index:20000}
 @media(prefers-reduced-motion:reduce){.project-route-transition{transition:none}}
+
+/* Sheet-backed bilingual project copy; the existing language toggle controls visibility. */
+.project-language-en{display:inline}
+.project-language-zh{display:none}
+html[lang="zh-CN"] .project-language-en{display:none!important}
+html[lang="zh-CN"] .project-language-zh{display:inline!important}
