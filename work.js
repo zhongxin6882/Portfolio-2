@@ -194,7 +194,7 @@ const sheetProjectCopy = {
     "typeZh": "数字阅读产品设计",
     "yearEn": "August 2020",
     "yearZh": "2020年8月",
-    "aboutEn": "Young Reading is a digital reading product designed for young audiences, exploring a clear and approachable experience across reading content and mobile use. The design brings together a youthful visual direction, structured page hierarchy and consistent interface components, balancing the presentation of reading content with clarity and ease of use.",
+    "aboutEn": "Young Reading is a digital reading product designed for young audiences. It explores clearer, more approachable ways to present reading content across mobile contexts. The design focuses on visual style, information hierarchy and the coordination of interface components. A consistent interface language brings reading content together while balancing a youthful feel, readability and usability.",
     "aboutZh": "Young Reading 是面向年轻用户的数字阅读产品设计项目，围绕阅读内容的呈现方式与移动端使用场景，探索更清晰、友好的产品体验。设计关注视觉风格、页面信息层级与界面组件之间的协调，通过统一的界面语言组织阅读相关内容，使产品表达兼顾年轻化气质、内容可读性与使用体验。",
     "highlightsEn": "A youthful visual language, clear information hierarchy and consistent mobile components create an approachable digital reading experience.",
     "highlightsZh": "以年轻化视觉语言、清晰的信息层级和一致的移动端组件，打造友好流畅的数字阅读体验。",
