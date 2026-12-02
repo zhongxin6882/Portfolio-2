@@ -442,7 +442,7 @@
 
   .work-index { z-index: 2; overflow: visible; padding: 0 3% 26px; }
   #work-index-items { position: relative; left: 0; }
-  .work-index-item .work-palette { right: calc(72px - .96vw); }
+  .work-index-item .work-palette { right: calc(42px - .96vw); }
   #work-index-items { gap: 38px; padding: 0; }
   .work-index-item { position: relative; width: 100%; min-height: 142px; }
   .work-index-item small { font-size: 12px; }
