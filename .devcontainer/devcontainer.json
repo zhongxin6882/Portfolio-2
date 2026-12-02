@@ -10,5 +10,5 @@
     }
   },
   "postCreateCommand": "npm ci",
-  "postStartCommand": "bash -lc 'if ! pgrep -f \"vite --host 0.0.0.0\" >/dev/null; then nohup npm run dev -- --host 0.0.0.0 > /tmp/portfolio-2-vite.log 2>&1 </dev/null & fi'"
+  "postStartCommand": "bash -lc 'nohup npm run dev -- --host 0.0.0.0 > /tmp/portfolio-2-vite.log 2>&1 </dev/null &'"
 }
