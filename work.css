@@ -530,7 +530,7 @@
 
 /* Work case view: fixed information, scrolling media and thumbnail rail. */
 #work-detail.reference-detail{inset:0;overflow-y:auto;background:#ededed;z-index:40;scroll-behavior:smooth}
-#work-detail.reference-detail .detail-body{padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(720px,calc(100vw - 300px))) minmax(0,1fr);gap:0;align-items:start}
+#work-detail.reference-detail .detail-body{padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(800px,calc(100vw - 300px))) minmax(0,1fr);gap:0;align-items:start}
 @media (min-width: 1180px) {
   #work-detail.reference-detail-wide .detail-body {
     grid-template-columns: minmax(0, 1fr) min(960px, calc(100vw - 460px)) minmax(0, 1fr);
@@ -623,7 +623,7 @@
 
 /* Consistent case-study sizing across all projects. */
 #work-detail.reference-detail .reference-info-row p{min-width:0;overflow-wrap:anywhere}
-#work-detail.reference-detail .reference-gallery{width:100%;max-width:720px;box-sizing:border-box;justify-self:center}
+#work-detail.reference-detail .reference-gallery{width:100%;max-width:800px;box-sizing:border-box;justify-self:center}
 #work-detail.reference-detail .reference-gallery video{max-height:none}
 @media(min-width:761px){
   #work-detail.reference-detail .detail-body{grid-template-columns:minmax(0,26%) minmax(0,1fr) 64px;column-gap:32px;padding-right:32px}
@@ -632,7 +632,7 @@
   #work-detail.reference-detail .reference-rail{width:64px;box-sizing:border-box;justify-self:end}
 }
 @media(min-width:1200px){
-  #work-detail.reference-detail .detail-body{grid-template-columns:minmax(0,1fr) minmax(0,720px) minmax(0,1fr);padding-right:0}
+  #work-detail.reference-detail .detail-body{grid-template-columns:minmax(0,1fr) minmax(0,800px) minmax(0,1fr);padding-right:0}
   #work-detail.reference-detail .reference-rail{margin-right:32px}
 }
 @media(max-width:760px){
@@ -664,12 +664,13 @@
 .work-viewer-top,.work-viewer-bottom{position:absolute;left:24px;right:24px;z-index:2;display:flex;justify-content:space-between;align-items:center;font:12px Arial,sans-serif}
 .work-viewer-top{top:20px;justify-content:flex-end}.work-viewer-bottom{bottom:22px}
 .work-image-viewer button{border:0;background:transparent;color:#fff;cursor:pointer;font:12px Arial,sans-serif;padding:10px}
+.work-image-viewer .work-viewer-close{font-size:24px;line-height:1;width:44px;height:44px;display:grid;place-items:center;padding:0}
 .work-image-viewer button:focus-visible{outline:2px solid #fff}
 .work-image-viewer button:disabled{opacity:.35;cursor:default}
 .work-viewer-stage{position:absolute;inset:60px 100px 70px;display:flex;align-items:center;justify-content:center;overflow:auto}
 .work-viewer-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .2s;cursor:zoom-in}
 .work-viewer-prev,.work-viewer-next{position:absolute;top:50%;transform:translateY(-50%)}
-.work-viewer-prev{left:8px}.work-viewer-next{right:8px}
+.work-viewer-prev{left:20px}.work-viewer-next{right:20px}
 .work-viewer-tools{display:flex;align-items:center;gap:6px}
 .work-viewer-count{font:11px monospace;margin-left:14px;white-space:nowrap}
 @media(max-width:760px){.work-viewer-top,.work-viewer-bottom{left:14px;right:14px}.work-viewer-stage{inset:60px 12px 105px}.work-viewer-prev,.work-viewer-next{top:auto;bottom:55px;transform:none}.work-viewer-bottom{bottom:10px}.work-viewer-title{max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

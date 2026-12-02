@@ -401,7 +401,7 @@ function openDetail(i){
 const imageViewer=document.createElement('dialog');
 imageViewer.className='work-image-viewer';
 imageViewer.setAttribute('aria-label','作品图片查看器');
-imageViewer.innerHTML=`<div class="work-viewer-top"><button type="button" data-close aria-label="关闭">CLOSE ×</button></div><div class="work-viewer-stage"><img alt=""></div><button type="button" class="work-viewer-prev" aria-label="上一张">PREVIOUS</button><button type="button" class="work-viewer-next" aria-label="下一张">NEXT</button><div class="work-viewer-bottom"><span class="work-viewer-title"></span><div class="work-viewer-tools"><button type="button" data-out aria-label="缩小">−</button><button type="button" data-in aria-label="放大">+</button><span class="work-viewer-count" aria-live="polite"></span></div></div>`;
+imageViewer.innerHTML=`<div class="work-viewer-top"><button type="button" class="work-viewer-close" data-close aria-label="关闭">×</button></div><div class="work-viewer-stage"><img alt=""></div><button type="button" class="work-viewer-prev" aria-label="上一张">PREVIOUS</button><button type="button" class="work-viewer-next" aria-label="下一张">NEXT</button><div class="work-viewer-bottom"><span class="work-viewer-title"></span><div class="work-viewer-tools"><span class="work-viewer-count" aria-live="polite"></span></div></div>`;
 document.body.append(imageViewer);
 let viewerImages=[], viewerIndex=0, viewerScale=1, viewerTrigger=null;
 const viewerImage=imageViewer.querySelector('.work-viewer-stage img');
@@ -439,8 +439,6 @@ function changeViewerImage(step){viewerIndex=(viewerIndex+step+viewerImages.leng
 imageViewer.querySelector('[data-close]').addEventListener('click',()=>imageViewer.close());
 imageViewer.querySelector('.work-viewer-prev').addEventListener('click',()=>changeViewerImage(-1));
 imageViewer.querySelector('.work-viewer-next').addEventListener('click',()=>changeViewerImage(1));
-imageViewer.querySelector('[data-in]').addEventListener('click',()=>setViewerScale(viewerScale+.5));
-imageViewer.querySelector('[data-out]').addEventListener('click',()=>setViewerScale(viewerScale-.5));
 viewerImage.addEventListener('click',()=>setViewerScale(viewerScale===1?2:1));
 imageViewer.addEventListener('click',event=>{if(event.target===imageViewer)imageViewer.close()});
 imageViewer.addEventListener('close',()=>{setViewerScale(1);viewerTrigger?.focus({preventScroll:true})});
