@@ -136,9 +136,8 @@
   line-height: .84;
   letter-spacing: -.11em;
   font-variant-numeric: tabular-nums;
-  transition: filter .25s, transform .35s;
+  transition: none;
 }
-.work-counter strong.changing { filter: blur(8px); transform: translateY(15px); }
 .work-counter small { padding-top: 4px; font: 12px var(--font-mono); }
 .work-scroll-label { display: block; margin-top: 25px; }
 
