@@ -387,13 +387,13 @@ function setActive(i){
   gsap.killTweensOf([...outgoing,...incoming]);
   const timeline=gsap.timeline();
   timeline.to(outgoing,{
-    filter:'blur(10px)',autoAlpha:0,y:10,
-    duration:.16,stagger:.012,ease:'power1.in'
+    filter:'blur(4px)',autoAlpha:0,y:6,
+    duration:.12,stagger:.01,ease:'power1.in'
   });
   timeline.call(writeContent);
   timeline.fromTo(incoming,
-    {filter:'blur(12px)',autoAlpha:0,y:-8},
-    {filter:'blur(0px)',autoAlpha:1,y:0,duration:.42,stagger:.025,
+    {filter:'blur(5px)',autoAlpha:0,y:-5},
+    {filter:'blur(0px)',autoAlpha:1,y:0,duration:.28,stagger:.012,
       ease:'power3.out',clearProps:'filter,opacity,visibility,transform'},
     '>'
   );
