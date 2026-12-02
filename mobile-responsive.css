@@ -226,3 +226,9 @@
 @media (prefers-reduced-motion:reduce){
   .chrome #menuToggle::before,.chrome #menuToggle::after{transition:none}
 }
+
+
+/* 2026-12-02: restore the mobile Work title and description group offset. */
+@media (max-width:760px) {
+  .work-home .work-mobile-caption { transform:translateX(-100px)!important; }
+}

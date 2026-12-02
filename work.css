@@ -687,3 +687,10 @@ html.restoring-project body::before{content:'';position:fixed;inset:0;background
 #work-detail.reference-detail .reference-loader{display:none}
 .project-route-transition{z-index:20000}
 @media(prefers-reduced-motion:reduce){.project-route-transition{transition:none}}
+
+
+/* 2026-12-02: align the desktop center header display and Audio control. */
+@media (min-width:851px) {
+  .work-home .location,
+  .work-home .audio { transform:translateX(-200px); }
+}
