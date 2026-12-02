@@ -382,21 +382,20 @@ function setActive(i){
     writeContent();
     return;
   }
-  const outgoing=[...infoNodes,...previousNodes];
-  const incoming=[...infoNodes,...nextNodes];
-  gsap.killTweensOf([...outgoing,...incoming]);
+  gsap.killTweensOf([...infoNodes,...previousNodes,...nextNodes]);
   const timeline=gsap.timeline();
-  timeline.to(outgoing,{
-    filter:'blur(4px)',autoAlpha:0,y:6,
-    duration:.12,stagger:.01,ease:'power1.in'
-  });
+  const fadeOut={filter:'blur(4px)',autoAlpha:0,y:6,duration:.12,ease:'power1.in'};
+  const fadeInFrom={filter:'blur(5px)',autoAlpha:0,y:-5};
+  const fadeInTo={filter:'blur(0px)',autoAlpha:1,y:0,duration:.28,
+    ease:'power3.out',clearProps:'filter,opacity,visibility,transform'};
+
+  // The left metadata and Selected Work number are one synchronized group.
+  // Only the right-hand project index keeps its own subtle stagger.
+  timeline.to(infoNodes,{...fadeOut});
+  timeline.to(previousNodes,{...fadeOut,stagger:.01},0);
   timeline.call(writeContent);
-  timeline.fromTo(incoming,
-    {filter:'blur(5px)',autoAlpha:0,y:-5},
-    {filter:'blur(0px)',autoAlpha:1,y:0,duration:.28,stagger:.012,
-      ease:'power3.out',clearProps:'filter,opacity,visibility,transform'},
-    '>'
-  );
+  timeline.fromTo(infoNodes,{...fadeInFrom},{...fadeInTo},'>');
+  timeline.fromTo(nextNodes,{...fadeInFrom},{...fadeInTo,stagger:.012},'<');
 }
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
