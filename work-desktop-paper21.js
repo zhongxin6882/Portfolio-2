@@ -45,7 +45,7 @@ const heightRatio = img?.naturalWidth ? img.naturalHeight / img.naturalWidth : f
 d -= progress < 1 ? .8 * (1 - entranceSpring(clamp(progress / .78, 0, 1))) : 0;
 const a=Math.abs(d),t=ease(clamp(a,0,1)),far=Math.min(Math.max(0,a-1),3.1),top=d<0;
 const lower=top?0:clamp(4-a,0,3)*t,dx=top?Math.min(W*.122,188):Math.min(W*.174,260);
-const x=(d===0?0:top?dx*t+far*15*cfg.spacing:-dx*t+lower*16*cfg.spacing)-(d>0?width()*.10*t:0); // Lower deck shifts left by 10% of a photo width.
+const x=(d===0?0:top?dx*t+far*15*cfg.spacing+40*t:-dx*t+lower*16*cfg.spacing)-(d>0?(width()*.10+120)*t:0); // Shift the outer decks while keeping the central artwork fixed.
 const y=top?-H*cfg.top*t-far*15*cfg.spacing:H*cfg.bottom*t-lower*20*cfg.spacing;
 const z=cfg.depth*(30-102*t-27*(top?far:lower))+(a<.72?hover.lift*42*(1-a/.72):0);
 const leaf=Math.sin(Math.PI*clamp(a,0,1));

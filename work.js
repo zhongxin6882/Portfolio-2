@@ -1,4 +1,6 @@
 import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+gsap.registerPlugin(SplitText);
 
 /**
  * work.js — 首页作品画廊：数据源 + 循环卡片堆叠交互引擎
@@ -192,13 +194,13 @@ const sheetProjectCopy = {
     "roleZh": "全案设计"
   },
   "YOUNG READING": {
-    "name": "Reading - 追书大神",
+    "name": "Reading - 追书",
     "typeEn": "Digital Reading Product Design",
     "typeZh": "数字阅读产品设计",
     "yearEn": "August 2020",
     "yearZh": "2020年8月",
     "aboutEn": "Reading is a mobile reading product for young users, designed around clear interfaces and an approachable reading experience.",
-    "aboutZh": "Reading - 追书大神是一款面向年轻用户的阅读产品，围绕移动阅读场景设计界面与内容体验。",
+    "aboutZh": "Reading - 追书是一款面向年轻用户的阅读产品，围绕移动阅读场景设计界面与内容体验。",
     "highlightsEn": "A youthful visual language, clear information hierarchy and consistent mobile components create an approachable digital reading experience.",
     "highlightsZh": "以年轻化视觉语言、清晰的信息层级和一致的移动端组件，打造友好流畅的数字阅读体验。",
     "roleEn": "Visual & Interaction Design",
@@ -231,7 +233,7 @@ const sheetProjectCopy = {
     "roleZh": "插画设计"
   },
   "POP VISUAL STORIES": {
-    "name": "POP VISUAL STORIES",
+    "name": "POP",
     "typeEn": "Illustration & Brand Visual Design",
     "typeZh": "插画与品牌视觉设计",
     "yearEn": "December 2020",
@@ -244,7 +246,7 @@ const sheetProjectCopy = {
     "roleZh": "插画设计"
   },
   "KUNLUN": {
-    "name": "KUNLUN",
+    "name": "昆仑 - AI",
     "typeEn": "Smart City Product Design",
     "typeZh": "智慧城市产品设计",
     "yearEn": "November 2022",
@@ -257,7 +259,7 @@ const sheetProjectCopy = {
     "roleZh": "视觉设计、交互设计"
   },
   "SMART CITY VISION": {
-    "name": "Smart City Vision",
+    "name": "Smart City",
     "typeEn": "Urban Data Visualization",
     "typeZh": "城市数据可视化",
     "yearEn": "April 2022",
@@ -283,7 +285,7 @@ const sheetProjectCopy = {
     "roleZh": "视觉设计、交互设计"
   },
   "LOW-ALTITUDE DIGITAL TWIN": {
-    "name": "LOW-ALTITUDE DIGITAL TWIN",
+    "name": "Drone Control",
     "typeEn": "Low-altitude Digital Twin",
     "typeZh": "低空经济数字孪生",
     "yearEn": "February 2026",
@@ -367,15 +369,17 @@ projects.forEach((project,i)=>{const article=document.createElement('article');a
   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
 projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=projectPalette(project,i);item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
+let aboutSplit, aboutReveal;
 // 切换“当前项目”：刷新左侧信息栏 + 右侧索引高亮与 aria-current，并重绑 View project 按钮。
 function setActive(i){
   if(i===active)return;
+  aboutReveal?.kill();
+  aboutSplit?.revert();
+  aboutSplit=null;
   const previous=active;
   if(previous>=0)playPageTurnSound();
   const p=projects[i],visit=document.getElementById('work-visit');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const metaBlock=document.querySelector('.work-meta');
-  const infoNodes=[metaBlock,info.number].filter(Boolean);
   const writeContent=()=>{
     active=i;
     info.role.innerHTML=projectPair(p.roleEn||p.role,p.roleZh||p.role);
@@ -399,17 +403,33 @@ function setActive(i){
     return;
   }
 
-  // Match the reference recording: replace the content in place, then let the
-  // whole metadata block and large counter resolve from blur to sharp together.
-  // No vertical drift, opacity fade, or blur on the right-hand project index.
-  const numberMasks=[...document.querySelectorAll('.work-paper-number-white')];
-  const animatedNodes=[...infoNodes,...numberMasks];
-  gsap.killTweensOf(animatedNodes);
   writeContent();
-  gsap.fromTo(animatedNodes,
-    {filter:'blur(8px)'},
-    {filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'}
-  );
+  const visibleAbout=[...info.about.querySelectorAll('.project-language-pair')].find(node=>getComputedStyle(node).display!=='none');
+  if(visibleAbout && innerWidth>850){
+    aboutSplit=SplitText.create(visibleAbout,{type:'lines',mask:'lines'});
+    const split=aboutSplit;
+    aboutReveal=gsap.from(split.lines,{yPercent:105,duration:.55,stagger:.055,ease:'power3.out',onComplete:()=>{split.revert();if(aboutSplit===split)aboutSplit=null}});
+  }
+  if(innerWidth<=850){
+    const nodes=[document.querySelector('.work-meta'),info.number].filter(Boolean);
+    gsap.killTweensOf(nodes);
+    gsap.fromTo(nodes,{filter:'blur(8px)'},{filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'});
+  }
+}
+// Blur rises before the half-card handover, then resolves with the incoming card.
+// Position drives both directions, so rapid scrolling never leaves a stale tween.
+function updateMetadataBlur(){
+  if(innerWidth<=850)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress=Math.abs(position-Math.round(position));
+  const t=reduced?0:clamp(0,1,(progress-.035)/.465);
+  const amount=t*t*(3-2*t)*8;
+  const filter=amount>.025?`blur(${amount.toFixed(2)}px)`:'';
+  [document.querySelector('.work-meta'),info.number,...document.querySelectorAll('.work-paper-number-white')]
+    .filter(Boolean).forEach(node=>{node.style.filter=filter});
+  // Keep the index track and colour chips sharp while its text resolves.
+  const indexFilter=amount>.025?`blur(${(amount*.65).toFixed(2)}px)`:'';
+  items.forEach(item=>item.querySelectorAll('strong,p').forEach(node=>{node.style.filter=indexFilter}));
 }
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
@@ -420,6 +440,7 @@ function render(){
   motionVelocity+=(frameVelocity-motionVelocity)*.34;
   motionBend+=(clamp(-1,1,motionVelocity*9)-motionBend)*.24;
   setActive(wrap(Math.round(position)));
+  updateMetadataBlur();
   window.dispatchEvent(new CustomEvent('work:position', {detail: {position}}));
   const width=innerWidth,height=innerHeight;
   const stackWidth=stack.clientWidth;
@@ -458,7 +479,7 @@ function render(){
     card.style.setProperty('--stack-bend',String(Math.min(1,Math.abs(motionBend)*abs)));
     card.style.setProperty('--stack-scale',String(1-Math.min(abs,2)*.035+Math.abs(motionBend)*.012));
   });
-  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*Math.min(height*.19,185)}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
+  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*(Math.min(height*.19,185)+90)}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
 }
 // ── 动画循环：rAF 节流 + 指数缓动（每帧逼近目标 16%）+ 停止输入 180ms 后吸附到整数。
 function scheduleFrame(){if(framePending)return;framePending=true;requestAnimationFrame(tick)}

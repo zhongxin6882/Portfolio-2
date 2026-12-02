@@ -61,7 +61,8 @@
 .work-home .inquiry a:hover { text-decoration: underline; }
 @media(min-width:851px){
   /* Move the center header display and Audio control together; artwork stays fixed. */
-  .work-home .location{transform:translateX(-200px)}
+  .work-home .location{transform:translateX(-216px);font-size:12px;line-height:20px}
+  .work-home #clock{font-size:12px;line-height:20px}
   .work-home .audio{transform:translateX(-200px)}
 }
 
@@ -224,7 +225,7 @@
   font-weight: 500;
   letter-spacing: -.04em;
 }
-.work-index-item em { display: block; width: 26px; height: 1px; margin: 16px auto; background: currentColor; }
+.work-index-item em { display: block; width: 16px; height: 1px; margin: 8px auto; background: currentColor; }
 .work-index-item p { max-width: 275px; margin: auto; font-size: 11px; line-height: 1.25; }
 .work-index-item strong{
   font-family:"BT Glyphius",var(--font-sans);
@@ -376,7 +377,7 @@
   .work-meta { margin-top: 42vh; font-size: 12px; }
   .work-meta-row {
     display: grid;
-    grid-template-columns: 10% 30% 15% minmax(0,1fr);
+    grid-template-columns: 10% calc(30% + 20px) 15% minmax(0,1fr);
     align-items: start;
     gap: 0;
     margin-bottom: 8vh;
@@ -439,7 +440,9 @@
   }
   .work-card button:hover, .work-card button:focus-visible { filter: brightness(1.08); box-shadow: 0 25px 55px #0003; }
 
-  .work-index { z-index: 2; overflow: clip; padding: 0 3% 26px; }
+  .work-index { z-index: 2; overflow: visible; padding: 0 3% 26px; }
+  #work-index-items { position: relative; left: -120px; }
+  .work-index-item .work-palette { right: -40px; }
   #work-index-items { gap: 38px; padding: 0; }
   .work-index-item { position: relative; width: 100%; min-height: 142px; }
   .work-index-item small { font-size: 12px; }
@@ -505,7 +508,7 @@
     transition: filter .3s, box-shadow .3s;
   }
   .work-card button:hover, .work-card button:focus-visible { filter: brightness(1.08); }
-  .work-index { overflow: clip; }
+  .work-index { overflow: visible; }
   #work-index-items { position: relative; display: block; width: 100%; height: 100%; padding: 0; transform: none; transition: none; }
   .work-index-item, .work-index-item.active {
     position: absolute; top: 49%; left: 0;
@@ -630,6 +633,8 @@
 /* Individual project themes; the original gray remains the default. */
 .reference-theme-control{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:12px}.reference-theme-control label{color:#888}.reference-theme-control select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:20px;padding:4px 8px;cursor:pointer}.reference-theme-control option{color:#111;background:#fff}
 #work-detail.reference-detail[data-theme="black"]{background:#000;color:#fff}#work-detail.reference-detail[data-theme="white"]{background:#fff;color:#111}#work-detail.reference-detail[data-theme="black"] .reference-next{background:#000;color:#fff}#work-detail.reference-detail[data-theme="white"] .reference-next{background:#fff;color:#111}#work-detail.reference-detail[data-theme="black"] .reference-info-row span{color:#aaa}#work-detail.reference-detail[data-theme="black"] .reference-rail-indicator{border-color:#fff;outline-color:#aaa}#work-detail.reference-detail[data-theme="black"] .detail-close{background:#fff;color:#000}#work-detail.reference-detail[data-theme="black"] .reference-next:focus-visible{outline-color:#fff}
+#work-detail.reference-detail:not([data-theme="black"]) .reference-info-row,
+#work-detail.reference-detail:not([data-theme="black"]) .reference-info-row span{color:rgba(0,0,0,.8)}
 @media(min-width:761px){body.work-home[data-project-theme="black"] .chrome{color:#fff}body.work-home[data-project-theme="black"] .chrome :is(#menuToggle,#menu a,.audio button,.location,.inquiry a,.language-toggle){color:#fff}body.work-home[data-project-theme="black"] .chrome :is(.audio,.inquiry-copy-hint){color:#aaa}body.work-home[data-project-theme="black"] .chrome .brand-copyright{filter:brightness(0) invert(1)}body.work-home[data-project-theme="black"] .chrome .language-toggle{border-color:#aaa}}
 @media(max-width:760px){body.work-home[data-project-theme="black"] .chrome:not(.mobile-menu-open) .brand::after{color:#fff}body.work-home[data-project-theme="black"] .chrome:not(.mobile-menu-open) #menuToggle::before,body.work-home[data-project-theme="black"] .chrome:not(.mobile-menu-open) #menuToggle::after{background:#fff}}
 /* Uniform spacing between project media on desktop and mobile. */
@@ -738,3 +743,13 @@ html.restoring-project body::before{content:'';position:fixed;inset:0;background
 .project-language-zh{display:none}
 html[lang="zh-CN"] .project-language-en{display:none!important}
 html[lang="zh-CN"] .project-language-zh{display:inline!important}
+
+@media(min-width:851px){
+  .work-index-item strong{margin-top:0}
+  .work-scroll-hint{position:fixed;left:18px;bottom:18px;width:130px;display:flex;overflow:hidden;white-space:nowrap;font:10px var(--font-mono);color:#666;pointer-events:none}
+  .work-scroll-hint span{flex:none;animation:work-scroll-marquee 12s linear infinite}
+  body:has(#work-detail:not([hidden])) .work-scroll-hint{display:none}
+}
+@media(max-width:850px){.work-scroll-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.work-scroll-hint span{animation:none}}
+@keyframes work-scroll-marquee{to{transform:translateX(-100%)}}
