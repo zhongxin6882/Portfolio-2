@@ -157,10 +157,148 @@ projects.sort((a, b) => {
     || a.name.localeCompare(b.name);
 });
 projects.forEach((p,i)=>p.number=i+1);
+
+// Approved bilingual project copy from “Portfolio-2｜Work作品资料补充表”.
+const escapeProjectText = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[char]));
+const projectPair = (english, chinese) =>
+  `<span class="project-language-pair project-language-en">${escapeProjectText(english)}</span><span class="project-language-pair project-language-zh">${escapeProjectText(chinese)}</span>`;
+const sheetProjectCopy = {
+  "Etern AI": {
+    "typeEn": "Visual Identity Design",
+    "typeZh": "品牌视觉识别",
+    "yearEn": "November 2023",
+    "yearZh": "2023年11月",
+    "aboutEn": "Etern AI’s visual identity is built around three brand ideas: Intelligence, Evolution and Connection. The project establishes a cohesive expression for an AI-focused technology brand, spanning the logo, color and typography guidelines, supporting graphics, brand IP and digital applications. Together, these elements create a recognizable, professional identity with room to evolve across different touchpoints.",
+    "aboutZh": "Etern AI 品牌视觉识别设计以 Intelligence、Evolution、Connection 三大理念为核心，围绕人工智能品牌的科技属性与持续进化愿景，建立完整、统一的视觉表达。项目涵盖品牌标识、色彩与字体规范、辅助图形、IP 形象及数字化应用，形成兼具辨识度、专业感与延展性的品牌视觉体系。",
+    "highlightsEn": "Geometric line-based branding, a black-white-blue palette and cohesive VIS guidelines create a distinctive, extensible tech identity.",
+    "highlightsZh": "以几何线性标识、黑白蓝色彩与统一 VIS 规范，构建兼具科技感和延展性的品牌视觉体系。",
+    "roleEn": "End-to-end Design",
+    "roleZh": "全案设计"
+  },
+  "ISLE 海屿": {
+    "typeEn": "Brand Identity Design",
+    "typeZh": "品牌视觉识别",
+    "yearEn": "March 2025",
+    "yearZh": "2025年3月",
+    "aboutEn": "ISLE is a visual identity project for a bakery brand, designed to communicate its character through a consistent and memorable visual language. Starting with the brand mark and supporting graphics, the system brings original illustrations into product packaging, campaign posters and in-store applications, creating a connected brand experience across products, communications and physical spaces.",
+    "aboutZh": "ISLE 海屿是一个围绕烘焙品牌展开的视觉识别设计项目，旨在通过统一的视觉语言传递品牌气质，并建立鲜明的品牌记忆。设计从品牌标识与辅助图形出发，将原创插画融入产品包装、宣传海报及门店应用，让品牌形象在产品展示、传播物料与线下场景中保持连贯。",
+    "highlightsEn": "A recognizable brand mark and original illustrations extend a cohesive visual language across packaging, posters and in-store applications.",
+    "highlightsZh": "以品牌标识和原创插画为核心，将统一视觉延展至产品包装、宣传海报与门店场景。",
+    "roleEn": "End-to-end Design",
+    "roleZh": "全案设计"
+  },
+  "YOUNG READING": {
+    "typeEn": "Digital Reading Product Design",
+    "typeZh": "数字阅读产品设计",
+    "yearEn": "August 2020",
+    "yearZh": "2020年8月",
+    "aboutEn": "Young Reading is a digital reading product designed for young audiences. It explores clearer, more approachable ways to present reading content across mobile contexts. The design focuses on visual style, information hierarchy and the coordination of interface components. A consistent interface language brings reading content together while balancing a youthful feel, readability and usability.",
+    "aboutZh": "Young Reading 是面向年轻用户的数字阅读产品设计项目，围绕阅读内容的呈现方式与移动端使用场景，探索更清晰、友好的产品体验。设计关注视觉风格、页面信息层级与界面组件之间的协调，通过统一的界面语言组织阅读相关内容，使产品表达兼顾年轻化气质、内容可读性与使用体验。",
+    "highlightsEn": "A youthful visual language, clear information hierarchy and consistent mobile components create an approachable digital reading experience.",
+    "highlightsZh": "以年轻化视觉语言、清晰的信息层级和一致的移动端组件，打造友好流畅的数字阅读体验。",
+    "roleEn": "Visual & Interaction Design",
+    "roleZh": "视觉设计、交互设计"
+  },
+  "NEON HOUND": {
+    "typeEn": "Character IP Design",
+    "typeZh": "角色 IP 设计",
+    "yearEn": "April 2025",
+    "yearZh": "2025年4月",
+    "aboutEn": "Neon Hound is an original mechanical-dog IP set in a cyberpunk-inspired future world, exploring the relationship between mechanical construction and character personality. The design develops the character’s overall form, structural details and material expression, with multi-angle views and futuristic scenes extending the concept into a distinctive, technology-driven visual identity.",
+    "aboutZh": "Neon Hound 是一个以赛博朋克未来世界为背景的原创机械犬 IP 设计项目，探索机械结构与角色个性之间的结合。设计围绕角色整体造型、结构细节与材质表现展开，并通过多角度展示及未来场景延展角色设定，塑造具有鲜明轮廓、科技气质与视觉辨识度的机械角色。",
+    "highlightsEn": "Mechanical structures, canine features, detailed materials and multi-angle views shape a cyberpunk-inspired mechanical hound IP.",
+    "highlightsZh": "融合机械结构与犬类特征，通过多视角造型、材质细节及未来场景塑造赛博风格机械犬 IP。",
+    "roleEn": "Visual Design",
+    "roleZh": "视觉设计"
+  },
+  "XIAOLU TENNIS": {
+    "typeEn": "Sports-themed IP Design",
+    "typeZh": "运动主题 IP 设计",
+    "yearEn": "February 2026",
+    "yearZh": "2026年2月",
+    "aboutEn": "Xiaolu Tennis is an original deer IP inspired by the sport of tennis, combining a friendly character identity with a clear sporting theme. Built around the deer character, the project uses themed illustrations, poses and expressions to develop its personality, then extends the IP into posters and merchandise visuals for a broader visual presence.",
+    "aboutZh": "Xiaolu Tennis 是围绕网球运动展开的小鹿原创 IP 设计项目，将运动主题与角色形象相结合，建立具有亲和力和辨识度的角色表达。项目以小鹿角色设定为基础，通过不同主题插画、动作与表情丰富角色个性，并延展至海报及周边视觉应用，形成较完整的 IP 内容与视觉呈现。",
+    "highlightsEn": "Tennis-inspired character design, themed illustrations, expressive stickers and merchandise build a versatile deer IP.",
+    "highlightsZh": "将网球运动元素融入小鹿角色设计，并通过主题插画、表情及周边应用丰富 IP 表达。",
+    "roleEn": "Illustration Design",
+    "roleZh": "插画设计"
+  },
+  "POP VISUAL STORIES": {
+    "typeEn": "Illustration & Brand Visual Design",
+    "typeZh": "插画与品牌视觉设计",
+    "yearEn": "December 2020",
+    "yearZh": "2020年12月",
+    "aboutEn": "POP VISUAL STORIES is a collection of illustration and brand-design work guided by pop art. Through vivid colors, expressive graphics and dynamic compositions, the project explores a range of visual expressions, bringing the pop-art language into illustration, layout and brand communication to create a bold and recognizable visual narrative.",
+    "aboutZh": "POP VISUAL STORIES 是以波普艺术为主要视觉方向的插画与品牌设计作品合集，通过鲜明的色彩、图形和构图探索多样化的视觉表达。项目强调画面的表现力与视觉节奏，将波普风格融入插画创作、版式设计及品牌传播物料，形成具有冲击力、辨识度与艺术个性的视觉叙事。",
+    "highlightsEn": "Pop-art colors, bold graphics and expressive compositions create a striking visual language for illustration and brand communication.",
+    "highlightsZh": "运用波普艺术的高对比色彩、鲜明图形与大胆构图，形成具有视觉冲击力的插画与品牌表达。",
+    "roleEn": "Illustration Design",
+    "roleZh": "插画设计"
+  },
+  "KUNLUN": {
+    "typeEn": "Smart City Product Design",
+    "typeZh": "智慧城市产品设计",
+    "yearEn": "November 2022",
+    "yearZh": "2022年11月",
+    "aboutEn": "KUNLUN is a product design project for smart-city scenarios, focused on organizing complex business information and presenting it through clear visual structures. The design addresses information architecture, data presentation and interface guidelines, using visualization components and a consistent visual language to improve information clarity and the overall product experience.",
+    "aboutZh": "KUNLUN 是面向智慧城市场景的产品设计项目，重点探索复杂业务信息的组织方式与可视化呈现。设计围绕信息架构、数据展示及界面规范展开，将多层级内容转化为更清晰的页面结构，并通过可视化组件与统一的视觉语言，提升产品在智慧城市场景中的信息识别与整体使用体验。",
+    "highlightsEn": "Structured information, data-visualization components and consistent UI guidelines clarify complex smart-city content.",
+    "highlightsZh": "通过信息分层、数据可视化组件与统一界面规范，提升智慧城市场景下复杂信息的呈现效率。",
+    "roleEn": "Visual & Interaction Design",
+    "roleZh": "视觉设计、交互设计"
+  },
+  "SMART CITY VISION": {
+    "typeEn": "Urban Data Visualization",
+    "typeZh": "城市数据可视化",
+    "yearEn": "April 2022",
+    "yearZh": "2022年4月",
+    "aboutEn": "Smart City Vision is a data-visualization platform for urban IoT scenarios, bringing together information from multiple areas of city operations. Covering traffic, city operations, public safety, smart parks and retail, the platform uses dashboards, charts and structured information hierarchy to present diverse business data within a cohesive visual system.",
+    "aboutZh": "Smart City Vision 是面向城市物联网场景的数据可视化平台设计项目，聚焦多领域城市信息的集中呈现与整体态势表达。平台覆盖交通、城市运营、公共安全、智慧园区及零售等场景，通过数据面板、图表与信息层级组织多维内容，让不同业务信息能够在统一的视觉体系中清晰呈现。",
+    "highlightsEn": "Integrated data across traffic, city operations and public safety is presented through consistent charts and clear information hierarchy.",
+    "highlightsZh": "整合交通、城市运营、公共安全等多领域数据，以统一图表与信息层级呈现城市运行态势。",
+    "roleEn": "Visual & Interaction Design",
+    "roleZh": "视觉设计、交互设计"
+  },
+  "JINGWUTONG APP": {
+    "typeEn": "Police Mobile App Design",
+    "typeZh": "警务移动应用设计",
+    "yearEn": "February 2023",
+    "yearZh": "2023年2月",
+    "aboutEn": "Jingwutong APP is a mobile application design for police-service scenarios, bringing business information and mobile workflows into a coherent product experience. The design focuses on mobile information architecture, page hierarchy and task flows, supported by consistent interface styling and interaction feedback to make information easier to find and operations more intuitive.",
+    "aboutZh": "Jingwutong APP 是面向警务服务场景的移动应用设计项目，围绕警务业务信息与移动端工作流程，梳理产品内容及操作体验。设计从移动端信息架构、页面层级与任务操作路径入手，结合统一的界面样式和交互反馈，让业务信息更易查找、操作流程更直观，提升整体应用体验。",
+    "highlightsEn": "A task-focused mobile information architecture and consistent interface standards make police-service workflows clearer and easier to use.",
+    "highlightsZh": "围绕警务业务梳理移动端信息架构与操作路径，以统一界面规范提升应用的清晰度与易用性。",
+    "roleEn": "Visual & Interaction Design",
+    "roleZh": "视觉设计、交互设计"
+  },
+  "LOW-ALTITUDE DIGITAL TWIN": {
+    "typeEn": "Low-altitude Digital Twin",
+    "typeZh": "低空经济数字孪生",
+    "yearEn": "February 2026",
+    "yearZh": "2026年2月",
+    "aboutEn": "LOW-ALTITUDE DIGITAL TWIN is a digital-twin platform design for low-altitude economy scenarios, visualizing airspace status, flight missions and drone operations. By combining maps, data panels and dynamic scenes, the design brings multiple dimensions of operational information into a unified digital view, making low-altitude activity and related mission information easier to understand.",
+    "aboutZh": "LOW-ALTITUDE DIGITAL TWIN 是面向低空经济场景的数字孪生平台设计项目，围绕低空空域态势、飞行任务与无人机运行信息展开可视化表达。设计结合地图、数据面板及动态场景，将多维运行信息整合到统一的数字化视图中，帮助用户直观理解低空运行状态与相关任务信息。",
+    "highlightsEn": "Maps, data panels and dynamic scenes bring airspace, flight missions and drone operations together in an intuitive digital-twin view.",
+    "highlightsZh": "结合地图、数据面板与动态场景，将低空空域、飞行任务及无人机运行信息整合为直观的数字孪生视图。",
+    "roleEn": "Visual & Interaction Design",
+    "roleZh": "视觉设计、交互设计"
+  }
+};
+projects.forEach(project => {
+  const copy = sheetProjectCopy[project.name];
+  if (!copy) return;
+  Object.assign(project, copy, { description: copy.aboutEn, type: copy.typeEn, date: copy.yearEn, role: copy.roleEn });
+});
+
 // 右侧索引卡片的配色 chips，12 组，按 i % 12 循环取用。
 const palettes=[['#090f25','#f5f1db','#075ad8'],['#14151e','#d9d7ed','#8a72e9'],['#c83e35','#e3ddd3','#ffac51'],['#332c25','#efe5d4','#90a2a6'],['#251e22','#e5b59b','#dc6058'],['#d453cc','#f4e2f3','#7e319d'],['#d9d5d3','#4a3b53','#ec9d48'],['#4236ce','#f1f1ee','#111'],['#e5c2b0','#24201e','#cf4660'],['#ef6b83','#10264e','#e8dbca'],['#071b5c','#d45c7c','#f0a760'],['#b9c7bf','#26201d','#bb5248']];
+const projectPalette=(project,index)=>project.name==='NEON HOUND'
+  ? ['#252c37','#f28a00','#16d8e8']
+  : palettes[index%palettes.length];
 // ── DOM 引用与运行时状态 ──
-const stack=document.getElementById('work-stack'),list=document.getElementById('work-index-items'),info={role:document.getElementById('work-role'),date:document.getElementById('work-date'),awards:document.getElementById('work-awards'),number:document.getElementById('work-number')};
+const stack=document.getElementById('work-stack'),list=document.getElementById('work-index-items'),info={role:document.getElementById('work-role'),date:document.getElementById('work-date'),about:document.getElementById('work-about'),number:document.getElementById('work-number')};
 const cards=[],items=[];let active=-1,focused=-1;
 // count 是真实项目数；index.html 里的分母是硬编码的，增删项目要两处同步。
 const count=projects.length,phoneLooping=()=>innerWidth<=760,looping=()=>innerWidth>850||phoneLooping();
@@ -216,11 +354,53 @@ document.addEventListener('click',event=>{
 // 图片先加载本地 assets/work/，onerror 时回退远程；前 3 张 eager，其余 lazy。
 projects.forEach((project,i)=>{const article=document.createElement('article');article.className='work-card'+(project.urbanAir?' work-card-urban-air':'');
   if (project.neonHound) article.classList.add('work-card-neon-hound');
-  const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${project.type}</span><h2>${project.name}</h2><p>${project.description}</p><span class="work-mobile-palette" aria-hidden="true">${palettes[i%palettes.length].map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
+  const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
-projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=palettes[i%palettes.length];item.innerHTML=`<small>${project.type}</small><strong>${project.name}</strong><em></em><p>${project.description}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
+projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=projectPalette(project,i);item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
 // 切换“当前项目”：刷新左侧信息栏 + 右侧索引高亮与 aria-current，并重绑 View project 按钮。
-function setActive(i){if(i===active)return;if(active>=0)playPageTurnSound();active=i;const p=projects[i];info.role.innerHTML=p.role;info.date.textContent=p.date;info.awards.innerHTML=p.awards;info.number.textContent=String(i+1).padStart(2,'0');items.forEach((item,j)=>{item.classList.toggle('active',i===j);if(i===j)item.setAttribute('aria-current','true');else item.removeAttribute('aria-current')});document.getElementById('work-visit').onclick=()=>openFocus(i)}
+function setActive(i){
+  if(i===active)return;
+  const previous=active;
+  if(previous>=0)playPageTurnSound();
+  const p=projects[i],visit=document.getElementById('work-visit');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const metaBlock=document.querySelector('.work-meta');
+  const infoNodes=[metaBlock,info.number].filter(Boolean);
+  const writeContent=()=>{
+    active=i;
+    info.role.innerHTML=projectPair(p.roleEn||p.role,p.roleZh||p.role);
+    info.date.innerHTML=projectPair(p.date,p.yearZh||p.date);
+    info.about.innerHTML=projectPair(p.aboutEn||p.description,p.aboutZh||p.description);
+    info.number.textContent=String(i+1).padStart(2,'0');
+    // The paper renderer duplicates the counter over the card silhouettes.
+    // Keep those white cut-out digits on the same blur curve as the main number.
+    document.querySelectorAll('.work-paper-number-white').forEach(node=>{
+      node.textContent=info.number.textContent;
+    });
+    items.forEach((item,j)=>{
+      item.classList.toggle('active',i===j);
+      if(i===j)item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    });
+    visit.onclick=()=>openFocus(i);
+  };
+  if(previous<0||reduced){
+    writeContent();
+    return;
+  }
+
+  // Match the reference recording: replace the content in place, then let the
+  // whole metadata block and large counter resolve from blur to sharp together.
+  // No vertical drift, opacity fade, or blur on the right-hand project index.
+  const numberMasks=[...document.querySelectorAll('.work-paper-number-white')];
+  const animatedNodes=[...infoNodes,...numberMasks];
+  gsap.killTweensOf(animatedNodes);
+  writeContent();
+  gsap.fromTo(animatedNodes,
+    {filter:'blur(8px)'},
+    {filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'}
+  );
+}
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
 // 距离超过 2.25 的卡片直接 visibility:hidden，避免无谓绘制。
@@ -342,11 +522,8 @@ function openDetail(i){
     ];
   } else if(i===0) media=[p.image,...['SbcAb0YDNv6PLqpq5XAlze41BM.jpg','F487AXTxDP4zFhdlhNPN7uwgOIk.jpg','ykCmCfzhgrEyaaT99BSLyOoMNM.jpg'].map(f=>`https://framerusercontent.com/images/${f}?width=1500`)].map(src=>({type:'image',src}));
   else media=[{type:'image',src:p.image}];
-  const info=[p.type,p.date].filter(Boolean).join(' / ');
   const renderMedia=(m,n)=>m.type==='video'?`<video id="reference-media-${n}" ${m.loop ? 'autoplay muted loop' : 'controls'} playsinline preload="metadata" poster="${m.poster}"><source src="${m.src}" type="video/mp4"></video>`:`<div class="reference-image-frame"><img id="reference-media-${n}" src="${m.src}" alt="${p.name} ${n+1}" loading="${n?'lazy':'eager'}" decoding="async" ${n===0?'fetchpriority="high"':''}></div>`;
-  detail.querySelector('.detail-body').innerHTML=`<div class="reference-loader" role="status" aria-label="Loading project"><span class="reference-loader-title">${p.name}</span></div><aside class="reference-info"><div class="reference-info-row"><span>About</span><p>${p.description}</p></div><div class="reference-info-row"><span>Type</span><p>${info}</p></div>${p.role?`<div class="reference-info-row"><span>Role</span><p>${p.role}</p></div>`:''}${p.awards?`<div class="reference-info-row"><span>Recognition</span><p>${p.awards}</p></div>`:''}<div class="reference-theme-control"><label for="project-theme">Theme</label><select id="project-theme"><option value="gray">Gray</option><option value="black">Black</option><option value="white">White</option></select></div></aside><div class="reference-gallery">${media.map((m,n)=>n===0?`<div class="reference-opening">${renderMedia(m,n)}</div>`:renderMedia(m,n)).join('')}</div><nav class="reference-rail" aria-label="Project gallery">${media.map((m,n)=>`<button type="button" data-media-index="${n}" aria-label="${p.name} ${n+1}"><img src="${m.poster||m.src}" alt="" loading="lazy"></button>`).join('')}</nav><div class="reference-title">${p.name}</div><button type="button" class="reference-next"><span>Next project</span><strong>${projects[(i+1)%projects.length].name}</strong></button>`;
-  const themeSelect=detail.querySelector('#project-theme');themeSelect.value=chosenTheme;
-  themeSelect.addEventListener('change',()=>{const value=themeSelect.value;if(!allowedThemes.includes(value))return;detail.dataset.theme=value;document.body.dataset.projectTheme=value;try{localStorage.setItem(themeKey,value)}catch{}});
+  detail.querySelector('.detail-body').innerHTML=`<div class="reference-loader" role="status" aria-label="Loading project"><span class="reference-loader-title">${p.name}</span></div><aside class="reference-info"><div class="reference-info-row reference-info-about"><span>${projectPair('About','项目介绍')}</span><p>${projectPair(p.aboutEn||p.description,p.aboutZh||p.description)}</p></div><div class="reference-info-meta"><div class="reference-info-row reference-info-compact"><span>${projectPair('Project Type','作品类型')}</span><p>${projectPair(p.typeEn||p.type,p.typeZh||p.type)}</p></div><div class="reference-info-row reference-info-compact"><span>${projectPair('Year','年份')}</span><p>${projectPair(p.yearEn||p.date,p.yearZh||p.date)}</p></div></div></aside><div class="reference-gallery">${media.map((m,n)=>n===0?`<div class="reference-opening">${renderMedia(m,n)}</div>`:renderMedia(m,n)).join('')}</div><nav class="reference-rail" aria-label="Project gallery">${media.map((m,n)=>`<button type="button" data-media-index="${n}" aria-label="${p.name} ${n+1}"><img src="${m.poster||m.src}" alt="" loading="lazy"></button>`).join('')}</nav><div class="reference-title">${p.name}</div><button type="button" class="reference-next"><span>Next project</span><strong>${projects[(i+1)%projects.length].name}</strong></button>`;
   detail.querySelector('.reference-next').addEventListener('click',()=>{openDetail((i+1)%projects.length);detail.scrollTo({top:0,behavior:'instant'});});
   const images=[...detail.querySelectorAll('.reference-gallery img')];
   images.forEach((image,index)=>{

@@ -22,7 +22,8 @@ cursor.className='work-paper-cursor';cursor.textContent='CLICK ↗';
 document.body.append(hit,cursor);
 const flipHits=[-1,1].map(direction=>{const button=document.createElement('button');button.className='work-paper-hotspot-neighbor';button.type='button';button.hidden=true;document.body.append(button);return {button,direction}});
 hit.hidden=true;
-const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.90; // Every desktop photo is 10% smaller.
+const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.99; // Increase desktop project images by 10% from the previous .90 scale.
+const stackOffsetX=-32; // Keep all desktop project images at their original position and size.
 const fallbackHeightRatio = .775;
 const entrance = { progress: 1 };
 const entranceSpring = gsap.parseEase('back.out(1.8)');
@@ -81,7 +82,7 @@ let a=p.yaw*Math.PI/180,co=Math.cos(a),si=Math.sin(a);[px,pz]=[co*px+si*pz,-si*p
 a=p.pitch*Math.PI/180;co=Math.cos(a);si=Math.sin(a);[py,pz]=[co*py-si*pz,si*py+co*pz];
 a=p.roll*Math.PI/180;co=Math.cos(a);si=Math.sin(a);[px,py]=[co*px-si*py,si*px+co*py];
 const q=cfg.focal/Math.max(320,cfg.focal-(pz+p.z));
-return {x:W*.489+(px+p.x)*q,y:H*.48+(py+p.y)*q};
+return {x:W*.489+stackOffsetX+(px+p.x)*q,y:H*.48+(py+p.y)*q};
 }
 function exposure(d, item){
 const p=pose(d,item,1,false),b=deform(d);let top=Infinity,bottom=-Infinity;
@@ -166,7 +167,7 @@ if(!item.tex)continue;
 const img=item.img,p=pose(d,item),b=deform(d);
 if(entrance.progress===1&&Math.abs(d)<.012&&Math.abs(hover.x)<.03&&Math.abs(hover.y)<.03){
 const factor=cfg.focal/Math.max(320,cfg.focal-p.z);
-ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(W*.489+p.x*factor,H*.48+p.y*factor);
+ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(W*.489+stackOffsetX+p.x*factor,H*.48+p.y*factor);
 ctx.rotate(p.roll*Math.PI/180);ctx.drawImage(img,-p.w*factor/2,-p.h*factor/2,p.w*factor,p.h*factor);ctx.restore();continue;
 }
 const pts=[];
@@ -201,7 +202,7 @@ const visible=images.map((item,i)=>({item,d:delta(i,pos)})).filter(x=>Math.abs(x
 if(cpu) drawCPU(visible);
 else {
 gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-gl.uniform2f(uni.uv,W,H);gl.uniform2f(uni.uo,W*.489,H*.48);gl.uniform1f(uni.uf,cfg.focal);
+gl.uniform2f(uni.uv,W,H);gl.uniform2f(uni.uo,W*.489+stackOffsetX,H*.48);gl.uniform1f(uni.uf,cfg.focal);
 for(const {item,d} of visible){if(!item.tex)continue;const p=pose(d,item),b=deform(d);
 gl.uniform2f(uni.us,p.w,p.h);gl.uniform3f(uni.uc,p.x,p.y,p.z);gl.uniform3f(uni.ur,p.pitch,p.yaw,p.roll);
 gl.uniform1f(uni.ub,b.fold);gl.uniform1f(uni.uw,b.bend);gl.uniform1f(uni.ut,b.twist);gl.uniform1f(uni.uk,b.skew);gl.uniform1f(uni.ul,b.curl);gl.uniform1f(uni.uh,p.shear);gl.uniform1f(uni.ud,b.side);gl.uniform1f(uni.alpha,p.alpha);
