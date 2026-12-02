@@ -1,3 +1,11 @@
+/* User-supplied BT Glyphius display font for Work project titles. */
+@font-face{
+  font-family:"BT Glyphius";
+  src:url("assets/bt-glyphius.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
 /* =================================================================== * work.css — 首页作品画廊专用样式（仅 index.html 加载）
  *
  * 本文件是**已格式化**的（一属性一行），可以正常编辑，与 style.css 的压缩风格不同。
@@ -51,6 +59,9 @@
 .work-home .inquiry { color: #111; padding-right: 0; font-size: 12px; }
 .work-home .inquiry a { text-decoration: none; }
 .work-home .inquiry a:hover { text-decoration: underline; }
+@media(min-width:851px){
+  .work-home .audio{transform:translateX(-200px)}
+}
 
 .work-shell {
   display: grid;
@@ -213,6 +224,11 @@
 }
 .work-index-item em { display: block; width: 26px; height: 1px; margin: 16px auto; background: currentColor; }
 .work-index-item p { max-width: 275px; margin: auto; font-size: 11px; line-height: 1.25; }
+.work-index-item strong{
+  font-family:"BT Glyphius",var(--font-sans);
+  font-weight:400;
+  letter-spacing:0;
+}
 .work-showreel { position: absolute; right: 5%; bottom: 20px; font-size: 11px; text-underline-offset: 2px; }
 
 /* The existing two-step preview and case study stay attached to the gallery. */
