@@ -411,7 +411,7 @@ function setActive(i){
     aboutReveal=gsap.from(split.lines,{yPercent:105,duration:.55,stagger:.055,ease:'power3.out',onComplete:()=>{split.revert();if(aboutSplit===split)aboutSplit=null}});
   }
   if(innerWidth<=850){
-    const nodes=[document.querySelector('.work-meta'),info.number].filter(Boolean);
+    const nodes=[info.number].filter(Boolean);
     gsap.killTweensOf(nodes);
     gsap.fromTo(nodes,{filter:'blur(8px)'},{filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'});
   }
@@ -425,7 +425,7 @@ function updateMetadataBlur(){
   const t=reduced?0:clamp(0,1,(progress-.035)/.465);
   const amount=t*t*(3-2*t)*8;
   const filter=amount>.025?`blur(${amount.toFixed(2)}px)`:'';
-  [document.querySelector('.work-meta'),info.number,...document.querySelectorAll('.work-paper-number-white')]
+  [info.number,...document.querySelectorAll('.work-paper-number-white')]
     .filter(Boolean).forEach(node=>{node.style.filter=filter});
   // Keep the index track and colour chips sharp while its text resolves.
   const indexFilter=amount>.025?`blur(${(amount*.65).toFixed(2)}px)`:'';
