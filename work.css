@@ -277,7 +277,7 @@
   .summary-description { grid-column: 2; -webkit-line-clamp: 2; }
   .work-counter { margin-left: 10%; }
   .work-counter strong { font-size: clamp(90px, 12vw, 140px); }
-  .work-index-item p { font-size: 10px; }
+  .work-index-item p { font-size: 12px; }
 }
 @media (max-width: 850px) {
   .work-home { --work-header-height: 136px; --work-left: 37%; }
@@ -390,8 +390,8 @@
     width: 300px;
     max-width: 300px;
     margin: 0;
-    font-size: 12px;
-    line-height: 1.38;
+    font-size: 14px;
+    line-height: 1.45;
   }
   .work-visit { display: none; }
   .work-counter { margin: auto 0 0 39%; }
