@@ -60,6 +60,8 @@
 .work-home .inquiry a { text-decoration: none; }
 .work-home .inquiry a:hover { text-decoration: underline; }
 @media(min-width:851px){
+  /* Move the center header display and Audio control together; artwork stays fixed. */
+  .work-home .location{transform:translateX(-200px)}
   .work-home .audio{transform:translateX(-200px)}
 }
 
