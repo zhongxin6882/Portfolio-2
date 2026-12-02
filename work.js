@@ -1,4 +1,6 @@
 import { gsap } from 'gsap';
+import { SplitText } from 'gsap/SplitText';
+gsap.registerPlugin(SplitText);
 
 /**
  * work.js — 首页作品画廊：数据源 + 循环卡片堆叠交互引擎
@@ -166,120 +168,130 @@ const projectPair = (english, chinese) =>
   `<span class="project-language-pair project-language-en">${escapeProjectText(english)}</span><span class="project-language-pair project-language-zh">${escapeProjectText(chinese)}</span>`;
 const sheetProjectCopy = {
   "Etern AI": {
+    "name": "Etern AI",
     "typeEn": "Visual Identity Design",
     "typeZh": "品牌视觉识别",
     "yearEn": "November 2023",
     "yearZh": "2023年11月",
-    "aboutEn": "Etern AI’s visual identity is built around three brand ideas: Intelligence, Evolution and Connection. The project establishes a cohesive expression for an AI-focused technology brand, spanning the logo, color and typography guidelines, supporting graphics, brand IP and digital applications. Together, these elements create a recognizable, professional identity with room to evolve across different touchpoints.",
-    "aboutZh": "Etern AI 品牌视觉识别设计以 Intelligence、Evolution、Connection 三大理念为核心，围绕人工智能品牌的科技属性与持续进化愿景，建立完整、统一的视觉表达。项目涵盖品牌标识、色彩与字体规范、辅助图形、IP 形象及数字化应用，形成兼具辨识度、专业感与延展性的品牌视觉体系。",
+    "aboutEn": "Etern AI builds a technology-focused brand identity around Intelligence, Evolution and Connection, spanning its logo, visual guidelines and IP applications.",
+    "aboutZh": "Etern AI 以 Intelligence、Evolution、Connection 为核心，构建涵盖品牌标识、视觉规范与 IP 应用的科技品牌形象。",
     "highlightsEn": "Geometric line-based branding, a black-white-blue palette and cohesive VIS guidelines create a distinctive, extensible tech identity.",
     "highlightsZh": "以几何线性标识、黑白蓝色彩与统一 VIS 规范，构建兼具科技感和延展性的品牌视觉体系。",
     "roleEn": "End-to-end Design",
     "roleZh": "全案设计"
   },
   "ISLE 海屿": {
+    "name": "ISLE -海屿",
     "typeEn": "Brand Identity Design",
     "typeZh": "品牌视觉识别",
     "yearEn": "March 2025",
     "yearZh": "2025年3月",
-    "aboutEn": "ISLE is a visual identity project for a bakery brand, designed to communicate its character through a consistent and memorable visual language. Starting with the brand mark and supporting graphics, the system brings original illustrations into product packaging, campaign posters and in-store applications, creating a connected brand experience across products, communications and physical spaces.",
-    "aboutZh": "ISLE 海屿是一个围绕烘焙品牌展开的视觉识别设计项目，旨在通过统一的视觉语言传递品牌气质，并建立鲜明的品牌记忆。设计从品牌标识与辅助图形出发，将原创插画融入产品包装、宣传海报及门店应用，让品牌形象在产品展示、传播物料与线下场景中保持连贯。",
+    "aboutEn": "ISLE creates a visual identity for a bakery brand, extended across illustration-led packaging, posters and in-store applications.",
+    "aboutZh": "ISLE 海屿为烘焙品牌打造视觉识别，并延展至插画包装、宣传海报与门店应用。",
     "highlightsEn": "A recognizable brand mark and original illustrations extend a cohesive visual language across packaging, posters and in-store applications.",
     "highlightsZh": "以品牌标识和原创插画为核心，将统一视觉延展至产品包装、宣传海报与门店场景。",
     "roleEn": "End-to-end Design",
     "roleZh": "全案设计"
   },
   "YOUNG READING": {
+    "name": "Reading - 追书",
     "typeEn": "Digital Reading Product Design",
     "typeZh": "数字阅读产品设计",
     "yearEn": "August 2020",
     "yearZh": "2020年8月",
-    "aboutEn": "Young Reading is a digital reading product designed for young audiences. It explores clearer, more approachable ways to present reading content across mobile contexts. The design focuses on visual style, information hierarchy and the coordination of interface components. A consistent interface language brings reading content together while balancing a youthful feel, readability and usability.",
-    "aboutZh": "Young Reading 是面向年轻用户的数字阅读产品设计项目，围绕阅读内容的呈现方式与移动端使用场景，探索更清晰、友好的产品体验。设计关注视觉风格、页面信息层级与界面组件之间的协调，通过统一的界面语言组织阅读相关内容，使产品表达兼顾年轻化气质、内容可读性与使用体验。",
+    "aboutEn": "Reading is a mobile reading product for young users, designed around clear interfaces and an approachable reading experience.",
+    "aboutZh": "Reading - 追书是一款面向年轻用户的阅读产品，围绕移动阅读场景设计界面与内容体验。",
     "highlightsEn": "A youthful visual language, clear information hierarchy and consistent mobile components create an approachable digital reading experience.",
     "highlightsZh": "以年轻化视觉语言、清晰的信息层级和一致的移动端组件，打造友好流畅的数字阅读体验。",
     "roleEn": "Visual & Interaction Design",
     "roleZh": "视觉设计、交互设计"
   },
   "NEON HOUND": {
+    "name": "Neon Hound",
     "typeEn": "Character IP Design",
     "typeZh": "角色 IP 设计",
     "yearEn": "April 2025",
     "yearZh": "2025年4月",
-    "aboutEn": "Neon Hound is an original mechanical-dog IP set in a cyberpunk-inspired future world, exploring the relationship between mechanical construction and character personality. The design develops the character’s overall form, structural details and material expression, with multi-angle views and futuristic scenes extending the concept into a distinctive, technology-driven visual identity.",
-    "aboutZh": "Neon Hound 是一个以赛博朋克未来世界为背景的原创机械犬 IP 设计项目，探索机械结构与角色个性之间的结合。设计围绕角色整体造型、结构细节与材质表现展开，并通过多角度展示及未来场景延展角色设定，塑造具有鲜明轮廓、科技气质与视觉辨识度的机械角色。",
+    "aboutEn": "Neon Hound fuses mechanical structures with canine features to create an original cyberpunk-inspired character IP.",
+    "aboutZh": "Neon Hound 将机械结构与犬类特征融合，打造具有赛博朋克风格的原创机械犬 IP。",
     "highlightsEn": "Mechanical structures, canine features, detailed materials and multi-angle views shape a cyberpunk-inspired mechanical hound IP.",
     "highlightsZh": "融合机械结构与犬类特征，通过多视角造型、材质细节及未来场景塑造赛博风格机械犬 IP。",
     "roleEn": "Visual Design",
     "roleZh": "视觉设计"
   },
   "XIAOLU TENNIS": {
+    "name": "Xiaolu",
     "typeEn": "Sports-themed IP Design",
     "typeZh": "运动主题 IP 设计",
     "yearEn": "February 2026",
     "yearZh": "2026年2月",
-    "aboutEn": "Xiaolu Tennis is an original deer IP inspired by the sport of tennis, combining a friendly character identity with a clear sporting theme. Built around the deer character, the project uses themed illustrations, poses and expressions to develop its personality, then extends the IP into posters and merchandise visuals for a broader visual presence.",
-    "aboutZh": "Xiaolu Tennis 是围绕网球运动展开的小鹿原创 IP 设计项目，将运动主题与角色形象相结合，建立具有亲和力和辨识度的角色表达。项目以小鹿角色设定为基础，通过不同主题插画、动作与表情丰富角色个性，并延展至海报及周边视觉应用，形成较完整的 IP 内容与视觉呈现。",
+    "aboutEn": "Xiaolu Tennis brings tennis into a deer character IP, extended through themed illustrations, posters and merchandise.",
+    "aboutZh": "Xiaolu Tennis 将网球元素融入小鹿 IP，并延展主题插画、海报与周边设计。",
     "highlightsEn": "Tennis-inspired character design, themed illustrations, expressive stickers and merchandise build a versatile deer IP.",
     "highlightsZh": "将网球运动元素融入小鹿角色设计，并通过主题插画、表情及周边应用丰富 IP 表达。",
     "roleEn": "Illustration Design",
     "roleZh": "插画设计"
   },
   "POP VISUAL STORIES": {
+    "name": "POP",
     "typeEn": "Illustration & Brand Visual Design",
     "typeZh": "插画与品牌视觉设计",
     "yearEn": "December 2020",
     "yearZh": "2020年12月",
-    "aboutEn": "POP VISUAL STORIES is a collection of illustration and brand-design work guided by pop art. Through vivid colors, expressive graphics and dynamic compositions, the project explores a range of visual expressions, bringing the pop-art language into illustration, layout and brand communication to create a bold and recognizable visual narrative.",
-    "aboutZh": "POP VISUAL STORIES 是以波普艺术为主要视觉方向的插画与品牌设计作品合集，通过鲜明的色彩、图形和构图探索多样化的视觉表达。项目强调画面的表现力与视觉节奏，将波普风格融入插画创作、版式设计及品牌传播物料，形成具有冲击力、辨识度与艺术个性的视觉叙事。",
+    "aboutEn": "POP VISUAL STORIES explores pop art through vivid colors and bold graphics across illustration and brand visuals.",
+    "aboutZh": "POP VISUAL STORIES 以波普艺术为灵感，通过鲜明色彩与图形呈现插画及品牌视觉。",
     "highlightsEn": "Pop-art colors, bold graphics and expressive compositions create a striking visual language for illustration and brand communication.",
     "highlightsZh": "运用波普艺术的高对比色彩、鲜明图形与大胆构图，形成具有视觉冲击力的插画与品牌表达。",
     "roleEn": "Illustration Design",
     "roleZh": "插画设计"
   },
   "KUNLUN": {
+    "name": "昆仑 - AI",
     "typeEn": "Smart City Product Design",
     "typeZh": "智慧城市产品设计",
     "yearEn": "November 2022",
     "yearZh": "2022年11月",
-    "aboutEn": "KUNLUN is a product design project for smart-city scenarios, focused on organizing complex business information and presenting it through clear visual structures. The design addresses information architecture, data presentation and interface guidelines, using visualization components and a consistent visual language to improve information clarity and the overall product experience.",
-    "aboutZh": "KUNLUN 是面向智慧城市场景的产品设计项目，重点探索复杂业务信息的组织方式与可视化呈现。设计围绕信息架构、数据展示及界面规范展开，将多层级内容转化为更清晰的页面结构，并通过可视化组件与统一的视觉语言，提升产品在智慧城市场景中的信息识别与整体使用体验。",
+    "aboutEn": "KUNLUN presents complex smart-city information through structured information architecture and data visualization.",
+    "aboutZh": "KUNLUN 面向智慧城市场景，以信息架构与数据可视化设计呈现复杂业务内容。",
     "highlightsEn": "Structured information, data-visualization components and consistent UI guidelines clarify complex smart-city content.",
     "highlightsZh": "通过信息分层、数据可视化组件与统一界面规范，提升智慧城市场景下复杂信息的呈现效率。",
     "roleEn": "Visual & Interaction Design",
     "roleZh": "视觉设计、交互设计"
   },
   "SMART CITY VISION": {
+    "name": "Smart City",
     "typeEn": "Urban Data Visualization",
     "typeZh": "城市数据可视化",
     "yearEn": "April 2022",
     "yearZh": "2022年4月",
-    "aboutEn": "Smart City Vision is a data-visualization platform for urban IoT scenarios, bringing together information from multiple areas of city operations. Covering traffic, city operations, public safety, smart parks and retail, the platform uses dashboards, charts and structured information hierarchy to present diverse business data within a cohesive visual system.",
-    "aboutZh": "Smart City Vision 是面向城市物联网场景的数据可视化平台设计项目，聚焦多领域城市信息的集中呈现与整体态势表达。平台覆盖交通、城市运营、公共安全、智慧园区及零售等场景，通过数据面板、图表与信息层级组织多维内容，让不同业务信息能够在统一的视觉体系中清晰呈现。",
+    "aboutEn": "Smart City Vision is an urban IoT visualization platform integrating traffic, city operations and public safety data.",
+    "aboutZh": "Smart City Vision 整合交通、城市运营与公共安全等信息，打造城市物联网可视化平台。",
     "highlightsEn": "Integrated data across traffic, city operations and public safety is presented through consistent charts and clear information hierarchy.",
     "highlightsZh": "整合交通、城市运营、公共安全等多领域数据，以统一图表与信息层级呈现城市运行态势。",
     "roleEn": "Visual & Interaction Design",
     "roleZh": "视觉设计、交互设计"
   },
   "JINGWUTONG APP": {
+    "name": "JWT - APP",
     "typeEn": "Police Mobile App Design",
     "typeZh": "警务移动应用设计",
     "yearEn": "February 2023",
     "yearZh": "2023年2月",
-    "aboutEn": "Jingwutong APP is a mobile application design for police-service scenarios, bringing business information and mobile workflows into a coherent product experience. The design focuses on mobile information architecture, page hierarchy and task flows, supported by consistent interface styling and interaction feedback to make information easier to find and operations more intuitive.",
-    "aboutZh": "Jingwutong APP 是面向警务服务场景的移动应用设计项目，围绕警务业务信息与移动端工作流程，梳理产品内容及操作体验。设计从移动端信息架构、页面层级与任务操作路径入手，结合统一的界面样式和交互反馈，让业务信息更易查找、操作流程更直观，提升整体应用体验。",
+    "aboutEn": "JWT APP streamlines police-service workflows by organizing business information into a clear mobile interface.",
+    "aboutZh": "JWT APP 面向警务服务场景，整合业务信息与移动工作流程，优化界面和操作体验。",
     "highlightsEn": "A task-focused mobile information architecture and consistent interface standards make police-service workflows clearer and easier to use.",
     "highlightsZh": "围绕警务业务梳理移动端信息架构与操作路径，以统一界面规范提升应用的清晰度与易用性。",
     "roleEn": "Visual & Interaction Design",
     "roleZh": "视觉设计、交互设计"
   },
   "LOW-ALTITUDE DIGITAL TWIN": {
+    "name": "Drone Control",
     "typeEn": "Low-altitude Digital Twin",
     "typeZh": "低空经济数字孪生",
     "yearEn": "February 2026",
     "yearZh": "2026年2月",
-    "aboutEn": "LOW-ALTITUDE DIGITAL TWIN is a digital-twin platform design for low-altitude economy scenarios, visualizing airspace status, flight missions and drone operations. By combining maps, data panels and dynamic scenes, the design brings multiple dimensions of operational information into a unified digital view, making low-altitude activity and related mission information easier to understand.",
-    "aboutZh": "LOW-ALTITUDE DIGITAL TWIN 是面向低空经济场景的数字孪生平台设计项目，围绕低空空域态势、飞行任务与无人机运行信息展开可视化表达。设计结合地图、数据面板及动态场景，将多维运行信息整合到统一的数字化视图中，帮助用户直观理解低空运行状态与相关任务信息。",
+    "aboutEn": "LOW-ALTITUDE DIGITAL TWIN visualizes airspace, flight missions and drone operations through maps and data displays.",
+    "aboutZh": "LOW-ALTITUDE DIGITAL TWIN 通过地图与数据可视化呈现低空空域、飞行任务及无人机运行信息。",
     "highlightsEn": "Maps, data panels and dynamic scenes bring airspace, flight missions and drone operations together in an intuitive digital-twin view.",
     "highlightsZh": "结合地图、数据面板与动态场景，将低空空域、飞行任务及无人机运行信息整合为直观的数字孪生视图。",
     "roleEn": "Visual & Interaction Design",
@@ -294,7 +306,7 @@ projects.forEach(project => {
 
 // 右侧索引卡片的配色 chips，12 组，按 i % 12 循环取用。
 const palettes=[['#090f25','#f5f1db','#075ad8'],['#14151e','#d9d7ed','#8a72e9'],['#c83e35','#e3ddd3','#ffac51'],['#332c25','#efe5d4','#90a2a6'],['#251e22','#e5b59b','#dc6058'],['#d453cc','#f4e2f3','#7e319d'],['#d9d5d3','#4a3b53','#ec9d48'],['#4236ce','#f1f1ee','#111'],['#e5c2b0','#24201e','#cf4660'],['#ef6b83','#10264e','#e8dbca'],['#071b5c','#d45c7c','#f0a760'],['#b9c7bf','#26201d','#bb5248']];
-const projectPalette=(project,index)=>project.name==='NEON HOUND'
+const projectPalette=(project,index)=>project.name==='Neon Hound'
   ? ['#252c37','#f28a00','#16d8e8']
   : palettes[index%palettes.length];
 // ── DOM 引用与运行时状态 ──
@@ -357,15 +369,17 @@ projects.forEach((project,i)=>{const article=document.createElement('article');a
   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
 projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=projectPalette(project,i);item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
+let aboutSplit, aboutReveal;
 // 切换“当前项目”：刷新左侧信息栏 + 右侧索引高亮与 aria-current，并重绑 View project 按钮。
 function setActive(i){
   if(i===active)return;
+  aboutReveal?.kill();
+  aboutSplit?.revert();
+  aboutSplit=null;
   const previous=active;
   if(previous>=0)playPageTurnSound();
   const p=projects[i],visit=document.getElementById('work-visit');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const metaBlock=document.querySelector('.work-meta');
-  const infoNodes=[metaBlock,info.number].filter(Boolean);
   const writeContent=()=>{
     active=i;
     info.role.innerHTML=projectPair(p.roleEn||p.role,p.roleZh||p.role);
@@ -389,17 +403,33 @@ function setActive(i){
     return;
   }
 
-  // Match the reference recording: replace the content in place, then let the
-  // whole metadata block and large counter resolve from blur to sharp together.
-  // No vertical drift, opacity fade, or blur on the right-hand project index.
-  const numberMasks=[...document.querySelectorAll('.work-paper-number-white')];
-  const animatedNodes=[...infoNodes,...numberMasks];
-  gsap.killTweensOf(animatedNodes);
   writeContent();
-  gsap.fromTo(animatedNodes,
-    {filter:'blur(8px)'},
-    {filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'}
-  );
+  const visibleAbout=[...info.about.querySelectorAll('.project-language-pair')].find(node=>getComputedStyle(node).display!=='none');
+  if(visibleAbout && innerWidth>850){
+    aboutSplit=SplitText.create(visibleAbout,{type:'lines',mask:'lines'});
+    const split=aboutSplit;
+    aboutReveal=gsap.from(split.lines,{yPercent:105,duration:.55,stagger:.055,ease:'power3.out',onComplete:()=>{split.revert();if(aboutSplit===split)aboutSplit=null}});
+  }
+  if(innerWidth<=850){
+    const nodes=[info.number].filter(Boolean);
+    gsap.killTweensOf(nodes);
+    gsap.fromTo(nodes,{filter:'blur(8px)'},{filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'});
+  }
+}
+// Blur rises before the half-card handover, then resolves with the incoming card.
+// Position drives both directions, so rapid scrolling never leaves a stale tween.
+function updateMetadataBlur(){
+  if(innerWidth<=850)return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress=Math.abs(position-Math.round(position));
+  const t=reduced?0:clamp(0,1,(progress-.035)/.465);
+  const amount=t*t*(3-2*t)*8;
+  const filter=amount>.025?`blur(${amount.toFixed(2)}px)`:'';
+  [info.number,...document.querySelectorAll('.work-paper-number-white')]
+    .filter(Boolean).forEach(node=>{node.style.filter=filter});
+  // Keep the index track and colour chips sharp while its text resolves.
+  const indexFilter=amount>.025?`blur(${(amount*.65).toFixed(2)}px)`:'';
+  items.forEach(item=>item.querySelectorAll('strong,p').forEach(node=>{node.style.filter=indexFilter}));
 }
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
@@ -410,6 +440,7 @@ function render(){
   motionVelocity+=(frameVelocity-motionVelocity)*.34;
   motionBend+=(clamp(-1,1,motionVelocity*9)-motionBend)*.24;
   setActive(wrap(Math.round(position)));
+  updateMetadataBlur();
   window.dispatchEvent(new CustomEvent('work:position', {detail: {position}}));
   const width=innerWidth,height=innerHeight;
   const stackWidth=stack.clientWidth;
@@ -448,7 +479,7 @@ function render(){
     card.style.setProperty('--stack-bend',String(Math.min(1,Math.abs(motionBend)*abs)));
     card.style.setProperty('--stack-scale',String(1-Math.min(abs,2)*.035+Math.abs(motionBend)*.012));
   });
-  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*Math.min(height*.19,185)}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
+  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*(Math.max(100,Math.min(height*.19,185)-10)+40)}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
 }
 // ── 动画循环：rAF 节流 + 指数缓动（每帧逼近目标 16%）+ 停止输入 180ms 后吸附到整数。
 function scheduleFrame(){if(framePending)return;framePending=true;requestAnimationFrame(tick)}
