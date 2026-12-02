@@ -361,16 +361,19 @@ function setActive(i){
   if(previous>=0)playPageTurnSound();
   const p=projects[i],visit=document.getElementById('work-visit');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const infoNodes=[info.number,info.role,info.date,info.about].filter(Boolean);
-  const indexText=item=>item?[item.querySelector('strong'),item.querySelector('p')].filter(Boolean):[];
-  const previousNodes=previous>=0?indexText(items[previous]):[];
-  const nextNodes=indexText(items[i]);
+  const metaBlock=document.querySelector('.work-meta');
+  const infoNodes=[metaBlock,info.number].filter(Boolean);
   const writeContent=()=>{
     active=i;
     info.role.innerHTML=projectPair(p.roleEn||p.role,p.roleZh||p.role);
     info.date.innerHTML=projectPair(p.date,p.yearZh||p.date);
     info.about.innerHTML=projectPair(p.aboutEn||p.description,p.aboutZh||p.description);
     info.number.textContent=String(i+1).padStart(2,'0');
+    // The paper renderer duplicates the counter over the card silhouettes.
+    // Keep those white cut-out digits on the same blur curve as the main number.
+    document.querySelectorAll('.work-paper-number-white').forEach(node=>{
+      node.textContent=info.number.textContent;
+    });
     items.forEach((item,j)=>{
       item.classList.toggle('active',i===j);
       if(i===j)item.setAttribute('aria-current','true');
@@ -382,20 +385,18 @@ function setActive(i){
     writeContent();
     return;
   }
-  gsap.killTweensOf([...infoNodes,...previousNodes,...nextNodes]);
-  const timeline=gsap.timeline();
-  const fadeOut={filter:'blur(4px)',autoAlpha:0,y:6,duration:.12,ease:'power1.in'};
-  const fadeInFrom={filter:'blur(5px)',autoAlpha:0,y:-5};
-  const fadeInTo={filter:'blur(0px)',autoAlpha:1,y:0,duration:.28,
-    ease:'power3.out',clearProps:'filter,opacity,visibility,transform'};
 
-  // The left metadata and Selected Work number are one synchronized group.
-  // Only the right-hand project index keeps its own subtle stagger.
-  timeline.to(infoNodes,{...fadeOut});
-  timeline.to(previousNodes,{...fadeOut,stagger:.01},0);
-  timeline.call(writeContent);
-  timeline.fromTo(infoNodes,{...fadeInFrom},{...fadeInTo},'>');
-  timeline.fromTo(nextNodes,{...fadeInFrom},{...fadeInTo,stagger:.012},'<');
+  // Match the reference recording: replace the content in place, then let the
+  // whole metadata block and large counter resolve from blur to sharp together.
+  // No vertical drift, opacity fade, or blur on the right-hand project index.
+  const numberMasks=[...document.querySelectorAll('.work-paper-number-white')];
+  const animatedNodes=[...infoNodes,...numberMasks];
+  gsap.killTweensOf(animatedNodes);
+  writeContent();
+  gsap.fromTo(animatedNodes,
+    {filter:'blur(8px)'},
+    {filter:'blur(0px)',duration:.42,ease:'power3.out',clearProps:'filter'}
+  );
 }
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
