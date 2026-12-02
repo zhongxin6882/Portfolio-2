@@ -220,7 +220,49 @@ projects.forEach((project,i)=>{const article=document.createElement('article');a
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
 projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=palettes[i%palettes.length];item.innerHTML=`<small>${project.type}</small><strong>${project.name}</strong><em></em><p>${project.description}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
 // 切换“当前项目”：刷新左侧信息栏 + 右侧索引高亮与 aria-current，并重绑 View project 按钮。
-function setActive(i){if(i===active)return;if(active>=0)playPageTurnSound();active=i;const p=projects[i];info.role.innerHTML=p.role;info.date.textContent=p.date;info.awards.innerHTML=p.awards;info.number.textContent=String(i+1).padStart(2,'0');items.forEach((item,j)=>{item.classList.toggle('active',i===j);if(i===j)item.setAttribute('aria-current','true');else item.removeAttribute('aria-current')});document.getElementById('work-visit').onclick=()=>openFocus(i)}
+function setActive(i){
+  if(i===active)return;
+  const previous=active;
+  if(previous>=0)playPageTurnSound();
+  const p=projects[i],visit=document.getElementById('work-visit');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const infoNodes=[info.number,info.role,info.date,info.awards].filter(Boolean);
+  const indexText=item=>item?[item.querySelector('strong'),item.querySelector('p')].filter(Boolean):[];
+  const previousNodes=previous>=0?indexText(items[previous]):[];
+  const nextNodes=indexText(items[i]);
+  const writeContent=()=>{
+    active=i;
+    info.role.innerHTML=p.role;
+    info.date.textContent=p.date;
+    info.awards.innerHTML=p.awards;
+    info.number.textContent=String(i+1).padStart(2,'0');
+    items.forEach((item,j)=>{
+      item.classList.toggle('active',i===j);
+      if(i===j)item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    });
+    visit.onclick=()=>openFocus(i);
+  };
+  if(previous<0||reduced){
+    writeContent();
+    return;
+  }
+  const outgoing=[...infoNodes,...previousNodes];
+  const incoming=[...infoNodes,...nextNodes];
+  gsap.killTweensOf([...outgoing,...incoming]);
+  const timeline=gsap.timeline();
+  timeline.to(outgoing,{
+    filter:'blur(10px)',autoAlpha:0,y:10,
+    duration:.16,stagger:.012,ease:'power1.in'
+  });
+  timeline.call(writeContent);
+  timeline.fromTo(incoming,
+    {filter:'blur(12px)',autoAlpha:0,y:-8},
+    {filter:'blur(0px)',autoAlpha:1,y:0,duration:.42,stagger:.025,
+      ease:'power3.out',clearProps:'filter,opacity,visibility,transform'},
+    '>'
+  );
+}
 // 核心渲染：把每个卡片与当前 position 的环形距离换算成 CSS 变量
 // (--stack-x / -y / -rotation / -yaw / -scale) 以及 z-index、opacity、visibility。
 // 距离超过 2.25 的卡片直接 visibility:hidden，避免无谓绘制。
