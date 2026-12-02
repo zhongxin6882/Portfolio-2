@@ -439,7 +439,7 @@
   .work-card button { width: 66%; }
   .work-index-item { min-height: 115px; }
   #work-index-items { gap: 24px; }
-  .work-index-item p { font-size: 10px; }
+  .work-index-item p { font-size: 12px; }
 }
 @media (max-width: 850px) {
   .work-meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 18px; font-size: 10px; }
