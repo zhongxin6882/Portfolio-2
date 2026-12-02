@@ -441,8 +441,8 @@
   .work-card button:hover, .work-card button:focus-visible { filter: brightness(1.08); box-shadow: 0 25px 55px #0003; }
 
   .work-index { z-index: 2; overflow: visible; padding: 0 3% 26px; }
-  #work-index-items { position: relative; left: -20px; }
-  .work-index-item .work-palette { right: calc(52px - .96vw); }
+  #work-index-items { position: relative; left: 0; }
+  .work-index-item .work-palette { right: calc(72px - .96vw); }
   #work-index-items { gap: 38px; padding: 0; }
   .work-index-item { position: relative; width: 100%; min-height: 142px; }
   .work-index-item small { font-size: 12px; }

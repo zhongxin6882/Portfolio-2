@@ -479,7 +479,7 @@ function render(){
     card.style.setProperty('--stack-bend',String(Math.min(1,Math.abs(motionBend)*abs)));
     card.style.setProperty('--stack-scale',String(1-Math.min(abs,2)*.035+Math.abs(motionBend)*.012));
   });
-  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*(Math.max(100,Math.min(height*.19,185)-10))}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
+  items.forEach((item,i)=>{const d=distance(i,position),abs=Math.abs(d);item.style.visibility=abs<3.2?'visible':'hidden';item.style.pointerEvents=abs<2.8?'auto':'none';item.style.setProperty('--index-y',`${d*(Math.max(100,Math.min(height*.19,185)-10)+40)}px`);item.style.opacity=abs<.5?'1':String(Math.max(.16,.35-abs*.08))});
 }
 // ── 动画循环：rAF 节流 + 指数缓动（每帧逼近目标 16%）+ 停止输入 180ms 后吸附到整数。
 function scheduleFrame(){if(framePending)return;framePending=true;requestAnimationFrame(tick)}
