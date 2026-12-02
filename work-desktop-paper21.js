@@ -23,7 +23,7 @@ document.body.append(hit,cursor);
 const flipHits=[-1,1].map(direction=>{const button=document.createElement('button');button.className='work-paper-hotspot-neighbor';button.type='button';button.hidden=true;document.body.append(button);return {button,direction}});
 hit.hidden=true;
 const ease=t=>t*t*(3-2*t),width=()=>Math.min(W*.246,390)*.99; // Increase desktop project images by 10% from the previous .90 scale.
-const stackOffsetX=-232; // Shift the complete desktop paper-card deck 200px further left.
+const stackOffsetX=-32; // Keep all desktop project images at their original position and size.
 const fallbackHeightRatio = .775;
 const entrance = { progress: 1 };
 const entranceSpring = gsap.parseEase('back.out(1.8)');
