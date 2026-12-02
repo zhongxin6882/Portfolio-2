@@ -284,3 +284,5 @@ body:has(.about-showcase) .chrome .location{position:fixed;top:20px;left:70%}
 
 /* Work header utility labels: 12px on desktop, mobile sizes stay unchanged. */
 @media(min-width:801px){.chrome .header-slot>button,.chrome .audio,.chrome .audio button{font-size:12px}}
+/* Temporarily hide the Work language switch; this page stays English by default. */
+.work-home .inquiry-language{display:none!important}
