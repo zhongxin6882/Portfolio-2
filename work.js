@@ -295,7 +295,7 @@ projects.forEach(project => {
 // 右侧索引卡片的配色 chips，12 组，按 i % 12 循环取用。
 const palettes=[['#090f25','#f5f1db','#075ad8'],['#14151e','#d9d7ed','#8a72e9'],['#c83e35','#e3ddd3','#ffac51'],['#332c25','#efe5d4','#90a2a6'],['#251e22','#e5b59b','#dc6058'],['#d453cc','#f4e2f3','#7e319d'],['#d9d5d3','#4a3b53','#ec9d48'],['#4236ce','#f1f1ee','#111'],['#e5c2b0','#24201e','#cf4660'],['#ef6b83','#10264e','#e8dbca'],['#071b5c','#d45c7c','#f0a760'],['#b9c7bf','#26201d','#bb5248']];
 // ── DOM 引用与运行时状态 ──
-const stack=document.getElementById('work-stack'),list=document.getElementById('work-index-items'),info={role:document.getElementById('work-role'),date:document.getElementById('work-date'),awards:document.getElementById('work-awards'),number:document.getElementById('work-number')};
+const stack=document.getElementById('work-stack'),list=document.getElementById('work-index-items'),info={role:document.getElementById('work-role'),date:document.getElementById('work-date'),about:document.getElementById('work-about'),number:document.getElementById('work-number')};
 const cards=[],items=[];let active=-1,focused=-1;
 // count 是真实项目数；index.html 里的分母是硬编码的，增删项目要两处同步。
 const count=projects.length,phoneLooping=()=>innerWidth<=760,looping=()=>innerWidth>850||phoneLooping();
@@ -353,7 +353,7 @@ projects.forEach((project,i)=>{const article=document.createElement('article');a
   if (project.neonHound) article.classList.add('work-card-neon-hound');
   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${palettes[i%palettes.length].map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
-projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=palettes[i%palettes.length];item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
+projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=palettes[i%palettes.length];item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
 // 切换“当前项目”：刷新左侧信息栏 + 右侧索引高亮与 aria-current，并重绑 View project 按钮。
 function setActive(i){
   if(i===active)return;
@@ -361,7 +361,7 @@ function setActive(i){
   if(previous>=0)playPageTurnSound();
   const p=projects[i],visit=document.getElementById('work-visit');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const infoNodes=[info.number,info.role,info.date,info.awards].filter(Boolean);
+  const infoNodes=[info.number,info.role,info.date,info.about].filter(Boolean);
   const indexText=item=>item?[item.querySelector('strong'),item.querySelector('p')].filter(Boolean):[];
   const previousNodes=previous>=0?indexText(items[previous]):[];
   const nextNodes=indexText(items[i]);
@@ -369,7 +369,7 @@ function setActive(i){
     active=i;
     info.role.innerHTML=projectPair(p.roleEn||p.role,p.roleZh||p.role);
     info.date.innerHTML=projectPair(p.date,p.yearZh||p.date);
-    info.awards.innerHTML=p.awards;
+    info.about.innerHTML=projectPair(p.aboutEn||p.description,p.aboutZh||p.description);
     info.number.textContent=String(i+1).padStart(2,'0');
     items.forEach((item,j)=>{
       item.classList.toggle('active',i===j);
