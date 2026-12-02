@@ -147,7 +147,7 @@
   .work-home .work-card button img{object-fit:cover}
   .work-home .work-card button:focus-visible{outline:2px solid #111;outline-offset:5px}
   .work-home .work-mobile-caption{
-    position:absolute;bottom:clamp(32px,6svh,70px);left:8%;right:8%;
+    position:absolute;top:calc(49% + min(50vw, 345px) / 3 + 40px);bottom:auto;left:8%;right:8%;
     display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
     opacity:var(--mobile-caption-opacity,0);pointer-events:none
   }
