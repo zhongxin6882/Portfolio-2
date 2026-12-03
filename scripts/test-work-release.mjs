@@ -162,7 +162,14 @@ try {
       assert.deepEqual(await networkImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
         Array.from({length:12}, (_, i) => `${String(i + 1).padStart(2, '0')}.webp`),
         'Etern Communications images are out of order');
-      await networkImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
+      // Exercise lazy images in viewing order instead of decoding the full tall gallery in parallel.
+      for (const image of await networkImages.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(async img => {
+          await img.decode();
+          if (!img.naturalWidth) throw new Error(`Empty gallery image: ${img.src}`);
+        });
+      }
       await page.keyboard.press('Escape');
     }
     if (viewport.width === 1280) {
