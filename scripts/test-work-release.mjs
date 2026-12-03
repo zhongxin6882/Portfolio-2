@@ -152,11 +152,11 @@ try {
       await page.keyboard.press('Escape');
 
       await selectProject(page, '/etern-network-communications/');
-      const networkCover = await page.locator('.work-card img[src*="/etern-network-communications/cover.webp"]').evaluate(async img => {
+      const networkCover = await page.locator('.work-card img[src*="/etern-network-communications/cover-3x2.svg"]').evaluate(async img => {
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
       });
-      assert.deepEqual(networkCover, [1672, 941], 'Etern Communications cover dimensions changed');
+      assert.deepEqual(networkCover, [1500, 1000], 'Etern Communications cover dimensions changed');
       await page.locator('.work-paper-hotspot').click();
       const networkImages = page.locator('#work-detail .reference-gallery img');
       assert.deepEqual(await networkImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
@@ -237,6 +237,19 @@ try {
       await phone.waitForFunction(() => document.querySelector('#work-number')?.textContent === '02');
       assert(await phone.locator('#work-focus').isHidden(), 'Phone photo tap opened preview instead of switching');
       await assertPhoneCaption(phone, 1, viewport.width);
+      const communicationIndex = await phone.locator('.work-card img').evaluateAll(images =>
+        images.findIndex(image => image.src.includes('/etern-network-communications/cover-3x2.svg')));
+      assert(communicationIndex >= 0, 'Communications replacement cover missing');
+      await phone.evaluate(index => window.dispatchEvent(new CustomEvent('work:quick-switch', {detail:{index}})), communicationIndex);
+      await phone.waitForFunction(index => document.querySelector('#work-number')?.textContent === String(index+1).padStart(2,'0'), communicationIndex);
+      await assertPhoneCaption(phone, communicationIndex, viewport.width);
+      const cover = await phone.locator('.work-card img').nth(communicationIndex).evaluate(async img => {
+        await img.decode();
+        const r = img.getBoundingClientRect();
+        return {width:img.naturalWidth,height:img.naturalHeight,frameRatio:r.width/r.height};
+      });
+      assert.deepEqual([cover.width,cover.height],[1500,1000],'Communications cover must be 3:2');
+      assert(Math.abs(cover.frameRatio-1.5)<.02,'Communications phone frame must match the artwork ratio');
     }
     assert.equal(await phone.locator('.work-paper-stage').evaluate(el => getComputedStyle(el).display),
       'none', 'Desktop paper stage leaked onto mobile');
