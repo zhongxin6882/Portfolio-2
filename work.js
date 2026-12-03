@@ -149,8 +149,8 @@ projects.push({
   description: 'A concept website for Etern Communications, showcasing networking products, solutions and technical support.',
   role: '',
   awards: '',
-  image: 'assets/work/etern-network-communications/cover-3x2.svg?v=20261203-center',
-  remote: 'assets/work/etern-network-communications/cover-3x2.svg?v=20261203-center',
+  image: 'assets/work/etern-network-communications/cover-native-3x2.webp?v=20261203-native',
+  remote: 'assets/work/etern-network-communications/cover-native-3x2.webp?v=20261203-native',
   gallery: Array.from({length: 12}, (_, i) =>
     `assets/work/etern-network-communications/${String(i + 1).padStart(2, '0')}.webp?v=20261203-final`),
   theme: 'black'
