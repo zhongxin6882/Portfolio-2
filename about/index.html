@@ -12,6 +12,10 @@
 -->
 <html lang="zh-CN">
 <head><link rel="icon" type="image/x-icon" href="../favicon.ico?v=center-grin-20261023b"><link rel="icon" type="image/png" sizes="128x128" href="../favicon.png?v=center-grin-20261023b"><style>html.has-route-transition{background:#050505}html.has-route-transition body{visibility:hidden}html.has-route-transition.route-ready body{visibility:visible}.hero-summary>p{margin:0}.hero-summary>p+p{margin-top:.75em}
+
+/* About page: fixed language presentation; keep the language switch hidden. */
+body.about-english-only .language-toggle,
+body.about-english-only .inquiry-language { display:none!important; }
 </style><script>try{if(sessionStorage.getItem("portfolio-route-transition"))document.documentElement.classList.add("has-route-transition")}catch{}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -405,7 +409,7 @@ body.has-idea-preview main.about-page{z-index:30}
 @media(prefers-reduced-motion:reduce){.idea-preview{transition:none}}
 </style>
 </head>
-<body data-language-key="about-page-language" data-default-language="en">
+<body class="about-english-only" data-language-key="about-page-language-en-20261203" data-default-language="en">
 <header class="chrome">
     <a class="brand" data-global-brand></a>
     <div class="header-slot"><button id="menuToggle" type="button" aria-expanded="true">Menu</button><nav id="menu" aria-label="主导航"><a href="../index.html" data-en="WORK">作品</a><a href="./" aria-current="page" data-en="ABOUT">关于</a><a href="../playground.html" data-en="PLAYGROUND">灵感实验室</a><a href="../contact.html" data-en="CONTACT">联系</a></nav></div>
@@ -448,8 +452,8 @@ body.has-idea-preview main.about-page{z-index:30}
     <div class="about-scroll-hint" aria-hidden="true"><span>SCROLL</span><span class="about-scroll-arrow">↓</span></div>
   </section>
   <div class="right-panel">
-    <section class="hero-copy" aria-labelledby="about-title"><h1 id="about-title" data-en="About me">关于我</h1><span class="orange-square" aria-hidden="true"></span><h2 data-en="September Fifteen">九月十五</h2><p class="hero-role" data-en="AI Product Manager · UX Designer · Video Editor">AI产品经理 / UX设计 / 视频剪辑</p><div class="hero-summary"><p>我是一名 AI 产品经理，兼具用户体验设计与视频剪辑经验。曾参与大型 B 端与 C 端项目，擅长从真实场景中识别用户需求，将复杂流程转化为清晰易用的产品体验，并结合实拍与 AI 生成素材，制作数字人、企业宣传及产品视频。</p></div></section>
-        <section class="skills-block industry-block" aria-label="行业经验"><span class="section-label">INDUSTRIES</span><div class="skills-list"><span>视觉智能识别</span><span>电商</span><span>政务办公</span><span>网络安全</span><span>B 端</span></div></section>
+    <section class="hero-copy" aria-labelledby="about-title"><h1 id="about-title" data-en="About me">关于我</h1><span class="orange-square" aria-hidden="true"></span><h2 data-en="September Fifteen">九月十五</h2><p class="hero-role" data-en="AI Product Manager · UX Designer · Video Editor">AI产品经理 / UX设计 / 视频剪辑</p><div class="hero-summary"><p>我致力于打造清晰、实用的数字化体验，覆盖从用户流程到最终界面的完整过程。我的工作涉及 AI 产品、网络安全平台与移动应用，将产品结构、交互逻辑和视觉细节融为一体。</p></div></section>
+        
     <section class="skills-block" aria-label="技能"><span class="section-label" data-en="SKILLS">专业技能</span><div class="skills-list"><span>UI/UX Design</span><span>Interaction Design</span><span>Visual Design</span><span>Product Design</span><span>Design System</span><span>AI Product Design</span><span>Figma</span><span>After Effects</span><span>Blender</span></div></section>
     <section class="contact-block" aria-label="联系方式"><span class="section-label" data-en="CONTACT">联系方式</span><div class="contact-items"><a href="mailto:zhongxin6882@gmail.com"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></i>zhongxin6882@gmail.com</a></div></section>
   </div>
