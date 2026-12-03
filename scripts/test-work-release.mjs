@@ -23,7 +23,7 @@ async function open(viewport, noWebGL = false) {
   }
   await page.goto(new URL('index.html', origin).href, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.addStyleTag({ content: '#intro-loader,.page-transition{display:none!important}' });
-  await page.waitForFunction(() => document.querySelectorAll('.work-card').length === 10);
+  await page.waitForFunction(() => document.querySelectorAll('.work-card').length === 11);
   return page;
 }
 
@@ -74,13 +74,13 @@ try {
       await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '02');
       assert.equal(await page.locator('.work-index-item[aria-current="true"]').count(), 1,
         'Right-hand metadata did not follow the Work counter');
-      for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowDown');
+      for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowDown');
       await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '01', null,
         { timeout: 10000 });
       await page.keyboard.press('ArrowUp');
-      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '10');
+      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '11');
       for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowUp');
-      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '05');
+      await page.waitForFunction(() => document.querySelector('#work-number')?.textContent === '06');
       await selectProject(page, '/neon-hound/');
       const cover = page.locator('.work-card img[src*="/neon-hound/"]');
       const coverInfo = await cover.evaluate(async img => {
@@ -150,6 +150,20 @@ try {
         Array.from({length:9}, (_, i) => `${String(i + 1).padStart(2, '0')}${[0, 2, 4, 6].includes(i) ? '-fixed' : ''}.webp`), 'Pop visual images are out of order');
       await popImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
       await page.keyboard.press('Escape');
+
+      await selectProject(page, '/etern-network-communications/');
+      const networkCover = await page.locator('.work-card img[src*="/etern-network-communications/cover.webp"]').evaluate(async img => {
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight];
+      });
+      assert.deepEqual(networkCover, [1920, 1353], 'Etern Network Communications cover dimensions changed');
+      await page.locator('.work-paper-hotspot').click();
+      const networkImages = page.locator('#work-detail .reference-gallery img');
+      assert.deepEqual(await networkImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
+        Array.from({length:12}, (_, i) => `${String(i + 1).padStart(2, '0')}.webp`),
+        'Etern Network Communications images are out of order');
+      await networkImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
+      await page.keyboard.press('Escape');
     }
     if (viewport.width === 1280) {
       await page.mouse.wheel(0, 520);
@@ -169,7 +183,7 @@ try {
 
   for (const viewport of [{ width: 850, height: 720 }, { width: 390, height: 844 }]) {
     const phone = await open(viewport);
-    assert.equal(await phone.locator('.work-card').count(), 10);
+    assert.equal(await phone.locator('.work-card').count(), 11);
     assert(await phone.locator('.work-card').first().isVisible(), `${viewport.width}px card is hidden`);
     if (viewport.width <= 760) {
       assert(await phone.locator('.work-mobile-caption').first().isVisible(), 'Phone caption missing');
