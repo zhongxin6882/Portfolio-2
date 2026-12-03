@@ -89,7 +89,7 @@ const p=pose(d,item,1,false),b=deform(d);let top=Infinity,bottom=-Infinity;
 for(let i=0;i<=12;i++){const v=-.5+i/12;for(const [x,y] of [[v,-.5],[v,.5],[-.5,v],[.5,v]]){const q=point(x,y,p,b);top=Math.min(top,q.y);bottom=Math.max(bottom,q.y)}}
 return bottom>top?clamp((Math.min(H,bottom)-Math.max(0,top))/(bottom-top),0,1):0;
 }
-function fit(){for(const [key,d,goal] of [['top',-1,.70],['bottom',1,.45]]){let lo=.18,hi=1.10;for(let i=0;i<21;i++){let mid=(lo+hi)/2;cfg[key]=mid;if(exposure(d)>goal)lo=mid;else hi=mid;}cfg[key]=(lo+hi)/2;}}
+function fit(){for(const [key,d,goal] of [['top',-1,.70],['bottom',1,.45]]){let lo=.18,hi=1.10;for(let i=0;i<21;i++){let mid=(lo+hi)/2;cfg[key]=mid;if(exposure(d,images[wrap(Math.round(pos)+d)])>goal)lo=mid;else hi=mid;}cfg[key]=(lo+hi)/2;}}
 // Keep the selected card in the middle of the pile until its neighbors clear it.
 const order=d=>Math.abs(d)<.13?(entrance.progress<.54?20:90):d>0?8+Math.min(d,4.2)*5:34+d*4;
 let gl,uni,count=0,cpu=null;
@@ -228,7 +228,7 @@ active=true;document.body.classList.add('work-paper-ready');schedule();
 }
 if(ready){
 for(const item of images){if(!item.img)continue;item.img.loading='eager';if(item.img.complete)upload(item);
-item.img.addEventListener('load',()=>{upload(item);if(item.i===0)activate()})}
+item.img.addEventListener('load',()=>{upload(item);if(item.i===0||item.i===1||item.i===N-1)activate()})}
 if(images[0]?.tex)activate();
 }
 window.addEventListener('work:entrance', ({ detail: { timeline } }) => {

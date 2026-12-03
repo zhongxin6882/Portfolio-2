@@ -143,16 +143,16 @@ projects.push({
   theme: 'white'
 });
 projects.push({
-  name: 'Etern Network Communications',
+  name: 'Etern Communications',
   type: 'Enterprise Networking Website Design',
   date: '',
-  description: 'A concept website for Etern Network Communications, showcasing networking products, solutions and technical support.',
+  description: 'A concept website for Etern Communications, showcasing networking products, solutions and technical support.',
   role: '',
   awards: '',
-  image: 'assets/work/etern-network-communications/cover.webp',
-  remote: 'assets/work/etern-network-communications/cover.webp',
+  image: 'assets/work/etern-network-communications/cover.webp?v=20261203-final',
+  remote: 'assets/work/etern-network-communications/cover.webp?v=20261203-final',
   gallery: Array.from({length: 12}, (_, i) =>
-    `assets/work/etern-network-communications/${String(i + 1).padStart(2, '0')}.webp`),
+    `assets/work/etern-network-communications/${String(i + 1).padStart(2, '0')}.webp?v=20261203-final`),
   theme: 'black'
 });
 // Display order is independent of project insertion order and gallery numbering.
@@ -163,7 +163,7 @@ const presentation = {
   'XIAOLU TENNIS': [1, 2, 0], 'POP VISUAL STORIES': [1, 3, 0],
   'KUNLUN': [2, 0, 0], 'SMART CITY VISION': [2, 0, 1],
   'JINGWUTONG APP': [2, 1, 0], 'LOW-ALTITUDE DIGITAL TWIN': [2, 2, 0],
-  'Etern Network Communications': [2, 3, 0]
+  'Etern Communications': [2, 3, 0]
 };
 const displayOrder = project => project.displayOrder ?? presentation[project.name]
   ?? [project.theme === 'black' ? 2 : 0, 4, 0];
@@ -311,13 +311,13 @@ const sheetProjectCopy = {
     "roleEn": "Visual & Interaction Design",
     "roleZh": "视觉设计、交互设计"
   },
-  "Etern Network Communications": {
-    "name": "Etern Network Communications",
+  "Etern Communications": {
+    "name": "Etern Communications",
     "typeEn": "Enterprise Networking Website Design",
     "typeZh": "企业网络通信官网设计",
     "yearEn": "December 2026",
     "yearZh": "2026年12月",
-    "aboutEn": "A concept website for Etern Network Communications, showcasing networking products, solutions and technical support across switches, wireless access points, gateways and optical modules.",
+    "aboutEn": "A concept website for Etern Communications, showcasing networking products, solutions and technical support across switches, wireless access points, gateways and optical modules.",
     "aboutZh": "Etern 网络通信官网概念设计，围绕交换机、无线接入点、企业网关与光模块，呈现产品、组网方案及技术支持内容。",
     "highlightsEn": "A cohesive visual identity, three clear browsing paths for products, solutions and support, four networking device categories, and responsive desktop and mobile experiences.",
     "highlightsZh": "1. 建立统一的品牌视觉系统。\n2. 规划产品、解决方案、技术支持三条浏览路径。\n3. 展示四类网络设备及典型组网场景。\n4. 完成桌面端与移动端响应式设计。",

@@ -156,12 +156,12 @@ try {
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
       });
-      assert.deepEqual(networkCover, [1920, 1353], 'Etern Network Communications cover dimensions changed');
+      assert.deepEqual(networkCover, [1672, 941], 'Etern Communications cover dimensions changed');
       await page.locator('.work-paper-hotspot').click();
       const networkImages = page.locator('#work-detail .reference-gallery img');
       assert.deepEqual(await networkImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
         Array.from({length:12}, (_, i) => `${String(i + 1).padStart(2, '0')}.webp`),
-        'Etern Network Communications images are out of order');
+        'Etern Communications images are out of order');
       await networkImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
       await page.keyboard.press('Escape');
     }
