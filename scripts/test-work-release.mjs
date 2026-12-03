@@ -23,7 +23,7 @@ async function open(viewport, noWebGL = false) {
   }
   await page.goto(new URL('index.html', origin).href, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.addStyleTag({ content: '#intro-loader,.page-transition{display:none!important}' });
-  await page.waitForFunction(() => document.querySelectorAll('.work-card').length === 10);
+  await page.waitForFunction(() => document.querySelectorAll('.work-card').length === 11);
   return page;
 }
 
