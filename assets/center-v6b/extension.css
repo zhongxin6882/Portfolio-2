@@ -1562,3 +1562,16 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   #center-v6b #experience .arrows{justify-content:flex-end;gap:20px}
   #center-v6b #experience .arrows button{width:30px;height:26px}
 }
+
+/* EXPERIENCE: keep the complete spreadsheet-sourced responsibilities readable. */
+#center-v6b{
+  --career-detail-height-desktop:460px;
+  --career-detail-height-mobile:390px;
+  --career-detail-height-short:340px;
+}
+#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open) .career-detail{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,.38) transparent;
+}
