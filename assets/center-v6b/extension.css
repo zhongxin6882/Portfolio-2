@@ -1517,3 +1517,48 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   #center-v6b .contact-outro{padding-bottom:36px}
   #center-v6b .contact-outro .footnote{padding-top:21px}
 }
+
+
+/* EXPERIENCE NAV: minimal horizontal arrow controls, no circular button chrome. */
+#center-v6b #experience .arrows{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:22px;
+  margin-top:2px;
+}
+#center-v6b #experience .arrows button{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:26px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#151515;
+  font-size:0;
+  cursor:pointer;
+  transition:color .2s ease,transform .24s cubic-bezier(.2,.7,.2,1);
+}
+#center-v6b #experience .arrows button svg{
+  display:block;
+  width:28px;
+  height:18px;
+  overflow:visible;
+}
+#center-v6b #experience .arrows button svg path{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.35;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#center-v6b #experience .arrows button:first-child:hover{transform:translateX(-3px)}
+#center-v6b #experience .arrows button:last-child:hover{transform:translateX(3px)}
+#center-v6b #experience .arrows button:hover{background:transparent;color:#777}
+#center-v6b #experience .arrows button:focus-visible{outline:1px solid currentColor;outline-offset:5px}
+@media(max-width:760px){
+  #center-v6b #experience .arrows{justify-content:flex-end;gap:20px}
+  #center-v6b #experience .arrows button{width:30px;height:26px}
+}
