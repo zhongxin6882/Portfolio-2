@@ -142,19 +142,6 @@ projects.push({
     eternAIAsset(String(i + 1).padStart(2, '0') + '.webp')),
   theme: 'white'
 });
-projects.push({
-  name:'Police Intelligence', type:'Data Visualization', typeEn:'Data Visualization', typeZh:'警务数据可视化',
-  date:'', yearEn:'', yearZh:'', role:'', roleEn:'', roleZh:'', awards:'',
-  description:'A police intelligence visualization platform bringing operational information together in a unified view.',
-  aboutEn:'A police intelligence visualization platform bringing operational information together in a unified view.',
-  aboutZh:'警务智态数据可视化平台，通过统一界面展示警务运行信息。',
-  highlightsEn:'Maps and data dashboards present police operations through a coherent visual system.',
-  highlightsZh:'以地图和数据面板构建统一的警务信息展示。',
-  image:'assets/work/police-intelligence/cover.webp', remote:'assets/work/police-intelligence/cover.webp',
-  openingVideo:'assets/work/police-intelligence/demo.mp4',
-  gallery:Array.from({length:8},(_,i)=>`assets/work/police-intelligence/${i+1}.webp`),
-  displayOrder:[2,0,2], theme:'black'
-});
 // Display order is independent of project insertion order and gallery numbering.
 // Tone first, then related disciplines, then stable editorial rank.
 const presentation = {
