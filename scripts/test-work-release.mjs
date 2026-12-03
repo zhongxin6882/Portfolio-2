@@ -191,8 +191,14 @@ try {
   async function assertPhoneCaption(page, index, width) {
     await page.waitForFunction(index => {
       const caption = document.querySelectorAll('.work-mobile-caption')[index];
-      return caption && Number(getComputedStyle(caption).opacity) > .995;
-    }, index);
+      // Caption opacity is updated immediately by the loop, but the existing
+      // card transform has an 800ms CSS transition. Measure after both settle.
+      const cover = caption?.parentElement.querySelector('button');
+      if (!cover || Number(getComputedStyle(caption).opacity) <= .995) return false;
+      const r = cover.getBoundingClientRect();
+      return Math.abs((r.left+r.right)/2 - document.documentElement.clientWidth/2) <= .75 &&
+        Math.abs(r.width/r.height-1.5) < .01;
+    }, index, {timeout:5000});
     const result = await page.locator('.work-card').nth(index).evaluate(card => {
       const rect = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, center:(r.left+r.right)/2 }; };
       const caption = card.querySelector('.work-mobile-caption');
