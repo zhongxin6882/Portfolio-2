@@ -188,12 +188,37 @@ try {
   await fallback.close();
   console.log('No-WebGL paper mesh fallback OK');
 
-  for (const viewport of [{ width: 850, height: 720 }, { width: 390, height: 844 }]) {
+  async function assertPhoneCaption(page, index, width) {
+    await page.waitForFunction(index => {
+      const caption = document.querySelectorAll('.work-mobile-caption')[index];
+      return caption && Number(getComputedStyle(caption).opacity) > .995;
+    }, index);
+    const result = await page.locator('.work-card').nth(index).evaluate(card => {
+      const rect = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, center:(r.left+r.right)/2 }; };
+      const caption = card.querySelector('.work-mobile-caption');
+      return {
+        viewport: document.documentElement.clientWidth,
+        cover: rect(card.querySelector('button')),
+        caption: rect(caption),
+        children: [...caption.children].map(rect),
+        transform: getComputedStyle(caption).transform
+      };
+    });
+    assert.equal(result.transform, 'none', width+'px: caption has a horizontal transform');
+    for (const item of [result.caption, ...result.children]) {
+      assert(Math.abs(item.center - result.viewport/2) <= 1.5, width+'px: caption item is not viewport-centered');
+      assert(Math.abs(item.center - result.cover.center) <= 2, width+'px: caption item is not cover-centered');
+      assert(item.left >= 0 && item.right <= result.viewport+1, width+'px: caption item is clipped');
+    }
+  }
+
+  for (const viewport of [{ width: 850, height: 720 }, ...[320,375,390,430].map(width => ({width,height:844}))]) {
     const phone = await open(viewport);
     assert.equal(await phone.locator('.work-card').count(), 11);
     assert(await phone.locator('.work-card').first().isVisible(), `${viewport.width}px card is hidden`);
     if (viewport.width <= 760) {
       assert(await phone.locator('.work-mobile-caption').first().isVisible(), 'Phone caption missing');
+      await assertPhoneCaption(phone, 0, viewport.width);
       const point = await phone.evaluate(() => {
         const button = document.querySelectorAll('.work-card button')[1], r = button.getBoundingClientRect();
         for (const yPart of [.4, .5, .3, .6, .7]) {
@@ -211,6 +236,7 @@ try {
       await phone.touchscreen.tap(point.x, point.y);
       await phone.waitForFunction(() => document.querySelector('#work-number')?.textContent === '02');
       assert(await phone.locator('#work-focus').isHidden(), 'Phone photo tap opened preview instead of switching');
+      await assertPhoneCaption(phone, 1, viewport.width);
     }
     assert.equal(await phone.locator('.work-paper-stage').evaluate(el => getComputedStyle(el).display),
       'none', 'Desktop paper stage leaked onto mobile');
