@@ -209,8 +209,9 @@
     }
   }
 
-  $('#prev-card').addEventListener('click', () => goToCard(activeIndex - 1));
-  $('#next-card').addEventListener('click', () => goToCard(activeIndex + 1));
+  // The reference layout intentionally keeps only the forward cue.
+  $('#prev-card')?.addEventListener('click', () => goToCard(activeIndex - 1));
+  $('#next-card')?.addEventListener('click', () => goToCard(activeIndex + 1));
   cards.forEach(card => {
     const toggle = () => {
       const wasOpen = card.classList.contains('is-open');
