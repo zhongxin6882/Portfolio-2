@@ -152,11 +152,21 @@ try {
       await page.keyboard.press('Escape');
 
       await selectProject(page, '/etern-network-communications/');
-      const networkCover = await page.locator('.work-card img[src*="/etern-network-communications/cover-native-3x2.webp"]').evaluate(async img => {
+      const networkCover = await page.locator('.work-card img[src*="/etern-network-communications/cover.webp"]').evaluate(async img => {
         await img.decode();
         return [img.naturalWidth, img.naturalHeight];
       });
-      assert.deepEqual(networkCover, [1536, 1024], 'Etern Communications cover dimensions changed');
+      assert.deepEqual(networkCover, [1672, 941], 'Etern Communications cover dimensions changed');
+      await page.mouse.move(0, 0);
+      await page.waitForFunction(() => {
+        const p = window.__portfolioWorkPaper21.state().position;
+        return Math.abs(p-Math.round(p)) < .001;
+      });
+      const artworkBox = await page.locator('.work-paper-hotspot').boundingBox();
+      const a = 1.05 * Math.PI / 180, r = 1672 / 941;
+      const projectedRatio = (r*Math.cos(a)+Math.sin(a))/(Math.cos(a)+r*Math.sin(a));
+      assert(Math.abs(artworkBox.width/artworkBox.height-projectedRatio)<.03,
+        'Desktop product mesh must preserve the supplied artwork aspect ratio');
       await page.locator('.work-paper-hotspot').click();
       const networkImages = page.locator('#work-detail .reference-gallery img');
       assert.deepEqual(await networkImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
@@ -188,8 +198,8 @@ try {
   await fallback.close();
   console.log('No-WebGL paper mesh fallback OK');
 
-  async function assertPhoneCaption(page, index, width) {
-    await page.waitForFunction(index => {
+  async function assertPhoneCaption(page, index, width, aspect = 1.5) {
+    await page.waitForFunction(({index, aspect}) => {
       const caption = document.querySelectorAll('.work-mobile-caption')[index];
       // Caption opacity is updated immediately by the loop, but the existing
       // card transform has an 800ms CSS transition. Measure after both settle.
@@ -197,8 +207,9 @@ try {
       if (!cover || Number(getComputedStyle(caption).opacity) <= .995) return false;
       const r = cover.getBoundingClientRect();
       return Math.abs((r.left+r.right)/2 - document.documentElement.clientWidth/2) <= .75 &&
-        Math.abs(r.width/r.height-1.5) < .01;
-    }, index, {timeout:5000});
+        Math.abs(r.width/r.height-aspect) < .01 &&
+        Math.abs(caption.getBoundingClientRect().top-r.bottom-40) < 1.5;
+    }, {index, aspect}, {timeout:5000});
     const result = await page.locator('.work-card').nth(index).evaluate(card => {
       const rect = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, center:(r.left+r.right)/2 }; };
       const caption = card.querySelector('.work-mobile-caption');
@@ -244,18 +255,31 @@ try {
       assert(await phone.locator('#work-focus').isHidden(), 'Phone photo tap opened preview instead of switching');
       await assertPhoneCaption(phone, 1, viewport.width);
       const communicationIndex = await phone.locator('.work-card img').evaluateAll(images =>
-        images.findIndex(image => image.src.includes('/etern-network-communications/cover-native-3x2.webp')));
+        images.findIndex(image => image.src.includes('/etern-network-communications/cover.webp')));
       assert(communicationIndex >= 0, 'Communications replacement cover missing');
       await phone.evaluate(index => window.dispatchEvent(new CustomEvent('work:quick-switch', {detail:{index}})), communicationIndex);
       await phone.waitForFunction(index => document.querySelector('#work-number')?.textContent === String(index+1).padStart(2,'0'), communicationIndex);
-      await assertPhoneCaption(phone, communicationIndex, viewport.width);
+      await assertPhoneCaption(phone, communicationIndex, viewport.width, 1672 / 941);
       const cover = await phone.locator('.work-card img').nth(communicationIndex).evaluate(async img => {
         await img.decode();
         const r = img.getBoundingClientRect();
-        return {width:img.naturalWidth,height:img.naturalHeight,frameRatio:r.width/r.height};
+        return {width:img.naturalWidth,height:img.naturalHeight,frameRatio:r.width/r.height, fit:getComputedStyle(img).objectFit};
       });
-      assert.deepEqual([cover.width,cover.height],[1536,1024],'Communications cover must be 3:2');
-      assert(Math.abs(cover.frameRatio-1.5)<.02,'Communications phone frame must match the artwork ratio');
+      assert.deepEqual([cover.width,cover.height],[1672,941],'Communications must use the supplied original artwork');
+      assert(Math.abs(cover.frameRatio-1672/941)<.02,'Communications phone frame must preserve the original aspect ratio');
+      assert.equal(cover.fit,'contain','Communications product must not be cropped');
+      const gap = await phone.locator('.work-card').nth(communicationIndex).evaluate(card => card.querySelector('.work-mobile-caption').getBoundingClientRect().top - card.querySelector('button').getBoundingClientRect().bottom);
+      assert(Math.abs(gap-40)<1.5,'Original artwork must retain the 40px caption gap');
+    }
+    if (viewport.width === 850) {
+      const original = phone.locator('.work-card img[src*="/etern-network-communications/cover.webp"]');
+      await original.scrollIntoViewIfNeeded();
+      const tablet = await original.evaluate(async img => {
+        await img.decode();
+        return {ratio:img.clientWidth/img.clientHeight,fit:getComputedStyle(img).objectFit};
+      });
+      assert(Math.abs(tablet.ratio-1672/941)<.02,'Tablet must preserve the product artwork aspect ratio');
+      assert.equal(tablet.fit,'contain','Tablet must show the complete product');
     }
     assert.equal(await phone.locator('.work-paper-stage').evaluate(el => getComputedStyle(el).display),
       'none', 'Desktop paper stage leaked onto mobile');

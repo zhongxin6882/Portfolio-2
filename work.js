@@ -149,8 +149,9 @@ projects.push({
   description: 'A concept website for Etern Communications, showcasing networking products, solutions and technical support.',
   role: '',
   awards: '',
-  image: 'assets/work/etern-network-communications/cover-native-3x2.webp?v=20261203-native',
-  remote: 'assets/work/etern-network-communications/cover-native-3x2.webp?v=20261203-native',
+  image: 'assets/work/etern-network-communications/cover.webp?v=20261204-original',
+  remote: 'assets/work/etern-network-communications/cover.webp?v=20261204-original',
+  coverAspect: 1672 / 941,
   gallery: Array.from({length: 12}, (_, i) =>
     `assets/work/etern-network-communications/${String(i + 1).padStart(2, '0')}.webp?v=20261203-final`),
   theme: 'black'
@@ -393,6 +394,10 @@ document.addEventListener('click',event=>{
 // 图片先加载本地 assets/work/，onerror 时回退远程；前 3 张 eager，其余 lazy。
 projects.forEach((project,i)=>{const article=document.createElement('article');article.className='work-card'+(project.urbanAir?' work-card-urban-air':'');
   if (project.neonHound) article.classList.add('work-card-neon-hound');
+  if (project.coverAspect) {
+    article.dataset.coverAspect = String(project.coverAspect);
+    article.style.setProperty('--cover-aspect', project.coverAspect);
+  }
   const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
 projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=projectPalette(project,i);item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});

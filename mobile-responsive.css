@@ -152,6 +152,12 @@
     display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
     opacity:var(--mobile-caption-opacity,0);pointer-events:none
   }
+  /* Preserve the supplied product artwork, with its caption 40px below the natural frame. */
+  .work-home .work-card[data-cover-aspect] button{aspect-ratio:var(--cover-aspect)!important}
+  .work-home .work-card[data-cover-aspect] button img{object-fit:contain}
+  .work-home .work-card[data-cover-aspect] .work-mobile-caption{
+    top:calc(49% + min(50vw,345px) / var(--cover-aspect) / 2 + 40px)
+  }
   .work-mobile-caption .mobile-type{font:12px/1.2 var(--font-sans);color:#777}
   .work-mobile-caption h2{margin:0;font:500 clamp(22px,6vw,34px)/1.05 Georgia,serif;letter-spacing:-.045em}
   .work-home .work-mobile-caption{transform:none!important}

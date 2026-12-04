@@ -760,3 +760,9 @@ html[lang="zh-CN"] .project-language-zh{display:inline!important}
 @media(max-width:850px){.work-scroll-hint{display:none}}
 @media(prefers-reduced-motion:reduce){.work-scroll-hint span{animation:none}}
 @keyframes work-scroll-marquee{to{transform:translateX(-100%)}}
+
+/* Tablet native scrolling: retain the original product cover's aspect and complete framing. */
+@media(min-width:761px) and (max-width:850px){
+  .work-card[data-cover-aspect] button{height:auto;aspect-ratio:var(--cover-aspect)}
+  .work-card[data-cover-aspect] img{object-fit:contain}
+}
