@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -31,11 +32,18 @@ function sharedBrand() {
 
 // Legacy page scripts are classic scripts. Keep their URLs while GSAP moves to a Vite module.
 function copyClassicAssets() {
+  let base;
   return {
     name: 'copy-classic-assets',
+    configResolved(config) { base = config.base; },
     closeBundle() {
       const output = resolve(root, 'dist');
       mkdirSync(output, { recursive: true });
+      let commit = process.env.PORTFOLIO_SOURCE_SHA || 'local';
+      if (commit === 'local' && existsSync(resolve(root, '.git'))) {
+        commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+      }
+      writeFileSync(resolve(output, 'release.json'), JSON.stringify({ commit }) + '\n');
       for (const name of readdirSync(root)) {
         if (/^(?:vite\.config|playground)\.js$/.test(name)) continue;
         if (/\.(?:css|js|svg|png|webp|jpg|jpeg|gif|ico)$/i.test(name)) {
@@ -61,8 +69,10 @@ function copyClassicAssets() {
         const destination = resolve(output, page);
         let built = readFileSync(destination, 'utf8');
         let inserted = false;
-        const generatedStyleLink = /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="\/Portfolio-2\/assets\/[^"]+\.css")[^>]*>/g;
-        built = built.replace(generatedStyleLink, () => {
+        const styleLink = /<link\b(?=[^>]*\brel="stylesheet")[^>]*>/g;
+        const generatedStyleLink = tag => tag.match(/href="([^"]+)"/)?.[1]?.startsWith(base + 'assets/');
+        built = built.replace(styleLink, tag => {
+          if (!generatedStyleLink(tag)) return tag;
           if (inserted) return '';
           inserted = true;
           return originalStyles.join('');
@@ -83,6 +93,12 @@ function copyClassicAssets() {
             throw new Error('Cannot restore source stylesheets in ' + page);
           }
         }
+        built = built.replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)?[\w-]+\.js)(?:\?[^"]*)?"/g, (tag, start, path) => {
+          const file = resolve(dirname(resolve(root, page)), path);
+          if (!existsSync(file)) return tag;
+          const version = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+          return start + path + '?v=' + version + '"';
+        });
         writeFileSync(destination, built);
       }
       writeFileSync(resolve(output, '.nojekyll'), '');

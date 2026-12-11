@@ -90,3 +90,5 @@ body > .page-transition.is-leaving { transform: translateY(-102%); pointer-event
 @media (prefers-reduced-motion: reduce) {
   body > .page-transition { transition: none; }
 }
+
+.chrome .header-slot #menu.closed { visibility: hidden; pointer-events: none; }

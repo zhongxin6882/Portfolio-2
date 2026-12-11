@@ -55,6 +55,7 @@
     header.classList.toggle('mobile-menu-open', open);
     document.body.classList.toggle('mobile-menu-open', open);
     menu.classList.toggle('closed', !open);
+    menu.inert = !open;
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menuButton.setAttribute('aria-controls', 'menu');
@@ -70,6 +71,7 @@
       header.classList.remove('mobile-menu-open');
       document.body.classList.remove('mobile-menu-open');
       menu.classList.remove('closed');
+      menu.inert = false;
       menuButton.setAttribute('aria-expanded', 'true');
       menuButton.setAttribute('aria-label', 'Toggle navigation');
     }
@@ -88,6 +90,7 @@
     }
     const opening = menu.classList.contains('closed');
     menu.classList.toggle('closed', !opening);
+    menu.inert = !opening;
     menuButton.setAttribute('aria-expanded', String(opening));
     menu.classList.remove('typing');
     if (opening) requestAnimationFrame(() => menu.classList.add('typing'));

@@ -1679,3 +1679,12 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
     filter: brightness(.935) saturate(.85);
   }
 }
+
+
+/* Keep the phone globe inside the visible contact panel. */
+@media (max-width:760px) {
+  #center-v6b .contact-outro { min-height: 75vh; min-height: 75svh; isolation: isolate; }
+  #center-v6b .contact-outro h2 { font-size: clamp(26px, 9.1vw, 64px); }
+  #center-v6b .contact-globe { top: 32%; bottom: auto; height: 53%; transform: translateX(-50%); }
+  #center-v6b .contact-outro .footnote { position: relative; z-index: 2; }
+}

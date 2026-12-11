@@ -42,7 +42,7 @@
 .intro-name span{display:block}
 .intro-curtain{position:absolute;inset:0;z-index:1;background:#050505;transform:translateX(0);animation:intro-push 3s .8s linear forwards;will-change:transform}
 .intro-pusher{--pusher-w:clamp(330px,27vw,440px);position:absolute;width:var(--pusher-w);aspect-ratio:1;height:auto;left:0;top:50%;transform:translateY(-50%);pointer-events:none}
-.intro-pusher-pose{position:absolute;top:0;width:100%;height:100%;background-image:url("pusher-poses.webp?v=3");background-size:300% 200%;background-repeat:no-repeat;opacity:0;will-change:opacity}
+.intro-pusher-pose{position:absolute;top:0;width:100%;height:100%;background-image:url("assets/motion/pusher-poses.webp?v=3");background-size:300% 200%;background-repeat:no-repeat;opacity:0;will-change:opacity}
 .pose-step-1{left:calc(-.926 * var(--pusher-w));background-position:left top;animation:pose-step-1 3s .8s both}
 .pose-step-2{left:calc(-.818 * var(--pusher-w));background-position:center top;animation:pose-step-2 3s .8s both}
 .pose-step-3{left:calc(-.787 * var(--pusher-w));background-position:right top;animation:pose-step-3 3s .8s both}
@@ -286,3 +286,9 @@ body:has(.about-showcase) .chrome .location{position:fixed;top:20px;left:70%}
 @media(min-width:801px){.chrome .header-slot>button,.chrome .audio,.chrome .audio button{font-size:12px}}
 /* Temporarily hide the Work language switch; this page stays English by default. */
 .work-home .inquiry-language{display:none!important}
+
+/* The legacy case's animated image stream can extend beyond tablet viewports. */
+body.legacy-case-study { overflow-x: clip; }
+@media (max-width: 900px) {
+  .legacy-case-study .masthead h1 { font-size: clamp(2.5rem, 12vw, 7rem); }
+}
