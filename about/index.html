@@ -409,6 +409,8 @@ body.has-idea-preview main.about-page{z-index:30}
 .idea-preview.is-visible{transform:translate(-50%,0) rotate(-2deg)}
 @media(max-width:760px){.idea-preview{left:50%;transform:translate(-50%,12px) rotate(-1deg)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-1deg)}}
 .idea-preview{width:min(390px,calc(100% - 40px));}
+@media(min-width:761px){.idea-preview,.idea-preview.is-visible{left:calc(50% - 100px)}.idea-preview{transform:translate(-50%,12px) rotate(-2deg) scale(.7)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-2deg) scale(.7)}}
+@media(max-width:760px){.idea-preview{transform:translate(-50%,12px) rotate(-1deg) scale(.7)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-1deg) scale(.7)}}
 @media(prefers-reduced-motion:reduce){.idea-preview{transition:none}}
 </style>
 <style>
