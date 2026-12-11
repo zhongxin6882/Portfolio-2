@@ -3,7 +3,7 @@ const translations = {
   'WORK':'作品', 'HISTORY':'经历', 'ABOUT':'关于', 'PLAYGROUND':'灵感实验室', 'CONTACT':'联系', '02 / EXPERIENCE':'02 / 工作经历',
   'PLAYFUL':'玩心', 'DESIGN.':'设计。', 'MAKE DESIGN FUN.':'让设计更有趣。', 'MAKE':'让', 'IT FUN.':'创意发生。', 'PLAYFUL DESIGN × CENTER':'玩心设计 × CENTER',
   '从阅读产品前端开发、网络安全数据产品，到 AI 城市安防与通信产品。向下滚动，WORK 和四段履历将作为一组内容持续向左移动。':'From front-end development for a reading product and cybersecurity data products to AI-powered urban safety and communications. Scroll down to move through the work history.',
-  '阅文集团':'China Literature Group', '奇安信':'Qi An Xin', '旷视科技（AI）':'Megvii (AI)', '永鼎集团':'Etern Group',
+  '阅文集团':'China Literature Group', '奇安信':'Qi An Xin', '旷视科技（AI）':'Megvi (AI)', '永鼎集团':'Etern Group',
   '前端工程师':'Front-end Engineer', 'UI 设计师 · 数据产品组长':'UI Designer · Data Product Team Lead', '产品交互设计师':'Product Interaction Designer', '产品经理':'Product Manager',
   '2023.11 — 至今':'2023.11 — Present', '工作内容':'Responsibilities', '工作产出':'Deliverables',
   '负责 QQ 阅读 PC 端及移动端页面开发，实现 UI 设计稿还原与前端功能开发。':'Developed QQ Reading desktop and mobile pages, translating UI designs into functional front-end experiences.',
@@ -73,7 +73,7 @@ export function installChapterLocalization(root) {
   attr('.career-aside','aria-label','Work history introduction');
   attr('#prev-card','aria-label','Previous experience');
   attr('#next-card','aria-label','Next experience');
-  ['China Literature Group','Qi An Xin','Megvii (AI)','Etern Group'].forEach((name,i)=>attr(`.career-card[data-stage="${i}"]`,'aria-label',`View ${name} experience`));
+  ['China Literature Group','Qi An Xin','Megvi (AI)','Etern Group'].forEach((name,i)=>attr(`.career-card[data-stage="${i}"]`,'aria-label',`View ${name} experience`));
   const photoDescriptions=[
     'Illustrative China Literature reading-space background, not a verified company office photo',
     'Illustrative Qi An Xin cybersecurity command-center background, not a verified company office photo',
