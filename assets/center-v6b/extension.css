@@ -1628,3 +1628,13 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   #center-v6b .contact-outro h2{line-height:1;letter-spacing:-.035em;margin-top:-.2em}
 }
 #center-v6b .contact-outro .back-to-top span{font-size:13px}
+
+/* CONTACT outro: lower the text block and remove the entire footer navigation area. */
+@media (min-width: 761px) {
+  #center-v6b .contact-outro > div:first-of-type {
+    top: 40px !important;
+  }
+}
+#center-v6b .contact-outro .footnote {
+  display: none !important;
+}
