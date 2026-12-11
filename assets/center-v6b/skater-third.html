@@ -157,6 +157,10 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 /* Match the About page typography throughout the embedded experience. */
 html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 .midcopy h2 { font-size:clamp(34px, 5.8vw, 90px); letter-spacing:-.055em; }
+.midcopy p { margin:0; }
+.midcopy .second-progress { width:clamp(150px,19vw,285px); height:3px; margin:32px auto 0; background:#b7b6b2; overflow:hidden; }
+.midcopy .second-progress .fill { height:100%; }
+@media(max-width:700px){.midcopy .second-progress{width:clamp(110px,30vw,165px)}}
 </style>
 </head>
 <body>
@@ -196,12 +200,12 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
   
-  <div class="hero" id="hero"><h1><span>MAKE IDEAS</span><span>REAL.</span></h1><p class="tag">从灵感到落地，让每一个想法都有实现的可能。</p></div>
+  <div class="hero" id="hero"><h1><span>MAKE</span><span>IDEAS REAL</span></h1><p class="tag">从灵感到落地，让每一个想法都有实现的可能。</p></div>
   
   
   <div class="progress" aria-hidden="true"><span class="track"><span class="fill" id="fill"></span></span></div>
   <div class="stamp" aria-label="STILL IN MOTION" role="img"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="center-type-orbit" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" /></defs><circle class="ring-outline" cx="100" cy="100" r="87"/><circle class="ring-inner" cx="100" cy="100" r="50"/><circle class="ring-detail" cx="100" cy="100" r="39"/><circle class="ring-detail ring-ticks" cx="100" cy="100" r="93"/><circle class="ring-hub" cx="100" cy="100" r="18"/><path class="ring-cross" d="M100 75v10 M100 115v10 M75 100h10 M115 100h10"/><text class="ring-lettering"><textPath href="#center-type-orbit" startOffset="0%">STILL IN MOTION · STILL IN MOTION · </textPath></text><text class="ring-center" x="100" y="104" text-anchor="middle">✳</text></svg></div>
-  <div class="midcopy" id="midcopy"><span class="eyebrow">PLAYFUL DESIGN × CENTER</span><h2>MAKE IT FUN.</h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p></div>
+  <div class="midcopy" id="midcopy"><span class="eyebrow">PLAYFUL DESIGN × CENTER</span><h2>MAKE IT FUN.</h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p><div class="second-progress" aria-hidden="true"><span class="fill" id="secondFill"></span></div></div>
   <button class="motion-button" id="motionBtn" type="button">ENABLE PARTICLE MOTION ↗</button>
  </div>
 </section>
@@ -365,7 +369,7 @@ function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced
   headline.style.transform = `rotate(${-9*(1-land)}deg) scale(${.82+.18*land+rebound})`;
   const ex=smooth((progress-.19)/.49);hero.style.transform=`translate3d(${(-ex*115)}vw,0,0)`;hero.style.opacity=String(1-smooth((progress-.13)/.4));
   midcopy.style.transform=`translate3d(-50%,${(1-ex)*35}vh,0)`;midcopy.style.opacity=String(smooth((progress-.43)/.30));
-  fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
+  fill.style.width=(progress*100).toFixed(1)+'%';document.getElementById('secondFill').style.width=fill.style.width;document.querySelector('.scene > .progress').style.opacity=String(1-smooth((progress-.43)/.30));if(!frame)frame=requestAnimationFrame(render);
 }
 function drawFigure(t,scatter){
   const idleX=reduced?0:Math.sin(t*.77)*2.8*(1-scatter);
