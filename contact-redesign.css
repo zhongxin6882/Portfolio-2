@@ -61,7 +61,7 @@ body.contact-redesign .chrome { z-index: 30; color: #080808; }
   font-size: clamp(30px, 2.55vw, 48px);
   font-style: italic;
   font-weight: 700;
-  letter-spacing: -.065em;
+  letter-spacing: -.053em;
   word-spacing: .58em;
 }
 
