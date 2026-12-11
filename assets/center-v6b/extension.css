@@ -1637,3 +1637,18 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
 #center-v6b .contact-outro .footnote {
   display: none !important;
 }
+
+
+/* Keep the skate photograph proportional and crop its lower empty path. */
+#center-v6b .bento-tile--skate img {
+  object-position: 50% 12%;
+  transform: scale(1.32);
+  transform-origin: 50% 15%;
+}
+#center-v6b .bento-tile--skate:hover img,
+#center-v6b .bento-tile--skate:focus-visible img {
+  transform: scale(1.38);
+}
+@media (prefers-reduced-motion: reduce) {
+  #center-v6b .bento-tile--skate img { transition: none; }
+}
