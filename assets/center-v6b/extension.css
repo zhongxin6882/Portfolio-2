@@ -1638,89 +1638,9 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   color:#171717 !important;
 }
 
-/* Four distinct but coordinated graphic fields: halftone, checker, particles, orbit. */
-#center-v6b #experience .career-card {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  color:#171717 !important;
-  background-image:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,0) 68%);
-}
-#center-v6b #experience .career-photo {
-  display:none !important;
-}
+/* Experience imagery supplied by the user; retain the existing hover reveal. */
 #center-v6b #experience .career-card::before,
-#center-v6b #experience .career-card::after {
-  content:"";
-  position:absolute;
-  display:block;
-  pointer-events:none;
-}
-#center-v6b #experience .career-card::before {
-  z-index:0;
-  inset:0;
-  background:radial-gradient(circle,rgba(18,18,18,.82) 0 .9px,transparent 1.35px) 0 0 / 7px 7px;
-  -webkit-mask-image:radial-gradient(ellipse at 72% 39%,#000 0 23%,transparent 68%);
-  mask-image:radial-gradient(ellipse at 72% 39%,#000 0 23%,transparent 68%);
-  opacity:.34;
-  transform:scale(1);
-  transition:opacity .55s ease,transform .95s cubic-bezier(.2,.7,.15,1);
-}
-#center-v6b #experience .career-card::after {
-  z-index:1;
-  top:17%;
-  right:4%;
-  width:76%;
-  height:60%;
-  border:1px solid rgba(239,99,92,.72);
-  border-radius:2px;
-  opacity:.78;
-  transform:rotate(-5deg);
-  transition:opacity .55s ease,transform .85s cubic-bezier(.2,.7,.15,1);
-}
-#center-v6b #experience article.career-card:nth-of-type(2)::before {
-  background:repeating-conic-gradient(from 45deg,rgba(20,20,20,.13) 0 25%,transparent 0 50%) 0 0 / 18px 18px;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 100%);
-  mask-image:linear-gradient(90deg,transparent 0%,#000 42%,#000 100%);
-  opacity:.32;
-  transform:rotate(-7deg) scale(1.08);
-}
-#center-v6b #experience article.career-card:nth-of-type(2)::after {
-  top:13%;
-  right:-5%;
-  width:70%;
-  height:69%;
-  border-radius:50%;
-  transform:rotate(13deg);
-}
-#center-v6b #experience article.career-card:nth-of-type(3)::before {
-  background:radial-gradient(circle,rgba(18,18,18,.84) 0 .85px,transparent 1.25px) 0 0 / 5.5px 5.5px;
-  -webkit-mask-image:radial-gradient(ellipse at 70% 43%,#000 0 30%,transparent 72%);
-  mask-image:radial-gradient(ellipse at 70% 43%,#000 0 30%,transparent 72%);
-  opacity:.39;
-}
-#center-v6b #experience article.career-card:nth-of-type(3)::after {
-  top:19%;
-  right:8%;
-  width:62%;
-  height:60%;
-  border-style:dashed;
-  border-radius:50%;
-  transform:rotate(-12deg);
-}
-#center-v6b #experience article.career-card:nth-of-type(4)::before {
-  background:repeating-radial-gradient(circle at 72% 42%,transparent 0 19px,rgba(20,20,20,.13) 20px 21px,transparent 22px 38px);
-  -webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 43%,#000 100%);
-  mask-image:linear-gradient(90deg,transparent 2%,#000 43%,#000 100%);
-  opacity:.8;
-}
-#center-v6b #experience article.career-card:nth-of-type(4)::after {
-  top:18%;
-  right:6%;
-  width:67%;
-  height:57%;
-  transform:rotate(6deg);
-}
+#center-v6b #experience .career-card::after{content:none}
 #center-v6b #experience .career-content {
   position:relative;
   z-index:2;
@@ -1753,25 +1673,10 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   padding-left:0 !important;
   padding-right:0 !important;
 }
-#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open) {
-  color:#171717 !important;
-}
-#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open)::before {
-  opacity:.48;
-  transform:scale(1.035) translateX(-1%);
-}
-#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open)::after {
-  opacity:1;
-  transform:rotate(-1deg) translateX(-.5%);
-}
-#center-v6b #experience article.career-card:nth-of-type(2):is(:hover,:focus-visible,.is-open)::after {
-  transform:rotate(8deg) translateX(-.5%);
-}
-#center-v6b #experience article.career-card:nth-of-type(3):is(:hover,:focus-visible,.is-open)::after {
-  transform:rotate(-6deg) translateX(-.5%);
-}
-#center-v6b #experience article.career-card:nth-of-type(4):is(:hover,:focus-visible,.is-open)::after {
-  transform:rotate(11deg) translateX(-.5%);
+#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open),
+#center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open) :is(.career-num,.career-trailing,.company,.career-date,h3,.career-detail,.career-discipline){
+  color:#fff !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.65);
 }
 
 /* One forward arrow remains; its gentle drift indicates horizontal browsing. */
