@@ -408,7 +408,7 @@ body.has-idea-preview main.about-page{z-index:30}
 .idea-preview{transform:translate(-50%,12px) rotate(-2deg)}
 .idea-preview.is-visible{transform:translate(-50%,0) rotate(-2deg)}
 @media(max-width:760px){.idea-preview{left:50%;transform:translate(-50%,12px) rotate(-1deg)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-1deg)}}
-@media(prefers-reduced-motion:reduce){.idea-preview{transition:none}}
+.idea-preview{width:min(390px,calc(100% - 40px));}\n@media(prefers-reduced-motion:reduce){.idea-preview{transition:none}}
 </style>
 <style>
 /* One font family across About, including dynamically mounted chapters. */
@@ -454,7 +454,7 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
       <button class="art-orbit orbit-8 paper" type="button" data-sprite="paper" data-title="数据可视化" data-description="让复杂数据清楚、直观，也更容易探索。" aria-label="了解数据可视化"></button>
     </div>
     </div>
-    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" alt=""><div class="idea-preview-content"><span class="idea-preview-kicker">DESIGN / IDEAS</span><h3 id="idea-title"></h3><p id="idea-description"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
+    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" alt=""><div class="idea-preview-content"><h3 id="idea-title"></h3><p id="idea-description"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
     <div class="about-scroll-hint" aria-hidden="true"><span>SCROLL</span><span class="about-scroll-arrow">↓</span></div>
   </section>
   <div class="right-panel">
@@ -501,6 +501,7 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
     ['Everyday Inspiration','Find fresh design perspectives in everyday interests.'],
     ['Data Visualization','Make complex data clear, intuitive and easier to explore.']
   ];
+  const ideaEmoji = ['🖱️','🤖','🎨','📱','🔍','🧩','✨','📊'];
   const images = ['gallery-01-work-together.jpg','gallery-02-code-review.jpg','gallery-03-brainstorming.jpg','gallery-04-design-review.jpg','gallery-05-team-hiking.jpg','gallery-06-team-foosball.jpg','gallery-07-team-sunset.jpg','gallery-08-team-picnic.jpg'];
   let selected = null, exitAnimation = null;
   const renderPreview = () => {
@@ -508,7 +509,7 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
     ideas.forEach(idea => idea.setAttribute('aria-pressed', String(idea === selected)));
     if (current) {
       const index = ideas.indexOf(current), english = document.documentElement.lang.toLowerCase().startsWith('en');
-      previewTitle.textContent = english ? translations[index][0] : current.dataset.title;
+      previewTitle.textContent = ideaEmoji[index] + ' ' + (english ? translations[index][0] : current.dataset.title);
       previewDescription.textContent = english ? translations[index][1] : current.dataset.description;
       previewImage.src = '../assets/center-v6b/' + images[index];
       const close = document.getElementById('idea-close');
