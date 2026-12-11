@@ -43,7 +43,7 @@
 - 顶部导航：桌面端目录与当前页状态；小屏设备切换为折叠菜单。
 - 公共标识：版权 SVG 与人物 SVG 构成四面翻转标识。Work、About、Playground、Contact 共用一份 HTML 模板。
 - 多语言：`locale.js` 实现中文/英文运行时文本替换；各页源文本可能不同，新增文案应按实际源文维护映射。
-- 音频：`site-header.js` 使用 Web Audio API 合成声音；并非仅有视觉开关。
+- 音频：WORK、ABOUT、PLAYGROUND、CONTACT 共用 `assets/audio/summer-piano.mp3`；由用户主动开启，循环播放。
 - 动效可访问性：部分动画根据 `prefers-reduced-motion` 降级或停用。
 
 > 功能和动画可能随 `main` 分支迭代。当前统一版本为 1.0；版本与回退指针见 [VERSION.md](VERSION.md)。
