@@ -447,17 +447,17 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
       <span class="ribbon ribbon-three" aria-hidden="true"></span>
       <span class="ribbon ribbon-bend" aria-hidden="true"></span>
       <span class="ribbon ribbon-swirl" aria-hidden="true"></span>
-      <button class="art-orbit orbit-1 ball" type="button" data-sprite="ball" data-title="交互设计" data-description="从场景和流程出发，让复杂操作变得清晰自然。" aria-label="了解交互设计"></button>
-      <button class="art-orbit orbit-2 coffee" type="button" data-sprite="coffee" data-title="AI 产品" data-description="将新技术转化为真正可用、易懂的产品体验。" aria-label="了解AI 产品"></button>
-      <button class="art-orbit orbit-3 tablet" type="button" data-sprite="tablet" data-title="视觉表达" data-description="用层级、字体与画面讲清产品的信息。" aria-label="了解视觉表达"></button>
-      <button class="art-orbit orbit-4 gamepad" type="button" data-sprite="gamepad" data-title="产品体验" data-description="让功能和使用场景自然地连接起来。" aria-label="了解产品体验"></button>
-      <button class="art-orbit orbit-5 cat" type="button" data-sprite="cat" data-title="用户洞察" data-description="理解真实问题，再定义值得解决的设计目标。" aria-label="了解用户洞察"></button>
-      <button class="art-orbit orbit-6 watch" type="button" data-sprite="watch" data-title="设计系统" data-description="建立一致的组件与规范，支持产品长期迭代。" aria-label="了解设计系统"></button>
-      <button class="art-orbit orbit-7 plant" type="button" data-sprite="plant" data-title="生活灵感" data-description="从日常兴趣中收集新的设计视角。" aria-label="了解生活灵感"></button>
-      <button class="art-orbit orbit-8 paper" type="button" data-sprite="paper" data-title="数据可视化" data-description="让复杂数据清楚、直观，也更容易探索。" aria-label="了解数据可视化"></button>
+      <button class="art-orbit orbit-1 ball" type="button" data-sprite="ball" aria-label="了解篮球"></button>
+      <button class="art-orbit orbit-2 coffee" type="button" data-sprite="coffee" aria-label="了解咖啡"></button>
+      <button class="art-orbit orbit-3 tablet" type="button" data-sprite="tablet" aria-label="了解日常办公"></button>
+      <button class="art-orbit orbit-4 gamepad" type="button" data-sprite="gamepad" aria-label="了解沙漠越野"></button>
+      <button class="art-orbit orbit-5 cat" type="button" data-sprite="cat" aria-label="了解特斯拉"></button>
+      <button class="art-orbit orbit-6 watch" type="button" data-sprite="watch" aria-label="了解时间的齿轮"></button>
+      <button class="art-orbit orbit-7 plant" type="button" data-sprite="plant" aria-label="了解我的小院"></button>
+      <button class="art-orbit orbit-8 paper" type="button" data-sprite="paper" aria-label="了解写生手记"></button>
     </div>
     </div>
-    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" alt=""><div class="idea-preview-content"><h3 id="idea-title"></h3><p id="idea-description"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
+    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" lang="zh-CN" alt=""><div class="idea-preview-content"><h3 id="idea-title" lang="en"></h3><p id="idea-description" lang="zh-CN"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
     <div class="about-scroll-hint" aria-hidden="true"><span>SCROLL</span><span class="about-scroll-arrow">↓</span></div>
   </section>
   <div class="right-panel">
@@ -494,27 +494,67 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
   const previewTitle = document.getElementById('idea-title');
   const previewDescription = document.getElementById('idea-description');
   const previewImage = document.getElementById('idea-image');
-  const translations = [
-    ['Interaction Design','Start with context and flow to make complex actions clear and natural.'],
-    ['AI Products','Turn emerging technology into useful, understandable product experiences.'],
-    ['Visual Expression','Use hierarchy, typography and imagery to make information clear.'],
-    ['Product Experience','Connect features naturally with the situations in which they are used.'],
-    ['User Insight','Understand real problems before defining the design goals worth pursuing.'],
-    ['Design Systems','Build consistent components and guidelines that support products over time.'],
-    ['Everyday Inspiration','Find fresh design perspectives in everyday interests.'],
-    ['Data Visualization','Make complex data clear, intuitive and easier to explore.']
-  ];
-  const ideaEmoji = ['🖱️','🤖','🎨','📱','🔍','🧩','✨','📊'];
-  const images = ['gallery-01-work-together.jpg','gallery-02-code-review.jpg','gallery-03-brainstorming.jpg','gallery-04-design-review.jpg','gallery-05-team-hiking.jpg','gallery-06-team-foosball.jpg','gallery-07-team-sunset.jpg','gallery-08-team-picnic.jpg'];
+  const lifeCards = {
+    ball: {
+      title: "🏀 Basketball",
+      description: "下班早的话，我就去球场投几个球。人少就自己投、自己捡，连着进两个，就忍不住再投一个。",
+      image: "01-basketball.webp",
+      alt: "树荫下的户外球场，正准备投篮",
+    },
+    coffee: {
+      title: "☕ Coffee",
+      description: "下午一犯困，我就想喝冰咖啡。有空就拿着杯子出去走一圈，回到桌前，人也清醒一点了。",
+      image: "02-coffee.webp",
+      alt: "手里拿着一杯冰咖啡，背景是草地",
+    },
+    gamepad: {
+      title: "🏜️ Desert Off-Roading",
+      description: "我喜欢开车去没去过的地方。那次翻过沙坡，车窗外一下全是沙。回去脱鞋还能倒出来一点，现在想想还是挺好玩的。",
+      image: "03-desert-off-roading.webp",
+      alt: "黑色越野车驶过沙丘",
+    },
+    tablet: {
+      title: "🖥️ My Workspace",
+      description: "我平时就在这儿改稿。工位不大，阴天坐久了有点闷。盯屏幕累了，我就转头看两眼鱼。",
+      image: "04-workspace.webp",
+      alt: "窗边的办公桌和鱼缸",
+    },
+    cat: {
+      title: "🐈 Tesla",
+      description: "我家猫叫特斯拉，最爱窝在那个圆抓板里。我一拉椅子，它就抬头看一眼，发现没吃的，又趴回去了。",
+      image: "05-tesla.webp",
+      alt: "灰猫特斯拉趴在圆形抓板上",
+    },
+    watch: {
+      title: "⚙️ Time in Motion",
+      description: "看到这种露出齿轮的钟，我会凑过去看哪一块先动、哪一块跟着转。看机械表也一样，总想知道壳子底下是怎么做的。",
+      image: "06-mechanical-clock.webp",
+      alt: "能看到齿轮的机械钟",
+    },
+    plant: {
+      title: "🌿 My Little Courtyard",
+      description: "回小院我会先去池边转一圈，看看哪盆该浇水，哪盆又长了新叶。有时候什么也不做，就在边上坐一会儿。",
+      image: "07-courtyard.webp",
+      alt: "小院里的水池和绿植",
+    },
+    paper: {
+      title: "✏️ Sketchbook",
+      description: "画人像时，我先用铅笔比一比眼睛和鼻子的位置，再慢慢压暗。头发我常常画到最后，画着画着手侧就蹭黑了。",
+      image: "08-sketchbook.webp",
+      alt: "窗边桌上的铅笔人像写生",
+    },
+  };
   let selected = null, exitAnimation = null;
   const renderPreview = () => {
     const current = art.classList.contains('is-open') ? selected : null;
     ideas.forEach(idea => idea.setAttribute('aria-pressed', String(idea === selected)));
     if (current) {
-      const index = ideas.indexOf(current), english = document.documentElement.lang.toLowerCase().startsWith('en');
-      previewTitle.textContent = ideaEmoji[index] + ' ' + (english ? translations[index][0] : current.dataset.title);
-      previewDescription.textContent = english ? translations[index][1] : current.dataset.description;
-      previewImage.src = '../assets/center-v6b/' + images[index];
+      const card = lifeCards[current.dataset.sprite];
+      const english = document.documentElement.lang.toLowerCase().startsWith('en');
+      previewTitle.textContent = card.title;
+      previewDescription.textContent = card.description;
+      previewImage.alt = card.alt;
+      previewImage.src = '../assets/about/life/' + card.image;
       const close = document.getElementById('idea-close');
       close.textContent = english ? 'Close ×' : '关闭 ×';
       close.setAttribute('aria-label', english ? 'Close idea card' : '关闭灵感卡片');
