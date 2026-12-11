@@ -147,6 +147,13 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 .scene .stamp{right:clamp(18px,3vw,50px);bottom:clamp(18px,4vh,40px);width:clamp(128px,11vw,170px);height:clamp(128px,11vw,170px)}
 @media(max-width:700px){.scene .stamp{right:18px;bottom:65px;width:clamp(100px,27vw,120px);height:clamp(100px,27vw,120px)}}
 
+.scene .transition-slice {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:repeating-linear-gradient(-32deg,transparent 0 14px,#242424 15px 16px);
+  clip-path:polygon(54% 72%,100% 28%,100% 48%,54% 86%);
+  opacity:0;
+}
+.midcopy h2 { transform-origin:50% 85%; }
 /* Match the About page typography throughout the embedded experience. */
 html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 .midcopy h2 { font-size:clamp(34px, 5.8vw, 90px); letter-spacing:-.055em; }
@@ -184,6 +191,7 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   
    <button class="pop-burst" id="popEmitter" type="button" aria-label="点击 POP，释放重力粒子特效" title="CLICK TO POP!" ><strong>POP!</strong></button>
    <div class="pop-ring" aria-hidden="true"></div>
+   <div class="transition-slice" aria-hidden="true"></div>
 <div class="graphicShade" aria-hidden="true"></div>
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
@@ -343,8 +351,18 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   for(const p of points){p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;}
   update();
 }
+const transitionSlice = document.querySelector('.transition-slice');
+const headline = midcopy.querySelector('h2');
 function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced?0:clamp(-stage.getBoundingClientRect().top/travel);
-  scrollScatter=reduced?0:smooth((progress-.09)/.72);
+  const burst = smooth((progress-.28)/.27);
+  const resolve = smooth((progress-.62)/.30);
+  scrollScatter = reduced ? 0 : .76 * burst * (1-resolve);
+  const sweep = clamp((progress-.30)/.40);
+  transitionSlice.style.opacity = String(.20 * Math.sin(Math.PI*sweep));
+  transitionSlice.style.transform = `translateX(${(-42+84*sweep)}vw)`;
+  const land = smooth((progress-.43)/.29);
+  const rebound = Math.sin(land*Math.PI)*.09;
+  headline.style.transform = `rotate(${-9*(1-land)}deg) scale(${.82+.18*land+rebound})`;
   const ex=smooth((progress-.19)/.49);hero.style.transform=`translate3d(${(-ex*115)}vw,0,0)`;hero.style.opacity=String(1-smooth((progress-.13)/.4));
   midcopy.style.transform=`translate3d(-50%,${(1-ex)*35}vh,0)`;midcopy.style.opacity=String(smooth((progress-.43)/.30));
   fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
