@@ -171,7 +171,7 @@
   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while(walk.nextNode()){
     const node=walk.currentNode;
-    if(node.parentElement?.closest('script,style,.language-toggle,.project-language-pair')) continue;
+    if(node.parentElement?.closest('script,style,.language-toggle,.project-language-pair,.page-transition')) continue;
     stored.push([node,node.nodeValue]);
     sourceText.set(node,node.nodeValue);
   }
@@ -211,7 +211,7 @@
   // 然后原地改写 nodeValue（保留原有的首尾空白）。动态插入的节点由 childList 分支捕获，
   // 所以 work.js / playground.js 生成的卡片无需额外接线即可被翻译。
   function registerDynamicText(node){
-    if(node.parentElement?.closest('script,style,.language-toggle,.project-language-pair')) return;
+    if(node.parentElement?.closest('script,style,.language-toggle,.project-language-pair,.page-transition')) return;
     const raw=node.nodeValue||'', value=raw.trim().replace(/\s+/g,' ');
     if(zh[value]===undefined && en[value]===undefined) return;
     if(!sourceText.has(node)){sourceText.set(node,raw);stored.push([node,raw]);}

@@ -40,3 +40,53 @@
 @media (hover:hover) and (pointer:fine){.chrome .header-slot nav:has(a:hover) a:not(:hover){filter:blur(2px)}}
 .chrome .header-slot nav:has(a:focus-visible) a:not(:focus-visible){filter:blur(2px)}
 @media(prefers-reduced-motion:reduce){.chrome .header-slot nav a{transition:none}}
+
+@font-face{
+  font-family:"BT Glyphius";
+  src:url("assets/fonts/bt-glyphius.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+/* Shared Work menu typography and interaction. */
+.chrome .header-slot nav#menu {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 33px;
+  font: 400 clamp(18px, 1.3vw, 24px)/1.28 "BT Glyphius", Arial, sans-serif;
+  letter-spacing: -.06em;
+}
+.chrome .header-slot nav#menu a,
+.chrome .header-slot nav#menu a[aria-current="page"] { font: inherit; }
+.chrome .header-slot nav#menu a:hover { color: inherit; transform: translateX(12px); }
+.chrome .header-slot nav#menu a[aria-current="page"]::after { display: none; }
+@media (max-width: 850px) {
+  .chrome .header-slot nav#menu { margin-top: 18px; font-size: 16px; }
+}
+
+/* Use a local system face so the route label cannot swap fonts during navigation. */
+body > .page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: #050505;
+  color: #f7f6f2;
+  transition: transform .82s cubic-bezier(.76,0,.24,1);
+}
+body > .page-transition .page-transition__title {
+  font: 500 clamp(44px, 6vw, 96px)/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.043em;
+  text-transform: uppercase;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: none;
+  transition: none;
+}
+body > .page-transition.is-leaving { transform: translateY(-102%); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  body > .page-transition { transition: none; }
+}

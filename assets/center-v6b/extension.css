@@ -1661,21 +1661,21 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   filter: brightness(.976) saturate(.955);
 }
 #center-v6b .bento-tile img[src*="/photo-wall/04-barbecue"] {
-  filter: brightness(1.035) contrast(.98);
+  filter: brightness(1.045) contrast(.975);
 }
 #center-v6b .bento-tile img[src*="/photo-wall/07-portrait"] {
   filter: brightness(.958) saturate(.97);
 }
 #center-v6b .bento-tile img[src*="/photo-wall/05-swim-portrait"] {
-  filter: brightness(.967) saturate(.90);
+  filter: brightness(.955) saturate(.87);
 }
 #center-v6b .bento-tile img[src*="/photo-wall/08-night-globe"] {
-  filter: brightness(.98) contrast(.985);
+  filter: brightness(.98) contrast(.975) saturate(.96);
 }
 
 /* The pool photo spans a full row on mobile, so ease its cyan slightly more. */
 @media (max-width: 760px) {
   #center-v6b .bento-tile img[src*="/photo-wall/05-swim-portrait"] {
-    filter: brightness(.945) saturate(.88);
+    filter: brightness(.935) saturate(.85);
   }
 }

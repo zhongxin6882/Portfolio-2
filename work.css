@@ -1,11 +1,5 @@
 /* User-supplied BT Glyphius display font for Work project titles. */
-@font-face{
-  font-family:"BT Glyphius";
-  src:url("assets/bt-glyphius.woff2") format("woff2");
-  font-style:normal;
-  font-weight:400;
-  font-display:swap;
-}
+
 /* =================================================================== * work.css — 首页作品画廊专用样式（仅 index.html 加载）
  *
  * 本文件是**已格式化**的（一属性一行），可以正常编辑，与 style.css 的压缩风格不同。
@@ -49,13 +43,8 @@
   border-bottom: 1px solid #181818;
 }
 .work-home .brand b { font-size: clamp(19px, 1.3vw, 27px); }
-.work-home .header-slot nav {
-  margin-top: 33px;
-  font-size: clamp(18px, 1.3vw, 24px);
-  line-height: 1.15;
-  gap: 4px;
-}
-.work-home .header-slot nav a[aria-current] { font-weight: 700; }
+
+
 .work-home .inquiry { color: #111; padding-right: 0; font-size: 12px; }
 .work-home .inquiry a { text-decoration: none; }
 .work-home .inquiry a:hover { text-decoration: underline; }
@@ -302,7 +291,7 @@
   .work-home { --work-header-height: 136px; --work-left: 37%; }
   .work-home .chrome { grid-template-columns: 18% 40% 1fr; padding: 14px; }
   .work-home .brand b { font-size: 19px; }
-  .work-home .header-slot nav { font-size: 17px; margin-top: 19px; }
+
   .work-home .audio { text-align: right; padding-right: 56px; }
   .work-home .location, .work-home .inquiry { display: none; }
   .work-shell { grid-template-columns: var(--work-left) minmax(0, 1fr); }
@@ -314,7 +303,7 @@
 @media (max-width: 580px) {
   .work-home { --work-header-height: 125px; --work-left: 0%; }
   .work-home .chrome { grid-template-columns: 21% 48% 1fr; }
-  .work-home .header-slot nav { font-size: 15px; }
+
   .work-home .audio { font-size: 9px; padding-right: 47px; }
   .work-shell { display: block; padding-top: var(--work-header-height); }
   .work-info {
@@ -354,7 +343,7 @@
   .work-home .audio{grid-column:3;grid-row:1;padding:0;text-align:left}
   .work-home .location{display:block;grid-column:3;grid-row:2;font-size:9px}
   .work-home .inquiry{display:block;grid-column:3;grid-row:3;text-align:left;font-size:9px;white-space:normal;overflow-wrap:anywhere}
-  .work-home .header-slot nav{margin-top:18px;font-size:16px}
+
 }
 @media (min-width: 851px) {
   .work-home { --work-left: 32%; }
@@ -768,6 +757,3 @@ html[lang="zh-CN"] .project-language-zh{display:inline!important}
 }
 
 /* Match the menu lettering to the Work project titles. */
-.work-home .header-slot nav a{font-family:"BT Glyphius",var(--font-sans);font-weight:400}
-.work-home .header-slot nav a[aria-current]{font-weight:400}
-.work-home .header-slot nav{line-height:1.28;gap:6px}

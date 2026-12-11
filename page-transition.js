@@ -10,6 +10,7 @@
  *    新增页面必须在这里登记。
  */
 (() => {
+  const siteRoot = new URL('.', document.currentScript.src).pathname;
   const storageKey = 'portfolio-route-transition';
   // 路由白名单 + 遮罩上显示的页面名。键为路径最后一段；
   // 'about' 与 'about.html' 都登记以兼容旧链接（about.html 文件已删除，该条属无害死配置）。
@@ -24,6 +25,7 @@
 
   // 取路径最后一段作为路由名；根路径回落到 'index.html'。
   const pageName = pathname => {
+    if (pathname === siteRoot || pathname === siteRoot.slice(0, -1)) return 'index.html';
     const parts = pathname.split('/').filter(Boolean);
     return parts.at(-1) || 'index.html';
   };
@@ -63,6 +65,7 @@
 
   // ── 离开侧：委托监听全站点击，只接管符合条件的站内链接。
   // 放行：非左键、带修饰键、target=_blank、download、跨域、同路径、已被 preventDefault。
+  let navigating = false;
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest?.('a[href]');
@@ -73,6 +76,8 @@
     if (destination.pathname === location.pathname) return;
 
     event.preventDefault();
+    if (navigating) return;
+    navigating = true;
     const label = pageLabels[pageName(destination.pathname)];
     try { sessionStorage.setItem(storageKey, label); } catch {}
     makeOverlay(label);

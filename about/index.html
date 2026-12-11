@@ -11,12 +11,12 @@
   交互插画（.about-character）的行为逻辑在 about.js 里，样式在 style.css 的 About 分区。
 -->
 <html lang="zh-CN">
-<head><link rel="icon" type="image/x-icon" href="../favicon.ico?v=center-grin-20261023b"><link rel="icon" type="image/png" sizes="128x128" href="../favicon.png?v=center-grin-20261023b"><style>html.has-route-transition{background:#050505}html.has-route-transition body{visibility:hidden}html.has-route-transition.route-ready body{visibility:visible}.hero-summary>p{margin:0}.hero-summary>p+p{margin-top:.75em}
+<head><style>html.has-route-transition{background:#050505}html.has-route-transition:not(.route-ready) body{visibility:hidden}</style><script>try{if(sessionStorage.getItem('portfolio-route-transition'))document.documentElement.classList.add('has-route-transition')}catch{}</script><link rel="preload" href="../assets/fonts/bt-glyphius.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" type="image/x-icon" href="../favicon.ico?v=center-grin-20261023b"><link rel="icon" type="image/png" sizes="128x128" href="../favicon.png?v=center-grin-20261023b"><style>html.has-route-transition{background:#050505}html.has-route-transition body{visibility:hidden}html.has-route-transition.route-ready body{visibility:visible}.hero-summary>p{margin:0}.hero-summary>p+p{margin-top:.75em}
 
 /* About page: fixed language presentation; keep the language switch hidden. */
 body.about-english-only .language-toggle,
 body.about-english-only .inquiry-language { display:none!important; }
-</style><script>try{if(sessionStorage.getItem("portfolio-route-transition"))document.documentElement.classList.add("has-route-transition")}catch{}</script>
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="九月十五，AI 产品经理、UX 设计与视频剪辑。">
@@ -415,7 +415,7 @@ body.has-idea-preview main.about-page{z-index:30}
 </style>
 <style>
 /* One font family across About, including dynamically mounted chapters. */
-body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
+body, body *:not(#menu, #menu *, .page-transition__title) { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 </style>
 </head>
 <body class="about-english-only" data-language-key="about-page-language-en-20261203" data-default-language="en">
