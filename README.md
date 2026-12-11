@@ -41,6 +41,7 @@
 **全局交互**
 
 - 顶部导航：桌面端目录与当前页状态；小屏设备切换为折叠菜单。
+- 全局导航：Work、About、Playground、Contact 和旧案例页统一使用 `.chrome .header-slot #menu`、`#menuToggle` 和 `site-header.js`。桌面字体、选中箭头和悬停虚化由 `brand.css` 维护，移动端折叠菜单由 `mobile-responsive.css` 维护。新增带主导航的页面应复用这套实现。案例页用 `aria-current="location"` 标记所属栏目。
 - 公共标识：版权 SVG 与人物 SVG 构成四面翻转标识。Work、About、Playground、Contact 共用一份 HTML 模板。
 - 多语言：`locale.js` 实现中文/英文运行时文本替换；各页源文本可能不同，新增文案应按实际源文维护映射。
 - 音频：WORK、ABOUT、PLAYGROUND、CONTACT 共用 `assets/audio/summer-piano.mp3`；由用户主动开启，循环播放。
@@ -122,7 +123,7 @@ npm run preview
 | Playground 卡片墙 | `playground.js`、相关 `style.css` 规则 |
 | Contact 图文排版 | `contact.html`、`contact-redesign.css` |
 | 手机端响应式 | `mobile-responsive.css`、必要时 `site-header.js` |
-| 导航与音频 | `site-header.js`；保留四页结构契约 |
+| 导航与音频 | `site-header.js`；使用共享导航结构 |
 | 中英文文案 | `locale.js` + 对应页面的源文本 |
 | 公共版权/人物翻转 | `brand-template.html`、`brand.css`、`brand-motion.js` |
 
