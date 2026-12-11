@@ -37,6 +37,7 @@ async function mountCenterV6B(){
   window.ScrollTrigger=ScrollTrigger;
   window.Flip=Flip;
   gsap.registerPlugin(ScrollTrigger,Flip);
+  ScrollTrigger.config({ignoreMobileResize:true});
   // Execute after append: these modules locate their DOM nodes at evaluation.
   await import('./assets/center-v6b/effect-config.js');
   await import('./assets/center-v6b/main.js');
@@ -49,7 +50,7 @@ async function mountCenterV6B(){
   addEventListener('scroll', updateBrand, {passive:true});
   addEventListener('resize', updateBrand, {passive:true});
   updateBrand();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia('(max-width:760px)').matches) {
     ScrollTrigger.create({trigger:footer,start:'top bottom',onEnter:self=>{
       const amount=Math.max(20,Math.min(65,Math.abs(self.getVelocity())*.015));
       gsap.fromTo(footer,{y:amount},{y:0,duration:.9,ease:'bounce.out',overwrite:true});

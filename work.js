@@ -719,7 +719,7 @@ addEventListener('pageshow',event=>{if(event.persisted)closeOverlays()});
 const loader = document.getElementById('intro-loader');
 const reducedEntrance = matchMedia('(prefers-reduced-motion: reduce)');
 if (loader) {
-  setTimeout(() => {
+  Promise.resolve(window.introSpriteReady).then(() => setTimeout(() => {
     if (!loader.isConnected) return;
     if (reducedEntrance.matches || getComputedStyle(loader).display === 'none') {
       loader.classList.add('is-done');
@@ -746,5 +746,5 @@ if (loader) {
     const reveal = () => reducedEntrance.matches ? timeline.progress(1) : timeline.play();
     if (curtain) curtain.finished.then(reveal, reveal);
     else reveal();
-  }, reducedEntrance.matches ? 0 : 5500);
+  }, reducedEntrance.matches ? 0 : 5500));
 }

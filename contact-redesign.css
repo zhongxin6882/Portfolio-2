@@ -218,7 +218,8 @@ body.contact-redesign .chrome { z-index: 30; color: #080808; }
 
 .contact-preview-controls select{display:block;width:100%;margin:4px 0 9px;padding:4px;border:1px solid #aaa;border-radius:4px;background:#fff;color:#222;font:12px Arial,sans-serif}
 
-.contact-motion-second{visibility:hidden}
+.contact-motion-second{visibility:visible;opacity:0}
+.contact-motion-second.is-playing{opacity:1}
 
 /* Preserve the full illustration at the floor and fade only the side edges. */
 .contact-motion:not(.contact-motion-second){transform:translateY(1.4%)}

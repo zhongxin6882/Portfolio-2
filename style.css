@@ -292,3 +292,5 @@ body.legacy-case-study { overflow-x: clip; }
 @media (max-width: 900px) {
   .legacy-case-study .masthead h1 { font-size: clamp(2.5rem, 12vw, 7rem); }
 }
+
+html.intro-sprite-pending #intro-loader, html.intro-sprite-pending #intro-loader * { animation-play-state: paused !important; }

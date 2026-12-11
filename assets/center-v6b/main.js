@@ -4,6 +4,22 @@
  */
 (() => {
   'use strict';
+  const viewportProbe = document.createElement('div');
+  viewportProbe.style.cssText = 'position:fixed;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.append(viewportProbe);
+  let stableWidth = innerWidth;
+  let stableHeight = viewportProbe.offsetHeight || innerHeight;
+  const viewportHeight = () => {
+    if (innerWidth !== stableWidth) {
+      stableWidth = innerWidth;
+      stableHeight = viewportProbe.offsetHeight || innerHeight;
+    }
+    if (innerWidth <= 760) document.documentElement.style.setProperty('--about-vh', (stableHeight / 100) + 'px');
+    if (innerWidth > 760) document.documentElement.style.removeProperty('--about-vh');
+    return innerWidth <= 760 ? stableHeight : innerHeight;
+  };
+  viewportHeight();
+
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => [...document.querySelectorAll(sel)];
   const career = $('#experience');
@@ -49,7 +65,7 @@
     const value = tuning[section]?.[key];
     return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
   };
-  const introOverlap = () => prefersReducedMotion.matches ? 0 : innerHeight;
+  const introOverlap = () => prefersReducedMotion.matches ? 0 : viewportHeight();
   let oneCardScreens = 0.85;
   let fourthHoldScreens = 0.9;
   let overscrollScreens = 1.35;
@@ -80,13 +96,13 @@
     // WORK panel sticky beyond its normal hold, and let the incoming
     // Skater panel occupy the SAME viewport behind it for this interval.
     // Real normal-flow geometry (no injected clone, no fake scroll listener).
-    career.style.height = `${(careerTotalScreens + overscrollScreens + (prefersReducedMotion.matches ? 0 : 1)) * 100}svh`;
-    rootStyle.setProperty('--panel-overlap-neg', `${-(1 + overscrollScreens) * 100}svh`);
+    career.style.height = `calc(var(--about-vh, 1svh) * ${(careerTotalScreens + overscrollScreens + (prefersReducedMotion.matches ? 0 : 1)) * 100})`;
+    rootStyle.setProperty('--panel-overlap-neg', `calc(var(--about-vh, 1svh) * ${-(1 + overscrollScreens) * 100})`);
     rootStyle.setProperty('--panel-overscroll-screens', `${overscrollScreens}`);
     rootStyle.setProperty('--skater-intro-hold-screens', `${introHoldScreens}`);
     const bridgeScrollScreens = 1 + (Math.max(2.2, opt('bridge','scrollScreens',3.7)) - 1) * (2 / 3);
-    bridge.style.height = `${(bridgeScrollScreens + overscrollScreens + introHoldScreens)*100}svh`;
-    gallery.style.height = `${Math.max(1, opt('gallery','scrollScreens',2.45))*100}svh`;
+    bridge.style.height = `calc(var(--about-vh, 1svh) * ${(bridgeScrollScreens + overscrollScreens + introHoldScreens)*100})`;
+    gallery.style.height = `calc(var(--about-vh, 1svh) * ${Math.max(1, opt('gallery','scrollScreens',2.45))*100})`;
     lastRailX = Number.NaN;
   }
   let activeIndex = 0;
@@ -114,7 +130,7 @@
   // No snap, no clones and no endless loop. At the far end the next section
   // follows by native document flow.
   const railDistance = () => Math.max(0, careerTrack.scrollWidth - careerWindow.clientWidth);
-  const slideScrollDistance = () => Math.max(1, innerHeight * oneCardScreens * cardCount); // intro + four cards
+  const slideScrollDistance = () => Math.max(1, viewportHeight() * oneCardScreens * cardCount); // intro + four cards
   const railFraction = () => clamp((scrollY - topOf(career) - introOverlap()) / slideScrollDistance(), 0, 1);
   function phaseForCard(i) {
     const d = railDistance();
@@ -129,7 +145,7 @@
   // This is intentionally a different layering timeline from the previous
   // (incorrect) shrinking/fading foreground interpretation.
   function updatePinnedOverscroll() {
-    const distance = Math.max(1, innerHeight * overscrollScreens);
+    const distance = Math.max(1, viewportHeight() * overscrollScreens);
     const p = clamp((scrollY - topOf(bridge)) / distance, 0, 1);
     const rise = smoothstep(p);
     careerWindow.style.transform = '';
@@ -178,7 +194,7 @@
 
   function updateGalleryFallback() {
     if (enhanced) return;
-    const percent = scrollProgress(gallery, Math.max(1, gallery.offsetHeight - innerHeight));
+    const percent = scrollProgress(gallery, Math.max(1, gallery.offsetHeight - viewportHeight()));
     const p = clamp(percent / Math.max(.05,opt('gallery','finishAtNativeProgress',.79)), 0, 1);
     tiles.forEach((tile, i) => {
       const pos = gridOffsets(tile);
@@ -234,7 +250,7 @@
     if (!img) return;
     const shell = modalSlot.parentElement;
     const maxWidth = Math.max(180,Math.min(innerWidth - (innerWidth <= 760 ? 90 : 112), 1180));
-    const maxHeight = Math.max(120,Math.min(innerHeight - (innerWidth <= 760 ? 112 : 140), 820));
+    const maxHeight = Math.max(120,Math.min(viewportHeight() - (innerWidth <= 760 ? 112 : 140), 820));
     const intrinsicW = img.naturalWidth || 3;
     const intrinsicH = img.naturalHeight || 2;
     const ratio = intrinsicW / intrinsicH;

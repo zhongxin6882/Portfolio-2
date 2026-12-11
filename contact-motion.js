@@ -12,14 +12,26 @@ async function requestPlayback(media) {
   media.muted = true;
   media.defaultMuted = true;
   media.playsInline = true;
+  media.setAttribute('muted', '');
+  media.setAttribute('playsinline', '');
+  const pending = setTimeout(() => { if (media.paused && !reduced.matches) playButton.hidden = false; }, 2500);
   try {
     await media.play();
     playButton.hidden = true;
   } catch {
     playButton.hidden = reduced.matches;
-  }
+  } finally { clearTimeout(pending); }
 }
 playButton.addEventListener('click', () => requestPlayback(switched ? second : video));
+document.addEventListener('touchend', () => {
+  if (!reduced.matches && (switched ? second : video).paused) requestPlayback(switched ? second : video);
+}, {passive:true});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !reduced.matches) requestPlayback(switched ? second : video);
+});
+window.addEventListener('pageshow', () => {
+  if (!reduced.matches) requestPlayback(switched ? second : video);
+});
 const ctx = canvas.getContext('2d');
 let animation, switched = false;
 slider.addEventListener('input', () => label.textContent = `${Number(slider.value).toFixed(1)} 秒`);
@@ -111,7 +123,7 @@ async function switchToSecond() {
     render(oldFrame,newFrame,progress);
     if(progress<1) animation=requestAnimationFrame(tick);
     else {
-      second.style.visibility='visible';video.style.visibility='hidden';
+      second.classList.add('is-playing');video.style.visibility='hidden';
       requestPlayback(second).finally(() => canvas.classList.remove('is-visible'));
     }
   }

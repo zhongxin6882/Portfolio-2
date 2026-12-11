@@ -8,6 +8,22 @@
 */
 (() => {
   'use strict';
+  const viewportProbe = document.createElement('div');
+  viewportProbe.style.cssText = 'position:fixed;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.append(viewportProbe);
+  let stableWidth = innerWidth;
+  let stableHeight = viewportProbe.offsetHeight || innerHeight;
+  const viewportHeight = () => {
+    if (innerWidth !== stableWidth) {
+      stableWidth = innerWidth;
+      stableHeight = viewportProbe.offsetHeight || innerHeight;
+    }
+    if (innerWidth <= 760) document.documentElement.style.setProperty('--about-vh', (stableHeight / 100) + 'px');
+    if (innerWidth > 760) document.documentElement.style.removeProperty('--about-vh');
+    return innerWidth <= 760 ? stableHeight : innerHeight;
+  };
+  viewportHeight();
+
   const chapter=document.getElementById('make-it-matter');
   const frame=document.getElementById('skater-frame');
   if (!chapter || !frame) return;
@@ -21,13 +37,13 @@
     // overscroll transition. Hold the Skater at its original first frame
     // until WORK has faded out; only then run its unmodified particle scrub.
     const overScreens=Number(getComputedStyle(document.documentElement).getPropertyValue('--panel-overscroll-screens'))||.8;
-    const overlap=innerHeight*overScreens;
+    const overlap=viewportHeight()*overScreens;
     // Deliberate FULL-FIGURE HOLD: the incoming panel remains at frame 0.
     // No child scroll is mapped until the complete skater has been visible
     // for introHoldScreens viewport-heights after the overscroll handoff.
     const holdScreens=Number(getComputedStyle(document.documentElement).getPropertyValue('--skater-intro-hold-screens'))||1.1;
-    const hold=innerHeight*holdScreens;
-    const length=Math.max(1, chapter.offsetHeight-innerHeight-overlap-hold);
+    const hold=viewportHeight()*holdScreens;
+    const length=Math.max(1, chapter.offsetHeight-viewportHeight()-overlap-hold);
     const top=chapter.getBoundingClientRect().top;
     const raw=clamp((-top-overlap-hold)/length,0,1);
     const progress=raw;
@@ -71,7 +87,7 @@
     },{passive:false,capture:true});
     w.addEventListener('touchend',()=>{prevY=null},{passive:true});
     w.addEventListener('keydown',event=>{
-      const delta={ArrowDown:80,ArrowUp:-80,PageDown:innerHeight*.8,PageUp:-innerHeight*.8,' ':innerHeight*.8}[event.key];
+      const delta={ArrowDown:80,ArrowUp:-80,PageDown:viewportHeight()*.8,PageUp:-viewportHeight()*.8,' ':viewportHeight()*.8}[event.key];
       if(delta===undefined)return;
       event.preventDefault();passScroll(event.shiftKey?-delta:delta);
     },{capture:true});
