@@ -251,7 +251,7 @@
 .focus-cover > img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.7); }
 .focus-caption { position: absolute; left: 5%; right: 5%; bottom: 7%; text-shadow: 0 2px 12px #0008; }
 .focus-caption span { font: 11px var(--font-mono); }
-.focus-caption h2 { margin: 10px 0 18px; font-size: clamp(42px,6vw,100px); line-height: .9; letter-spacing: -.07em; font-weight: 500; }
+.focus-caption h2 { margin: 10px 0 18px; font-size: clamp(42px,6vw,100px); line-height: .9; letter-spacing: -.058em; font-weight: 500; }
 .focus-caption p { max-width: 450px; }
 .focus-caption button { padding: 11px 16px; border: 1px solid #fff; background: none; color: #fff; }
 .focus-close, .detail-close {
@@ -279,13 +279,13 @@
 @keyframes detail-fade { from { opacity: 0; } to { opacity: 1; } }
 .detail-close { position: fixed; top: auto; bottom: 28px; right: 28px; background: #111; color: #fff; }
 .detail-body { padding: 9vh 7% 0; }
-.detail-body h1 { margin: 0 0 8vh; font: 400 clamp(50px,7vw,115px)/.87 var(--font-serif); letter-spacing: -.07em; }
+.detail-body h1 { margin: 0 0 8vh; font: 400 clamp(50px,7vw,115px)/.87 var(--font-serif); letter-spacing: -.058em; }
 .detail-hero { width: 100%; aspect-ratio: 1.45; object-fit: cover; }
 .detail-description { display: grid; grid-template-columns: 1fr 2fr; gap: 5%; padding: 7vh 0 12vh; font-size: 14px; line-height: 1.5; }
 .detail-gallery img { display: block; width: 100%; margin-bottom: 7vh; }
 .detail-next { display: grid; place-content: center; gap: 18px; width: 100%; min-height: 58vh; border: 0; background: #111; color: white; text-align: center; cursor: pointer; }
 .detail-next img { width: 200px; height: 125px; margin: auto; object-fit: cover; }
-.detail-next strong { font: 400 clamp(32px,5vw,80px) var(--font-serif); }
+.detail-next strong { font: 400 clamp(32px,5vw,80px) var(--font-serif); letter-spacing: .012em;}
 .detail-next span { font-size: 12px; }
 @keyframes focus-in { from { opacity: 0; transform: translateY(6%) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
@@ -561,7 +561,7 @@
 
 #work-detail.urban-air { background:#ededed; }
 #work-detail.urban-air .urban-air-intro { padding:clamp(32px,7vh,80px) 7%; }
-#work-detail.urban-air .urban-air-intro h1 { font: 600 clamp(35px,5vw,82px)/1.02 var(--font-sans); letter-spacing:-.055em; margin:0 0 clamp(28px,5vh,55px); }
+#work-detail.urban-air .urban-air-intro h1 { font: 600 clamp(35px,5vw,82px)/1.02 var(--font-sans); letter-spacing: -.043em; margin:0 0 clamp(28px,5vh,55px); }
 #work-detail.urban-air .detail-description { padding:0; }
 #work-detail.urban-air .detail-gallery { width:min(100%,calc(80dvh * 1918 / 1080)); margin:0 auto; }
 #work-detail.urban-air .detail-gallery video { width:100%; height:auto; max-height:80dvh; object-fit:contain; }
@@ -583,7 +583,7 @@
   }
 }
 .reference-info{position:sticky;top:0;height:100svh;padding:clamp(200px,34vh,340px) 18px 40px 24px;overflow:auto;font:14px/1.4 var(--font-sans)}
-.reference-info h1{font:600 clamp(22px,2vw,36px)/1.05 var(--font-sans);letter-spacing:-.05em;margin:0 0 38px}
+.reference-info h1{font:600 clamp(22px,2vw,36px)/1.05 var(--font-sans);letter-spacing: -.038em;margin:0 0 38px}
 .reference-info-row{display:grid;grid-template-columns:75px minmax(0,1fr);gap:12px;margin-bottom:30px}.reference-info-row span{color:#888}.reference-info-row p{margin:0;min-width:0}
 .reference-info-about{margin-bottom:38px}
 .reference-info-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -596,9 +596,9 @@
 @media(max-width:760px){#work-detail.reference-detail .detail-body{display:flex;flex-direction:column;gap:0}.reference-info{position:relative;top:auto;height:auto;padding:90px 20px 30px;width:100%}.reference-info-meta{grid-template-columns:1fr 1fr;gap:16px}.reference-info-row.reference-info-compact{grid-template-columns:1fr;gap:4px}.reference-gallery{width:100%;padding:0 16px 32px}.reference-gallery img,.reference-gallery video{margin-bottom:32px}.reference-rail{display:none}}
 @media(min-width:761px){body.work-home:has(#work-detail.reference-detail:not([hidden])) .chrome{z-index:60;pointer-events:none}body.work-home:has(#work-detail.reference-detail:not([hidden])) .chrome a,body.work-home:has(#work-detail.reference-detail:not([hidden])) .chrome button{pointer-events:auto}}
 
-.reference-next{grid-column:1/-1;width:100%;min-height:42vh;padding:50px 3%;border:0;background:#ededed;color:#111;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}.reference-next span{font:13px var(--font-sans)}.reference-next strong{color:#ff4648;max-width:100%;font:400 clamp(42px,9vw,180px)/.9 var(--font-serif,Georgia,serif);letter-spacing:-.055em;overflow-wrap:anywhere;transition:color .25s}.reference-next:hover strong,.reference-next:focus-visible strong{color:#d93236}.reference-next:focus-visible{outline:2px solid #111;outline-offset:-5px}@media(max-width:760px){.reference-next{min-height:30vh;padding:40px 16px}.reference-next strong{font-size:clamp(38px,10vw,72px)}}
+.reference-next{grid-column:1/-1;width:100%;min-height:42vh;padding:50px 3%;border:0;background:#ededed;color:#111;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}.reference-next span{font:13px var(--font-sans)}.reference-next strong{color:#ff4648;max-width:100%;font:400 clamp(42px,9vw,180px)/.9 var(--font-serif,Georgia,serif);letter-spacing: -.043em;overflow-wrap:anywhere;transition:color .25s}.reference-next:hover strong,.reference-next:focus-visible strong{color:#d93236}.reference-next:focus-visible{outline:2px solid #111;outline-offset:-5px}@media(max-width:760px){.reference-next{min-height:30vh;padding:40px 16px}.reference-next strong{font-size:clamp(38px,10vw,72px)}}
 
-.reference-opening{position:relative}.reference-opening img,.reference-opening video{margin-bottom:80px}.reference-title{position:absolute;z-index:2;right:-5%;bottom:55px;max-width:125%;color:#ff4648;text-align:right;font:400 clamp(42px,8vw,145px)/.9 var(--font-serif,Georgia,serif);letter-spacing:-.055em;pointer-events:none;overflow-wrap:anywhere}.reference-info{transition:opacity .25s ease}.reference-info-hidden .reference-info{opacity:0;pointer-events:none}@media(max-width:760px){.reference-title{right:0;bottom:14px;max-width:100%;font-size:clamp(30px,9vw,64px)}.reference-opening img,.reference-opening video{margin-bottom:32px}.reference-info-hidden .reference-info{opacity:1}}@media(prefers-reduced-motion:reduce){.reference-info{transition:none}}
+.reference-opening{position:relative}.reference-opening img,.reference-opening video{margin-bottom:80px}.reference-title{position:absolute;z-index:2;right:-5%;bottom:55px;max-width:125%;color:#ff4648;text-align:right;font:400 clamp(42px,8vw,145px)/.9 var(--font-serif,Georgia,serif);letter-spacing: -.043em;pointer-events:none;overflow-wrap:anywhere}.reference-info{transition:opacity .25s ease}.reference-info-hidden .reference-info{opacity:0;pointer-events:none}@media(max-width:760px){.reference-title{right:0;bottom:14px;max-width:100%;font-size:clamp(30px,9vw,64px)}.reference-opening img,.reference-opening video{margin-bottom:32px}.reference-info-hidden .reference-info{opacity:1}}@media(prefers-reduced-motion:reduce){.reference-info{transition:none}}
 
 /* Project entry and loading sequence */
 @media(min-width:761px){.reference-gallery{padding-top:31vh}}
@@ -621,7 +621,7 @@
 @media(max-width:760px){#work-detail.reference-detail .detail-close{left:16px;right:auto;bottom:16px}}
 
 /* Project name appears centered on the dark transition curtain. */
-.reference-loader .reference-loader-title{display:block;color:#fff;text-align:center;max-width:90vw;padding:0 20px;font:400 clamp(32px,5.5vw,110px)/1 var(--font-serif,Georgia,serif);letter-spacing:-.04em;overflow-wrap:anywhere;animation:reference-loader-title-in .38s .18s ease both}
+.reference-loader .reference-loader-title{display:block;color:#fff;text-align:center;max-width:90vw;padding:0 20px;font:400 clamp(32px,5.5vw,110px)/1 var(--font-serif,Georgia,serif);letter-spacing: -.028em;overflow-wrap:anywhere;animation:reference-loader-title-in .38s .18s ease both}
 .reference-ready .reference-loader{transform:translateY(100%)}
 @keyframes reference-loader-title-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.reference-loader .reference-loader-title{animation:none}}
