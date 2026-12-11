@@ -154,7 +154,9 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
   opacity:0;
 }
 .hero h1 { line-height:.91; }
-.midcopy { top:auto; bottom:20px; }
+.midcopy { top:auto; bottom:55px; }
+.scene .progress { bottom:15.5px; }
+@media(max-width:700px){.scene .progress { bottom:15.5px; }}
 .midcopy h2 { transform-origin:50% 85%; }
 /* Match the About page typography throughout the embedded experience. */
 html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
@@ -207,7 +209,7 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   
   <div class="progress" aria-hidden="true"><span class="track"><span class="fill" id="fill"></span></span></div>
   <div class="stamp" aria-label="STILL IN MOTION" role="img"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="center-type-orbit" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" /></defs><circle class="ring-outline" cx="100" cy="100" r="87"/><circle class="ring-inner" cx="100" cy="100" r="50"/><circle class="ring-detail" cx="100" cy="100" r="39"/><circle class="ring-detail ring-ticks" cx="100" cy="100" r="93"/><circle class="ring-hub" cx="100" cy="100" r="18"/><path class="ring-cross" d="M100 75v10 M100 115v10 M75 100h10 M115 100h10"/><text class="ring-lettering"><textPath href="#center-type-orbit" startOffset="0%">STILL IN MOTION · STILL IN MOTION · </textPath></text><text class="ring-center" x="100" y="104" text-anchor="middle">✳</text></svg></div>
-  <div class="midcopy" id="midcopy"><span class="eyebrow">PLAYFUL DESIGN × CENTER</span><h2>MAKE IT FUN.</h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p><div class="second-progress" aria-hidden="true"><span class="fill" id="secondFill"></span></div></div>
+  <div class="midcopy" id="midcopy"><span class="eyebrow">PLAYFUL DESIGN × CENTER</span><h2>MAKE IT FUN.</h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p></div>
   <button class="motion-button" id="motionBtn" type="button">ENABLE PARTICLE MOTION ↗</button>
  </div>
 </section>
@@ -371,7 +373,7 @@ function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced
   headline.style.transform = `rotate(${-9*(1-land)}deg) scale(${.82+.18*land+rebound})`;
   const ex=smooth((progress-.19)/.49);hero.style.transform=`translate3d(${(-ex*115)}vw,0,0)`;hero.style.opacity=String(1-smooth((progress-.13)/.4));
   midcopy.style.transform=`translate3d(-50%,${(1-ex)*35}vh,0)`;midcopy.style.opacity=String(smooth((progress-.43)/.30));
-  fill.style.width=(progress*100).toFixed(1)+'%';document.getElementById('secondFill').style.width=fill.style.width;document.querySelector('.scene > .progress').style.opacity=String(1-smooth((progress-.43)/.30));if(!frame)frame=requestAnimationFrame(render);
+  fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
 }
 function drawFigure(t,scatter){
   const idleX=reduced?0:Math.sin(t*.77)*2.8*(1-scatter);
