@@ -1577,66 +1577,10 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
 }
 
 
-/* 2026-12-04 — editorial halftone treatment for the About experience chapter.
-   Replace the old employer-photo hover backgrounds with a consistent, light
-   poster system inspired by the supplied PLAYFUL DESIGN / MAKE IT FUN references. */
-#center-v6b #experience .career-stage,
-#center-v6b #experience .career-aside,
+/* Keep the updated career cards; the introduction uses its original plain layout. */
 #center-v6b #experience .career-card,
 #center-v6b #experience .career-card:nth-child(even),
-#center-v6b #experience .career-card:nth-of-type(even) {
-  background-color:#f0efec !important;
-}
-#center-v6b #experience .career-aside {
-  background-image:radial-gradient(circle,rgba(20,20,20,.10) .7px,transparent 1.15px);
-  background-size:8px 8px;
-  border-right:1px solid #c9c7c1;
-}
-#center-v6b #experience .career-aside .aside-main {
-  position:relative;
-  z-index:2;
-  margin-top:clamp(18px,4.5vh,48px);
-  padding:clamp(18px,2.1vw,29px);
-  border:1px solid #ef655f;
-  background:rgba(255,255,255,.32);
-  box-shadow:7px 7px 0 rgba(18,18,18,.025);
-}
-#center-v6b #experience .experience-poster-kicker {
-  margin:0 0 clamp(15px,2vh,23px);
-  color:#383936;
-  font:700 10px/1.2 "SFMono-Regular",Consolas,monospace;
-  letter-spacing:.14em;
-}
-#center-v6b #experience .career-aside h2 {
-  margin:0 0 clamp(15px,2.2vh,25px);
-  color:#111 !important;
-  font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;
-  font-size:clamp(36px,3.55vw,53px);
-  font-weight:800;
-  line-height:1.16;
-  letter-spacing:-.075em;
-}
-#center-v6b #experience .career-aside h2 em {
-  color:#111 !important;
-  font-style:normal;
-}
-#center-v6b #experience .career-aside .aside-main>p {
-  max-width:100%;
-  margin:0;
-  color:#41413e !important;
-  font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;
-  font-size:16px;
-  line-height:1.72;
-  letter-spacing:-.015em;
-}
-#center-v6b #experience .career-aside .aside-bottom {
-  position:relative;
-  z-index:2;
-}
-#center-v6b #experience .career-aside .aside-detail,
-#center-v6b #experience .career-aside .kicker-bottom {
-  color:#171717 !important;
-}
+#center-v6b #experience .career-card:nth-of-type(even){background-color:#f0efec!important}
 
 /* Experience imagery supplied by the user; retain the existing hover reveal. */
 #center-v6b #experience .career-card::before,
@@ -1677,82 +1621,4 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
 #center-v6b #experience .career-card:is(:hover,:focus-visible,.is-open) :is(.career-num,.career-trailing,.company,.career-date,h3,.career-detail,.career-discipline){
   color:#fff !important;
   text-shadow:0 1px 4px rgba(0,0,0,.65);
-}
-
-/* One forward arrow remains; its gentle drift indicates horizontal browsing. */
-#center-v6b #experience .arrows {
-  justify-content:flex-start;
-  gap:0;
-}
-#center-v6b #experience .arrows button:only-child {
-  width:42px;
-  height:36px;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  color:#171717;
-  animation:experience-arrow-drift 2.15s ease-in-out infinite;
-}
-#center-v6b #experience .arrows button:only-child svg {
-  width:36px;
-  height:23px;
-}
-#center-v6b #experience .arrows button:only-child:hover {
-  animation-play-state:paused;
-  transform:translateX(8px);
-  color:#ef655f;
-}
-@keyframes experience-arrow-drift {
-  0%,100% { transform:translateX(0) rotate(0); }
-  52% { transform:translateX(8px) rotate(2deg); }
-}
-@media(max-width:760px) {
-  #center-v6b #experience .career-aside .aside-main {
-    margin-top:clamp(14px,3vh,28px);
-    padding:18px;
-  }
-  #center-v6b #experience .career-aside h2 {
-    font-size:clamp(33px,9.2vw,44px);
-    margin-bottom:14px;
-  }
-  #center-v6b #experience .career-aside .aside-main>p {
-    font-size:14px;
-    line-height:1.65;
-  }
-  #center-v6b #experience .career-card::before {
-    opacity:.26;
-  }
-  #center-v6b #experience .career-card::after {
-    top:16%;
-    right:1%;
-    width:77%;
-    height:58%;
-  }
-  #center-v6b #experience .arrows {
-    justify-content:flex-start;
-  }
-}
-@media(max-height:700px) and (min-width:761px) {
-  #center-v6b #experience .career-aside .aside-main {
-    margin-top:0;
-    padding:16px;
-  }
-  #center-v6b #experience .career-aside h2 {
-    font-size:clamp(34px,3.3vw,46px);
-    margin-bottom:12px;
-  }
-  #center-v6b #experience .career-aside .aside-main>p {
-    font-size:14px;
-    line-height:1.5;
-  }
-}
-@media(prefers-reduced-motion:reduce) {
-  #center-v6b #experience .career-card::before,
-  #center-v6b #experience .career-card::after {
-    transition:none;
-  }
-  #center-v6b #experience .arrows button:only-child {
-    animation:none;
-  }
 }
