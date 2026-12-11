@@ -1,0 +1,140 @@
+const controls = document.querySelector('.contact-preview-controls');
+if (new URLSearchParams(location.search).get('motion') === '1') controls.hidden = false;
+const video = document.querySelector('.contact-motion');
+const second = document.querySelector('.contact-motion-second');
+const canvas = document.querySelector('.contact-motion-transition');
+const slider = document.getElementById('contact-transition-duration');
+const effect = document.getElementById('contact-transition-effect');
+const label = document.getElementById('contact-transition-value');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const playButton = document.querySelector('.contact-play');
+async function requestPlayback(media) {
+  media.muted = true;
+  media.defaultMuted = true;
+  media.playsInline = true;
+  try {
+    await media.play();
+    playButton.hidden = true;
+  } catch {
+    playButton.hidden = reduced.matches;
+  }
+}
+playButton.addEventListener('click', () => requestPlayback(switched ? second : video));
+const ctx = canvas.getContext('2d');
+let animation, switched = false;
+slider.addEventListener('input', () => label.textContent = `${Number(slider.value).toFixed(1)} 秒`);
+function frame(source = video) {
+  const image = document.createElement('canvas');
+  image.width = canvas.width; image.height = canvas.height;
+  const context = image.getContext('2d', {willReadFrequently: true});
+  context.fillStyle="#ededed"; context.fillRect(0, 0, image.width, image.height);
+  const area = canvas.getBoundingClientRect();
+  const bounds = source.getBoundingClientRect();
+  const ratio = source.videoWidth / source.videoHeight;
+  const drawWidth = Math.min(bounds.width, bounds.height * ratio);
+  const drawHeight = drawWidth / ratio;
+  const scaleX = image.width / area.width, scaleY = image.height / area.height;
+  const x = (bounds.left + (bounds.width - drawWidth) / 2 - area.left) * scaleX;
+  const y = (bounds.bottom - drawHeight - area.top) * scaleY;
+  context.drawImage(source, x, y, drawWidth * scaleX, drawHeight * scaleY);
+  const pixels = context.getImageData(0, 0, image.width, image.height);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const gray = .2126 * pixels.data[i] + .7152 * pixels.data[i + 1] + .0722 * pixels.data[i + 2];
+    const value = Math.min(237, Math.max(0, gray * 1.787 - 35.55));
+    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
+  }
+  context.putImageData(pixels, 0, 0);
+  return image;
+}
+// Two transitions based on the reference: a curling page and horizontal blinds.
+function render(oldFrame, newFrame, progress) {
+  const p=progress*progress*(3-2*progress), w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if(effect.value==='blinds') {
+    const rows=7, columns=40, strip=h/rows, cell=w/columns;
+    ctx.fillStyle='#ededed';ctx.fillRect(0,0,w,h);
+    for(let column=0;column<columns;column++) {
+      const delay=(column/(columns-1))*.56;
+      const q=Math.max(0,Math.min(1,(p-delay)/.44));
+      const angle=q*Math.PI, scale=Math.abs(Math.cos(angle));
+      const x=column*cell, width=Math.min(w-x,cell+.6);
+      for(let row=0;row<rows;row++) {
+        const y0=row*strip, height=strip*scale;
+        if(height<.2) continue;
+        const y=y0+(strip-height)/2;
+        ctx.drawImage(q<.5?oldFrame:newFrame,x,y0,width,strip,x,y,width,height+.35);
+        const shade=Math.sin(angle)*.10;
+        if(shade>.001){ctx.fillStyle=`rgba(40,40,40,${shade})`;ctx.fillRect(x,y,width,height);}
+      }
+    }
+  } else {
+    ctx.drawImage(newFrame,0,0);
+    const edge=w*(1.3-1.6*p), slope=w*.26, fold=Math.min(w*.09,w*p*(1-p)*.5);
+    ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(edge+slope,0);ctx.lineTo(edge-slope,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();ctx.drawImage(oldFrame,0,0);ctx.restore();
+    if(fold>1) {ctx.save();ctx.beginPath();ctx.moveTo(edge+slope,0);ctx.lineTo(edge+slope+fold,0);ctx.lineTo(edge-slope+fold,h);ctx.lineTo(edge-slope,h);ctx.closePath();let g=ctx.createLinearGradient(edge-fold,0,edge+fold*2,0);g.addColorStop(0,'#b8b8b8');g.addColorStop(.5,'#f1f1ef');g.addColorStop(1,'#d0d0cd');ctx.fillStyle=g;ctx.fill();ctx.restore();}
+  }
+}
+async function switchToSecond() {
+  if(switched || reduced.matches || !video.videoWidth || video.loop) return;
+  switched=true;video.pause();
+  const area=canvas.getBoundingClientRect();
+  const scale=Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width=Math.max(1,Math.round(area.width*scale));canvas.height=Math.max(1,Math.round(area.height*scale));
+  const oldFrame=frame(video);
+  ctx.drawImage(oldFrame,0,0);canvas.style.transform='none';canvas.classList.add('is-visible');
+  if (second.readyState < 2) {
+    const ready = await new Promise(resolve => {
+      const listeners = new AbortController();
+      const finish = result => {
+        clearTimeout(timeout);
+        listeners.abort();
+        resolve(result);
+      };
+      const timeout = setTimeout(() => finish(false), 8000);
+      second.addEventListener('loadeddata', () => finish(true), {signal:listeners.signal});
+      second.addEventListener('error', () => finish(false), {signal:listeners.signal});
+    });
+    if (!ready || reduced.matches) {
+      switched = false;
+      canvas.classList.remove('is-visible');
+      if (!reduced.matches) {
+        video.loop = true;
+        requestPlayback(video);
+      }
+      return;
+    }
+  }
+  const newFrame=frame(second), duration=Number(slider.value)*1000;
+  const start=performance.now();
+  function tick(now){
+    const progress=Math.min(1,(now-start)/duration);
+    render(oldFrame,newFrame,progress);
+    if(progress<1) animation=requestAnimationFrame(tick);
+    else {
+      second.style.visibility='visible';video.style.visibility='hidden';
+      requestPlayback(second).finally(() => canvas.classList.remove('is-visible'));
+    }
+  }
+  animation=requestAnimationFrame(tick);
+}
+video.addEventListener('playing', () => {
+  second.preload = 'auto';
+  second.load();
+}, {once:true});
+video.addEventListener('timeupdate',()=>{if(video.currentTime>=5) switchToSecond()});
+video.addEventListener('ended',switchToSecond);
+reduced.addEventListener('change', () => {
+  cancelAnimationFrame(animation);canvas.classList.remove('is-visible');video.style.visibility='';
+  if(reduced.matches){video.pause();second.pause();playButton.hidden=true}else requestPlayback(switched ? second : video);
+});
+if (reduced.matches) {
+  video.pause();
+  second.pause();
+} else {
+  requestPlayback(video);
+}
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !reduced.matches && !switched && video.paused) requestPlayback(video);
+  }).observe(video);
+}

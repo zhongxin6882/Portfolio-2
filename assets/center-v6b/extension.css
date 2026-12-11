@@ -1688,3 +1688,17 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   #center-v6b .contact-globe { top: 32%; bottom: auto; height: 53%; transform: translateX(-50%); }
   #center-v6b .contact-outro .footnote { position: relative; z-index: 2; }
 }
+
+/* Desktop layouts share the same composition with bounds for short and wide screens. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  #center-v6b .contact-outro h2 { font-size: clamp(52px, 8vw, 88px); }
+  #center-v6b .contact-outro > div:first-of-type { padding-top: 24px; }
+  #center-v6b .contact-globe { right: -8%; }
+}
+@media (min-width: 761px) and (max-height: 750px) {
+  #center-v6b .contact-outro { min-height: 430px; }
+  #center-v6b .contact-outro > div:first-of-type { padding-top: 16px; }
+}
+@media (min-width: 1920px) {
+  #center-v6b .contact-globe { width: 62%; }
+}
