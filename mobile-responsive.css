@@ -159,7 +159,7 @@
     top:calc(49% + min(50vw,345px) / var(--cover-aspect) / 2 + 40px)
   }
   .work-mobile-caption .mobile-type{font:12px/1.2 var(--font-sans);color:#777}
-  .work-mobile-caption h2{margin:0;font:500 clamp(22px,6vw,34px)/1.05 Georgia,serif;letter-spacing:-.045em}
+  .work-mobile-caption h2{margin:0;font:500 clamp(22px,6vw,34px)/1.05 Georgia,serif;letter-spacing: -.033em}
   .work-home .work-mobile-caption{transform:none!important}
   .work-home .work-mobile-caption h2{font-family:"BT Glyphius",var(--font-sans)}
 
