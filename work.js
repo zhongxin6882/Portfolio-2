@@ -358,7 +358,7 @@ function withSound(play){
   try{
     if(!sfxContext||sfxContext.state==='closed'){
       sfxContext=new AudioContext();
-      sfxNoise=sfxContext.createBuffer(1,Math.ceil(sfxContext.sampleRate*.22),sfxContext.sampleRate);
+      sfxNoise=sfxContext.createBuffer(1,Math.ceil(sfxContext.sampleRate*.55),sfxContext.sampleRate);
       const data=sfxNoise.getChannelData(0);
       for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
     }
@@ -376,13 +376,30 @@ function playClickSound(){withSound(context=>{
   osc.connect(gain).connect(context.destination);osc.start(now);osc.stop(now+.13);clickSounds++;
 })}
 function playPageTurnSound(){
-  const now=performance.now();if(now-lastTurnSound<95)return;lastTurnSound=now;
+  const now=performance.now();if(now-lastTurnSound<150)return;lastTurnSound=now;
   withSound(context=>{
-    const start=context.currentTime,source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();
-    source.buffer=sfxNoise;filter.type='bandpass';filter.Q.value=.7;
-    filter.frequency.setValueAtTime(900,start);filter.frequency.exponentialRampToValueAtTime(2800,start+.15);
-    gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.045,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.19);
-    source.connect(filter).connect(gain).connect(context.destination);source.start(start);source.stop(start+.2);turnSounds++;
+    const start=context.currentTime;
+    // A broad paper sweep followed by two short, dry creases as the page lands.
+    const rustle=(offset,duration,volume,from,to)=>{
+      const source=context.createBufferSource(),filter=context.createBiquadFilter();
+      const lowpass=context.createBiquadFilter(),gain=context.createGain();
+      const time=start+offset;
+      source.buffer=sfxNoise;source.playbackRate.value=.92+Math.random()*.16;
+      filter.type='highpass';filter.frequency.value=420;filter.Q.value=.45;
+      lowpass.type='lowpass';lowpass.Q.value=.4;
+      lowpass.frequency.setValueAtTime(from,time);
+      lowpass.frequency.exponentialRampToValueAtTime(to,time+duration);
+      gain.gain.setValueAtTime(.0001,time);
+      gain.gain.exponentialRampToValueAtTime(volume,time+duration*.24);
+      gain.gain.exponentialRampToValueAtTime(.0001,time+duration);
+      source.connect(filter).connect(lowpass).connect(gain).connect(context.destination);
+      source.start(time);source.stop(time+duration);
+      source.onended=()=>{source.disconnect();filter.disconnect();lowpass.disconnect();gain.disconnect()};
+    };
+    rustle(0,.34,.075,1600,6500);
+    rustle(.13,.11,.045,5500,1800);
+    rustle(.28,.065,.032,3800,1200);
+    turnSounds++;
   });
 }
 window.__portfolioWorkSfxState=()=>({clicks:clickSounds,turns:turnSounds,state:sfxContext?.state||'idle'});

@@ -766,3 +766,8 @@ html[lang="zh-CN"] .project-language-zh{display:inline!important}
   .work-card[data-cover-aspect] button{height:auto;aspect-ratio:var(--cover-aspect)}
   .work-card[data-cover-aspect] img{object-fit:contain}
 }
+
+/* Match the menu lettering to the Work project titles. */
+.work-home .header-slot nav a{font-family:"BT Glyphius",var(--font-sans);font-weight:400}
+.work-home .header-slot nav a[aria-current]{font-weight:400}
+.work-home .header-slot nav{line-height:1.28;gap:6px}
