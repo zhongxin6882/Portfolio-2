@@ -1622,3 +1622,9 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   color:#fff !important;
   text-shadow:0 1px 4px rgba(0,0,0,.65);
 }
+
+/* About contact typography: add breathing room while keeping the footer anchored. */
+@media(min-width:761px){
+  #center-v6b .contact-outro h2{line-height:1;letter-spacing:-.035em;margin-top:-.2em}
+}
+#center-v6b .contact-outro .back-to-top span{font-size:13px}
