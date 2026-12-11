@@ -33,10 +33,10 @@
   </defs></svg>
   <main class="contact-screen" id="top">
     <section class="contact-intro" aria-label="联系页人物插画">
-      <video class="contact-hero-illustration contact-motion" autoplay muted playsinline preload="auto" poster="assets/contact/contact-hero-illustration.png" aria-label="坐在沙发上构思创意的人物插画动画"><source src="assets/contact/contact-motion.mp4" type="video/mp4"></video>
-      <video class="contact-hero-illustration contact-motion contact-motion-second" muted loop playsinline preload="auto" aria-label="人物插画循环动画"><source src="assets/contact/contact-motion-33-v2.mp4" type="video/mp4"></video>
+      <video class="contact-hero-illustration contact-motion" autoplay muted playsinline preload="auto" poster="assets/contact/contact-hero-illustration.webp" aria-label="坐在沙发上构思创意的人物插画动画"><source src="assets/contact/contact-motion.mp4" type="video/mp4"></video>
+      <video class="contact-hero-illustration contact-motion contact-motion-second" muted loop playsinline preload="none" aria-label="人物插画循环动画"><source src="assets/contact/contact-motion-33-v2.mp4" type="video/mp4"></video>
       <canvas class="contact-hero-illustration contact-motion-transition" aria-hidden="true"></canvas>
-      <img class="contact-hero-illustration contact-motion-fallback" src="assets/contact/contact-hero-illustration.png" alt="坐在沙发上举手构思创意的人物，身旁有猫和灯泡" width="1671" height="941">
+      <img class="contact-hero-illustration contact-motion-fallback" src="assets/contact/contact-hero-illustration.webp" alt="坐在沙发上举手构思创意的人物，身旁有猫和灯泡" width="1671" height="941">
     </section>
 
     <nav class="contact-navigation" aria-label="页面导航">
@@ -160,6 +160,10 @@
         }
         animation=requestAnimationFrame(tick);
       }
+      video.addEventListener('playing', () => {
+        second.preload = 'auto';
+        second.load();
+      }, {once:true});
       video.addEventListener('timeupdate',()=>{if(video.currentTime>=5) switchToSecond()});
       video.addEventListener('ended',switchToSecond);
       reduced.addEventListener('change', () => {
