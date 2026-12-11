@@ -1652,3 +1652,23 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
 @media (prefers-reduced-motion: reduce) {
   #center-v6b .bento-tile--skate img { transition: none; }
 }
+
+/* Balance outliers in the photo wall only; leave full-size images untouched. */
+#center-v6b .bento-tile img[src*="/photo-wall/02-dunes"] {
+  filter: brightness(.985) saturate(.965);
+}
+#center-v6b .bento-tile img[src*="/photo-wall/03-table"] {
+  filter: brightness(.976) saturate(.955);
+}
+#center-v6b .bento-tile img[src*="/photo-wall/04-barbecue"] {
+  filter: brightness(1.035) contrast(.98);
+}
+#center-v6b .bento-tile img[src*="/photo-wall/07-portrait"] {
+  filter: brightness(.958) saturate(.97);
+}
+#center-v6b .bento-tile img[src*="/photo-wall/05-swim-portrait"] {
+  filter: brightness(.975) saturate(.925);
+}
+#center-v6b .bento-tile img[src*="/photo-wall/08-night-globe"] {
+  filter: brightness(.98) contrast(.985);
+}
