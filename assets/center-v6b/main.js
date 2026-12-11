@@ -84,7 +84,8 @@
     rootStyle.setProperty('--panel-overlap-neg', `${-(1 + overscrollScreens) * 100}svh`);
     rootStyle.setProperty('--panel-overscroll-screens', `${overscrollScreens}`);
     rootStyle.setProperty('--skater-intro-hold-screens', `${introHoldScreens}`);
-    bridge.style.height = `${(Math.max(2.2, opt('bridge','scrollScreens',3.7)) + overscrollScreens + introHoldScreens)*100}svh`;
+    const bridgeScrollScreens = 1 + (Math.max(2.2, opt('bridge','scrollScreens',3.7)) - 1) * (2 / 3);
+    bridge.style.height = `${(bridgeScrollScreens + overscrollScreens + introHoldScreens)*100}svh`;
     gallery.style.height = `${Math.max(1, opt('gallery','scrollScreens',2.45))*100}svh`;
     lastRailX = Number.NaN;
   }
