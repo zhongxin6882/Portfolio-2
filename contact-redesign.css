@@ -226,8 +226,13 @@ body.contact-redesign .chrome { z-index: 30; color: #080808; }
 .contact-motion,.contact-motion-transition{-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%)}
 
 /* Consistent neutral matte and restrained edge enhancement for both videos. */
-.contact-motion{filter:url(#contact-video-enhance)}
-.contact-motion-transition{filter:url(#contact-frame-sharpen)}
+.contact-motion,
+.contact-motion-transition,
+.contact-motion-fallback {
+  mix-blend-mode: multiply;
+  filter: grayscale(1) brightness(1.48) contrast(1.3);
+}
+.contact-intro { isolation: isolate; background: #ededed; }
 
 /* Motion controls are available only when explicitly requested in the URL. */
 .contact-preview-controls[hidden]{display:none}

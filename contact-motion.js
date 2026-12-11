@@ -39,7 +39,7 @@ function frame(source = video) {
   const image = document.createElement('canvas');
   image.width = canvas.width; image.height = canvas.height;
   const context = image.getContext('2d', {willReadFrequently: true});
-  context.fillStyle="#ededed"; context.fillRect(0, 0, image.width, image.height);
+  context.fillStyle="#fff"; context.fillRect(0, 0, image.width, image.height);
   const area = canvas.getBoundingClientRect();
   const bounds = source.getBoundingClientRect();
   const ratio = source.videoWidth / source.videoHeight;
@@ -49,13 +49,6 @@ function frame(source = video) {
   const x = (bounds.left + (bounds.width - drawWidth) / 2 - area.left) * scaleX;
   const y = (bounds.bottom - drawHeight - area.top) * scaleY;
   context.drawImage(source, x, y, drawWidth * scaleX, drawHeight * scaleY);
-  const pixels = context.getImageData(0, 0, image.width, image.height);
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const gray = .2126 * pixels.data[i] + .7152 * pixels.data[i + 1] + .0722 * pixels.data[i + 2];
-    const value = Math.min(237, Math.max(0, gray * 1.787 - 35.55));
-    pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
-  }
-  context.putImageData(pixels, 0, 0);
   return image;
 }
 // Two transitions based on the reference: a curling page and horizontal blinds.
@@ -64,7 +57,7 @@ function render(oldFrame, newFrame, progress) {
   ctx.clearRect(0,0,w,h);
   if(effect.value==='blinds') {
     const rows=7, columns=40, strip=h/rows, cell=w/columns;
-    ctx.fillStyle='#ededed';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
     for(let column=0;column<columns;column++) {
       const delay=(column/(columns-1))*.56;
       const q=Math.max(0,Math.min(1,(p-delay)/.44));
