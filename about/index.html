@@ -570,7 +570,7 @@ body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         preview.classList.remove('is-visible'); document.body.classList.remove('has-idea-preview');
       } else {
-        exitAnimation=preview.animate([{transform:getComputedStyle(preview).transform,opacity:1},{transform:'translate(-50%, 180px) rotate(9deg)',opacity:0}],{duration:420,easing:'cubic-bezier(.55,.05,.8,.4)',fill:'forwards'});
+        exitAnimation=preview.animate([{transform:getComputedStyle(preview).transform,opacity:1},{transform:'translate(-50%, 180px) rotate(9deg) scale(.7)',opacity:0}],{duration:420,easing:'cubic-bezier(.55,.05,.8,.4)',fill:'forwards'});
         exitAnimation.finished.then(()=>{if(!selected){preview.classList.remove('is-visible');document.body.classList.remove('has-idea-preview');}exitAnimation?.cancel();exitAnimation=null;}).catch(()=>{});
       }
     }
