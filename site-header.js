@@ -113,6 +113,34 @@
     setInterval(tick, 1000);
   }
 
+  // Home music uses the supplied recording; load it only after Audio is enabled.
+  if (document.body.classList.contains('work-home')) {
+    const toggle = header.querySelector('#audioToggle');
+    const trackUrl = new URL('assets/audio/summer-piano.mp3', document.currentScript.src);
+    const music = new Audio();
+    music.preload = 'none';
+    music.loop = true;
+    music.volume = .3;
+    let enabled = false, request = 0;
+    const show = value => {
+      enabled = value;
+      toggle?.setAttribute('aria-pressed', String(value));
+      const label = toggle?.querySelector('.audio-label');
+      if (label) label.textContent = value ? 'On' : 'Off —';
+    };
+    toggle?.addEventListener('click', event => {
+      event.stopImmediatePropagation();
+      const token = ++request;
+      if (enabled) { music.pause(); show(false); return; }
+      if (!music.src) music.src = trackUrl.href;
+      show(true);
+      music.play().catch(() => { if (token === request) show(false); });
+    }, true);
+    music.addEventListener('error', () => { ++request; show(false); });
+    window.addEventListener('pagehide', () => { ++request; music.pause(); show(false); });
+    return;
+  }
+
   // ── 3) 音频开关：用 Web Audio API 实时合成，不加载任何音频文件。
   // 8 音符正弦波循环（C4 E4 G4 C5 A4 G4 E4 D4），间隔 420ms，主增益 .045，
   // 单音符包络 0 → .5（80ms 线性）→ .001（560ms 指数衰减），osc 总时长 .58s。
