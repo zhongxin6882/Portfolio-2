@@ -147,11 +147,11 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 .scene .stamp{right:clamp(18px,3vw,50px);bottom:clamp(18px,4vh,40px);width:clamp(128px,11vw,170px);height:clamp(128px,11vw,170px)}
 @media(max-width:700px){.scene .stamp{right:18px;bottom:65px;width:clamp(100px,27vw,120px);height:clamp(100px,27vw,120px)}}
 
-.scene .transition-slice {
-  position:absolute; inset:0; z-index:2; pointer-events:none;
-  background:repeating-linear-gradient(-32deg,transparent 0 14px,#242424 15px 16px);
-  clip-path:polygon(54% 72%,100% 28%,100% 48%,54% 86%);
-  opacity:0;
+.midcopy h2 { position:relative; width:max-content; max-width:100%; margin-inline:auto; isolation:isolate; }
+.midcopy h2::after {
+  content:""; position:absolute; z-index:-1; inset:69% -2% 1% 46%;
+  background:#e1bd48; clip-path:polygon(1% 20%,100% 0,97% 78%,0 100%);
+  transform:scaleX(var(--ink,0)); transform-origin:left;
 }
 .hero h1 { line-height:.91; }
 @media(min-width:701px){.hero h1 { letter-spacing:-.065em; }}
@@ -200,7 +200,6 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   
    <button class="pop-burst" id="popEmitter" type="button" aria-label="点击 POP，释放重力粒子特效" title="CLICK TO POP!" ><strong>POP!</strong></button>
    <div class="pop-ring" aria-hidden="true"></div>
-   <div class="transition-slice" aria-hidden="true"></div>
 <div class="graphicShade" aria-hidden="true"></div>
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
@@ -360,20 +359,21 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   for(const p of points){p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;}
   update();
 }
-const transitionSlice = document.querySelector('.transition-slice');
+let flight = 0, impact = 0;
 const headline = midcopy.querySelector('h2');
 function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced?0:clamp(-stage.getBoundingClientRect().top/travel);
-  const burst = smooth((progress-.28)/.27);
-  const resolve = smooth((progress-.62)/.30);
-  scrollScatter = reduced ? 0 : .76 * burst * (1-resolve);
-  const sweep = clamp((progress-.30)/.40);
-  transitionSlice.style.opacity = String(.20 * Math.sin(Math.PI*sweep));
-  transitionSlice.style.transform = `translateX(${(-42+84*sweep)}vw)`;
-  const land = smooth((progress-.43)/.29);
-  const rebound = Math.sin(land*Math.PI)*.09;
-  headline.style.transform = `rotate(${-9*(1-land)}deg) scale(${.82+.18*land+rebound})`;
-  const ex=smooth((progress-.19)/.49);hero.style.transform=`translate3d(${(-ex*115)}vw,0,0)`;hero.style.opacity=String(1-smooth((progress-.13)/.4));
-  midcopy.style.transform=`translate3d(-50%,${(1-ex)*35}vh,0)`;midcopy.style.opacity=String(smooth((progress-.43)/.30));
+  flight = clamp((progress-.25)/.39);
+  impact = clamp((progress-.64)/.22);
+  const land = smooth((progress-.57)/.23);
+  // Keep the silhouette readable in flight, then shed ink as the wheels touch down.
+  scrollScatter = .32 * Math.sin(Math.PI*impact);
+  const exit = smooth((progress-.18)/.34);
+  hero.style.transform = `translate3d(${-exit*72}vw,${exit*3}vh,0) rotate(${-exit*5}deg)`;
+  hero.style.opacity = String(1-exit);
+  midcopy.style.opacity = String(land);
+  midcopy.style.transform = `translate3d(-50%,${(1-land)*10}vh,0)`;
+  headline.style.transform = `rotate(${-5*(1-land)}deg) scale(${.88+.12*land+.07*Math.sin(land*Math.PI)})`;
+  headline.style.setProperty('--ink', smooth((progress-.66)/.15));
   fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
 }
 function drawFigure(t,scatter){
@@ -452,6 +452,45 @@ function drawFigure(t,scatter){
     if(p.trail>.28){ctx.strokeStyle=`rgba(84,84,84,${(.09*p.trail).toFixed(3)})`;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*1.4,p.y-p.vy*1.4);ctx.stroke();}
   }
 }
+// The board travels left across a short ollie arc. All poses are scroll-derived.
+function drawSkateJump(t) {
+  const footX=geo.left+geo.w*.51, footY=geo.top+geo.h*.94;
+  const run=Math.min(W*(isMobile?.12:.17),230);
+  const rise=Math.min(H*.13,geo.h*.24);
+  const arc=4*flight*(1-flight);
+  const press=Math.sin(Math.PI*clamp((progress-.15)/.10));
+  const squash=.075*press+.06*Math.sin(Math.PI*impact);
+  const x=footX-run*flight, y=footY-rise*arc;
+  const fade=1-smooth(impact);
+  if(flight>0 && fade>.001) {
+    ctx.save();
+    ctx.globalAlpha=.73*fade;
+    ctx.strokeStyle='#bc9426'; ctx.lineWidth=isMobile?2:3; ctx.lineCap='round';
+    // Exact quadratic segment up to the wheel's present position.
+    ctx.beginPath(); ctx.moveTo(footX,footY);
+    ctx.quadraticCurveTo(footX-run*flight/2,footY-2*rise*flight,x,y); ctx.stroke();
+    ctx.strokeStyle='#383931'; ctx.lineWidth=1; ctx.setLineDash([2,6]);
+    ctx.translate(0,6); ctx.stroke(); ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(-.16*Math.sin(2*Math.PI*flight));
+  ctx.scale(1+squash*.35,1-squash);
+  ctx.translate(-footX,-footY);
+  drawFigure(t,scrollScatter);
+  ctx.restore();
+  if(impact>0 && impact<1) {
+    ctx.save(); ctx.translate(x,footY); ctx.globalAlpha=1-smooth(impact);
+    ctx.strokeStyle='#373832'; ctx.lineCap='round'; ctx.lineWidth=isMobile?2:3;
+    const radius=(isMobile?35:58)*Math.sqrt(impact);
+    for(let i=0;i<7;i++){
+      const angle=Math.PI*(1.04+i*.15);
+      ctx.beginPath();ctx.moveTo(Math.cos(angle)*radius,Math.sin(angle)*radius*.65);
+      ctx.lineTo(Math.cos(angle)*(radius+12),Math.sin(angle)*(radius+12)*.65);ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
  function drawFlowEchoes(t){
    // Ripple-like comic rings, no harsh strobes and no permanent marks.
    ctx.save();
@@ -476,13 +515,18 @@ function drawFigure(t,scatter){
   if(scrollScatter>.01){bg.style.opacity=String(1-scrollScatter*.55);}else{bg.style.opacity='1';}
   // Pointer influence decays even if the pointer stops inside the scene.
   pointer.speed*=.90;pointer.dx*=.90;pointer.dy*=.90;
-     drawFigure(t,scrollScatter);
+     drawSkateJump(t);
    if(!reduced)drawFlowEchoes(t);
   if(!reduced&&scrollScatter<.995)frame=requestAnimationFrame(render);
 }
 function pointerMove(e){if(reduced||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
   const rect=scene.getBoundingClientRect();if(e.clientY<rect.top||e.clientY>rect.bottom)return;
-  const now=performance.now(),x=e.clientX,y=e.clientY;
+  const screenX=e.clientX-rect.left,screenY=e.clientY-rect.top;
+  const footX=geo.left+geo.w*.51,footY=geo.top+geo.h*.94;
+  const angle=.16*Math.sin(2*Math.PI*flight);
+  const dx=screenX-footX+Math.min(W*(isMobile?.12:.17),230)*flight;
+  const dy=screenY-footY+Math.min(H*.13,geo.h*.24)*4*flight*(1-flight);
+  const now=performance.now(),x=footX+dx*Math.cos(angle)-dy*Math.sin(angle),y=footY+dx*Math.sin(angle)+dy*Math.cos(angle);
   if(pointer.on){
     const totalDX=x-pointer.lastX,totalDY=y-pointer.lastY;
     const distance=Math.hypot(totalDX,totalDY);
@@ -511,7 +555,7 @@ function pointerMove(e){if(reduced||!personFigure.naturalWidth||!boardFigure.nat
     const magnitude=Math.hypot(pointer.dx,pointer.dy);
          pointer.speed=clamp(magnitude/24,0,1);
      if(magnitude>2.5&&now-lastEchoTime>58&&progress<.75){
-       hoverEchoes.push({x,y,life:.8,power:clamp(magnitude/37,0,1),seed:now*.001});
+       hoverEchoes.push({x:screenX,y:screenY,life:.8,power:clamp(magnitude/37,0,1),seed:now*.001});
        if(hoverEchoes.length>15)hoverEchoes.shift();lastEchoTime=now;
      }
   }
