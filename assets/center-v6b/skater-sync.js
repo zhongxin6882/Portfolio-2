@@ -27,6 +27,17 @@
   const chapter=document.getElementById('make-it-matter');
   const frame=document.getElementById('skater-frame');
   if (!chapter || !frame) return;
+  const surface=frame.parentElement;
+  surface.addEventListener('click',event=>{
+    // A native swipe cancels click. A completed tap can still activate the visible controls.
+    if(event.target!==surface || getComputedStyle(frame).pointerEvents!=='none') return;
+    const rect=frame.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    const x=(event.clientX-rect.left)*frame.clientWidth/rect.width;
+    const y=(event.clientY-rect.top)*frame.clientHeight/rect.height;
+    const control=frame.contentDocument?.elementFromPoint(x,y)?.closest('button');
+    if(control && !control.disabled) control.click();
+  });
   let ready=false, pending=false;
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   function sync(){

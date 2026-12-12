@@ -1712,3 +1712,8 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
   #center-v6b .bento-grid:has(> :nth-child(9)) > :nth-child(8) { grid-column: 3 / 5; }
   #center-v6b .bento-tile:nth-child(9) { grid-area: 11 / 1 / 14 / 3; }
 }
+
+/* Keep a swipe on the main document so the browser owns momentum and scroll chaining. */
+@media (pointer: coarse) {
+  #center-v6b #make-it-matter .skater-frame { pointer-events: none; }
+}

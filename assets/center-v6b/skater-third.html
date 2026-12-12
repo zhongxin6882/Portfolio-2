@@ -519,7 +519,7 @@ function drawSkateJump(t) {
    if(!reduced)drawFlowEchoes(t);
   if(!reduced&&scrollScatter<.995)frame=requestAnimationFrame(render);
 }
-function pointerMove(e){if(reduced||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
+function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
   const rect=scene.getBoundingClientRect();if(e.clientY<rect.top||e.clientY>rect.bottom)return;
   const screenX=e.clientX-rect.left,screenY=e.clientY-rect.top;
   const footX=geo.left+geo.w*.51,footY=geo.top+geo.h*.94;
