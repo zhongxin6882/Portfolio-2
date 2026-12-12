@@ -14,6 +14,8 @@
   const panel = document.getElementById('art-panel');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const sprites = [...document.querySelectorAll('.sprite-composition [data-sprite]')];
+  if (!panel || !sprites.length) return;
+  let visible = true;
   let request = 0;
   let started = 0;
 
@@ -36,7 +38,7 @@
   };
 
   const sync = () => {
-    if (panel.classList.contains('is-open') && !reducedMotion.matches) {
+    if (visible && !document.hidden && panel.classList.contains('is-open') && !reducedMotion.matches) {
       if (!request) {
         started = 0;
         request = requestAnimationFrame(tick);
@@ -51,6 +53,13 @@
 
   sprites.forEach(sprite => show(sprite, 0));
   new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ['class'] });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(panel);
+  }
+  document.addEventListener('visibilitychange', sync);
   reducedMotion.addEventListener('change', sync);
   sync();
 })();

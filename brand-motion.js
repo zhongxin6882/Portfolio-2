@@ -75,17 +75,13 @@ if (audioToggle && audioWave) {
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const state = { phase: 0 };
   // Half the previous 28px width; 75% of the previous 14px vertical extent.
-  const width = 14, centerY = 5.25, amplitude = 2.85;
+  const centerY = 5.25, amplitude = 2.85;
+  const samples = Array.from({length:29}, (_,i) => ({ x:i/2, angle:i/28*Math.PI*2, envelope:Math.pow(Math.sin(i/28*Math.PI),.35) }));
   function drawWave() {
     const coordinates = [];
-    for (let i = 0; i <= 28; i++) {
-      const x = i * 0.5;
-      const progress = x / width;
-      // A soft envelope brings both ends of the short line back to mid-height.
-      const envelope = Math.pow(Math.sin(progress * Math.PI), 0.35);
-      const y = centerY - amplitude * envelope *
-        Math.sin(progress * Math.PI * 2 + state.phase);
-      coordinates.push((i ? 'L' : 'M') + x + ' ' + y.toFixed(2));
+    for (const {x, angle, envelope} of samples) {
+      const y = centerY - amplitude * envelope * Math.sin(angle + state.phase);
+      coordinates.push((x ? 'L' : 'M') + x + ' ' + y.toFixed(2));
     }
     path.setAttribute('d', coordinates.join(' '));
   }
