@@ -81,8 +81,8 @@ export function installChapterLocalization(root) {
     'Illustrative Etern Group optical-network module background, not a verified company office photo'
   ];
   photoDescriptions.forEach((text,i)=>attr(`.career-card[data-stage="${i}"] img`,'alt',text));
-  const galleryDescriptions=['Designers collaborating around a computer','Developers reviewing code','Designers brainstorming','A product data presentation','A team hiking in the woods','Colleagues playing foosball','Colleagues watching a mountain sunset','Colleagues having a picnic'];
-  galleryDescriptions.forEach((text,i)=>{attr(`.bento-tile:nth-child(${i+1})`,'aria-label',`Enlarge photo ${i+1}`);attr(`.bento-tile:nth-child(${i+1}) img`,'alt',`Illustrative scene: ${text.toLowerCase()}`);});
+  const galleryDescriptions=['Waiting at a bus stop','Jumping on the dunes','Friends around a dinner table','An evening barbecue','Skateboarding under the trees','Four friends at Universal Studios','A front-facing portrait','Swimming on a sunny day','Dribbling on a basketball court at dusk'];
+  galleryDescriptions.forEach((text,i)=>{attr(`.bento-tile:nth-child(${i+1})`,'aria-label',`Enlarge: ${text}`);attr(`.bento-tile:nth-child(${i+1}) img`,'alt',text);});
   attr('#make-it-matter','aria-label','Playful Design skater particle interaction');
   attr('#skater-frame','title','Playful Design skater particle interaction');
   attr('#gallery','aria-label','Photo gallery');

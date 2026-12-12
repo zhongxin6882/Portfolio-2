@@ -1702,3 +1702,13 @@ body.about-dark-section .chrome .brand-copyright{filter:brightness(0) invert(1)}
 @media (min-width: 1920px) {
   #center-v6b .contact-globe { width: 62%; }
 }
+
+/* Only the nine-illustration layout splits these cells. */
+@media (min-width: 761px) {
+  #center-v6b .bento-grid:has(> :nth-child(9)) > :nth-child(6) { grid-area: 5 / 4 / 8 / 9; }
+  #center-v6b .bento-tile:nth-child(9) { grid-area: 8 / 4 / 11 / 9; }
+}
+@media (max-width: 760px) {
+  #center-v6b .bento-grid:has(> :nth-child(9)) > :nth-child(8) { grid-column: 3 / 5; }
+  #center-v6b .bento-tile:nth-child(9) { grid-area: 11 / 1 / 14 / 3; }
+}
