@@ -163,9 +163,15 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 .midcopy h2 { font-size:clamp(34px, 5.8vw, 90px); letter-spacing:-.055em; }
 .midcopy p { margin:0; }
-.midcopy .second-progress { width:clamp(150px,19vw,285px); height:3px; margin:32px auto 0; background:#b7b6b2; overflow:hidden; }
-.midcopy .second-progress .fill { height:100%; }
-@media(max-width:700px){.midcopy .second-progress{width:clamp(110px,30vw,165px)}}
+.hero-phrase,.landing-phrase { white-space:nowrap; }
+.hero-phrase { will-change:clip-path,transform; }
+.landing-phrase { display:inline-block; }
+.midcopy .eyebrow { display:block; margin-top:18px; font-size:16px; line-height:1.25; }
+@media(max-width:700px){
+  .midcopy h2 { font-size:clamp(26px,8vw,50px); margin-block:12px; }
+  .midcopy p { font-size:12px; }
+  .midcopy .eyebrow { margin-top:14px; letter-spacing:.15em; }
+}
 </style>
 </head>
 <body>
@@ -204,12 +210,12 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
   
-  <div class="hero" id="hero"><h1><span>MAKE</span><span>IDEAS REAL</span></h1><p class="tag">从灵感到落地，让每一个想法都有实现的可能。</p></div>
+  <div class="hero" id="hero"><h1><span>MAKE</span> <span class="hero-phrase">IT MATTER.</span></h1><p class="tag">从灵感到落地，让每一个想法都有实现的可能。</p></div>
   
   
   <div class="progress" aria-hidden="true"><span class="track"><span class="fill" id="fill"></span></span></div>
   <div class="stamp" aria-label="STILL IN MOTION" role="img"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="center-type-orbit" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" /></defs><circle class="ring-outline" cx="100" cy="100" r="87"/><circle class="ring-inner" cx="100" cy="100" r="50"/><circle class="ring-detail" cx="100" cy="100" r="39"/><circle class="ring-detail ring-ticks" cx="100" cy="100" r="93"/><circle class="ring-hub" cx="100" cy="100" r="18"/><path class="ring-cross" d="M100 75v10 M100 115v10 M75 100h10 M115 100h10"/><text class="ring-lettering"><textPath href="#center-type-orbit" startOffset="0%">STILL IN MOTION · STILL IN MOTION · </textPath></text><text class="ring-center" x="100" y="104" text-anchor="middle">✳</text></svg></div>
-  <div class="midcopy" id="midcopy"><span class="eyebrow">PLAYFUL DESIGN × CENTER</span><h2>MAKE IT FUN.</h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p></div>
+  <div class="midcopy" id="midcopy"><h2 aria-hidden="true">MAKE <span class="landing-phrase">IT MATTER.</span></h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p><span class="eyebrow">PLAYFUL DESIGN × CENTER</span></div>
   <button class="motion-button" id="motionBtn" type="button">ENABLE PARTICLE MOTION ↗</button>
  </div>
 </section>
@@ -420,16 +426,30 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
 }
 let morph=0;
 const headline = midcopy.querySelector('h2');
+const heroPhrase = hero.querySelector('.hero-phrase');
+const landingPhrase = headline.querySelector('.landing-phrase');
+let transitionPopped = false;
 function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced?0:clamp(-stage.getBoundingClientRect().top/travel);
   morph=clamp((progress-.16)/.68);
   const land = smooth((progress-.56)/.30);
   const exit = smooth((progress-.18)/.34);
   hero.style.transform = `translate3d(${-exit*72}vw,${exit*3}vh,0) rotate(${-exit*5}deg)`;
   hero.style.opacity = String(1-exit);
+  const phraseExit = smooth((progress-.18)/.29);
+  heroPhrase.style.clipPath = `inset(0 ${phraseExit*100}% 0 0)`;
+  heroPhrase.style.transform = `translateY(${phraseExit*28}%)`;
   midcopy.style.opacity = String(land);
   midcopy.style.transform = `translate3d(-50%,${(1-land)*10}vh,0)`;
   headline.style.transform = `rotate(${-5*(1-land)}deg) scale(${.88+.12*land+.07*Math.sin(land*Math.PI)})`;
+  const phraseIn = smooth((progress-.61)/.21);
+  landingPhrase.style.clipPath = `inset(0 ${(1-phraseIn)*100}% 0 0)`;
+  landingPhrase.style.transform = `translateY(${(1-phraseIn)*24}%)`;
   headline.style.setProperty('--ink', smooth((progress-.66)/.15));
+  if (progress < .18) transitionPopped = false;
+  if (!reduced && progress >= .56 && !transitionPopped) {
+    transitionPopped = true;
+    popEmitter.click();
+  }
   fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
 }
 function drawFigure(t,fade){
