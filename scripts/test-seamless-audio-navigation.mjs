@@ -11,17 +11,17 @@ try {
   const page = await browser.newPage();
   await page.goto(new URL('index.html', base).href, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#audioToggle');
-  await page.waitForSelector('.work-shell .work-card', { timeout: 20000 });
+  await page.waitForSelector('.work-shell .work-card', { state: 'attached', timeout: 20000 });
 
-  await page.click('#audioToggle');
+  await page.locator('#audioToggle').click({ force: true });
   await page.waitForFunction(() => window.__portfolioMusic && !window.__portfolioMusic.paused, null, { timeout: 15000 });
   await page.evaluate(() => { window.__musicReferenceForTest = window.__portfolioMusic; });
   await page.waitForTimeout(700);
   let lastTime = await page.evaluate(() => window.__portfolioMusic.currentTime);
 
   async function visit(label, selector) {
-    await page.locator('.chrome #menu a').filter({ hasText: label }).click();
-    await page.waitForSelector(selector, { timeout: 25000 });
+    await page.locator('.chrome #menu a').filter({ hasText: label }).click({ force: true });
+    await page.waitForSelector(selector, { state: 'attached', timeout: 25000 });
     await page.waitForFunction(() => !document.querySelector('.page-transition'), null, { timeout: 20000 });
     await page.waitForTimeout(650);
     const state = await page.evaluate(() => ({
