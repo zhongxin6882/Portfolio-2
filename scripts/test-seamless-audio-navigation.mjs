@@ -13,14 +13,17 @@ try {
   await page.waitForSelector('#audioToggle');
   await page.waitForSelector('.work-shell .work-card', { state: 'attached', timeout: 20000 });
 
-  await page.locator('#audioToggle').click({ force: true });
-  await page.waitForFunction(() => window.__portfolioMusic && !window.__portfolioMusic.paused, null, { timeout: 15000 });
+  await page.waitForFunction(() => { const loader = document.getElementById('intro-loader'); return !loader || loader.classList.contains('is-done'); }, null, { timeout: 15000 });
+  await page.locator('#audioToggle').click();
+  await page.waitForTimeout(1200);
+  const audioStatus = await page.evaluate(() => ({ exists: !!window.__portfolioMusic, paused: window.__portfolioMusic?.paused, src: window.__portfolioMusic?.src, readyState: window.__portfolioMusic?.readyState, networkState: window.__portfolioMusic?.networkState, error: window.__portfolioMusic?.error?.code, pressed: document.querySelector('#audioToggle')?.getAttribute('aria-pressed') }));
+  if (!audioStatus.exists || audioStatus.paused) throw new Error('Background audio did not start: ' + JSON.stringify(audioStatus));
   await page.evaluate(() => { window.__musicReferenceForTest = window.__portfolioMusic; });
   await page.waitForTimeout(700);
   let lastTime = await page.evaluate(() => window.__portfolioMusic.currentTime);
 
   async function visit(label, selector) {
-    await page.locator('.chrome #menu a').filter({ hasText: label }).click({ force: true });
+    await page.locator('.chrome #menu a').filter({ hasText: label }).click();
     await page.waitForSelector(selector, { state: 'attached', timeout: 25000 });
     await page.waitForFunction(() => !document.querySelector('.page-transition'), null, { timeout: 20000 });
     await page.waitForTimeout(650);
