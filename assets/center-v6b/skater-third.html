@@ -235,14 +235,44 @@ const pointer={x:-2000,y:-2000,dx:0,dy:0,speed:0,t:0,lastX:-2000,lastY:-2000,on:
 const personFigure=new Image();
 const boardFigure=new Image();
 const figure=personFigure;
-const brushShapes = [
-  { path: new Path2D('M 3,-2 Q 48,-9 105,-9 L 105,9 Q 46,8 3,2 Q -2,0 3,-2 Z'), ink:'#252723' },
-  { path: new Path2D('M 105,-9 L 126,-14 L 126,14 L 105,9 Z'), ink:'#70716a' },
-  { path: new Path2D('M 126,-14 C 150,-15 158,-10 175,0 C 160,9 147,16 126,14 Z'), ink:'#38362e' },
+const orbit=document.querySelector('.pop-ring');
+const toolArt = [
+  // Rear panel and the exposed edge give the drawing tablet depth.
+  ['#666863','M21 33 150 14 Q155 14 158 18 L195 78 Q199 85 193 90 L58 116 Q53 117 48 111 L15 47 Q11 38 21 33Z'],
+  ['#292c29','M18 29 147 10 Q152 9 156 14 L192 75 Q196 82 189 84 L55 110 Q50 111 46 105 L13 41 Q9 33 18 29Z'],
+  ['#c7c9c0','M29 35 143 18 176 70 56 93Z'],
+  ['#e3e4dc','M33 37 142 21 171 68 57 89Z'],
+  // Abstract ink flourish on the drawing surface.
+  ['#a88020','M52 68 Q67 72 85 52 T121 41 Q133 40 148 49 Q132 42 118 48 Q104 49 89 62 T52 68Z'],
+  ['#454b41','M49 66 Q63 72 79 53 T106 39 Q119 41 111 51 Q102 63 121 58 L148 50 Q132 61 114 64 Q99 69 102 55 Q111 42 100 44 Q94 46 81 58 Q62 77 49 66Z'],
+  ['#777b71','M95 91 110 88 113 92 98 95Z M117 87 123 86 126 90 120 91Z M131 84 137 83 140 87 134 88Z'],
+  // Brush crosses the front right corner. The warm ferrule echoes the page accent.
+  ['#ededed','M127 113 Q144 94 179 68 Q186 52 213 36 Q209 52 201 64 Q168 98 134 119 Q128 122 127 113Z'],
+  ['#292c29','M129 114 Q143 98 173 76 L182 86 Q150 111 132 117 Q127 119 129 114Z'],
+  ['#af8e43','M173 76 186 65 193 74 182 86Z'],
+  ['#393b34','M186 65 Q191 51 211 38 Q207 60 193 74Z'],
+  ['#ddd2a6','M176 75 187 66 189 69 178 79Z'],
 ];
-const brushAngle=-Math.PI*.24;
-const brushCos=Math.cos(brushAngle);
-const brushSin=Math.sin(brushAngle);
+const toolPalette=['#333630','#61645e','#a5a89e','#aa852e'];
+function sampleTools(context){
+  context.clearRect(0,0,230,128);
+  for(const [ink,path] of toolArt){
+    context.fillStyle=ink;
+    context.fill(new Path2D(path));
+  }
+  const pixels=context.getImageData(0,0,230,128).data;
+  const samples=[];
+  for(let y=0;y<128;y++)for(let x=0;x<230;x++){
+    const i=(y*230+x)*4;
+    const [red,green,blue,alpha]=pixels.subarray(i,i+4);
+    if(alpha<160||red>231)continue;
+    const tone=red-blue>32?3:green<100?0:green<165?1:2;
+    // Leave the drawing surface open so the stipple and ink line stay distinct.
+    if(tone===2&&rand()>.51)continue;
+    samples.push({x:x-112,y:y-64,tone});
+  }
+  return samples;
+}
 let spritesReady=0;
 function onLayerReady() {
   if (++spritesReady!==2) return;
@@ -339,17 +369,10 @@ function makePoints(){
   }
   // Physical separation: board rendered first, skater on top.
   points=boardPoints.concat(personPoints).sort((a,b)=>a.group-b.group);
-  // Assign each grain a stable point on the wooden handle, metal ferrule, or bristles.
+  const samples=sampleTools(pctx);
   for(const point of points){
-    let x,y,part;
-    do {
-      x=rand()*175;
-      y=rand()*30-15;
-      part=brushShapes.findIndex(({path})=>pctx.isPointInPath(path,x,y));
-    } while(part<0);
-    point.brushX=(x-87.5)*brushCos-y*brushSin;
-    point.brushY=(x-87.5)*brushSin+y*brushCos;
-    point.brushPart=part;
+    const sample=samples[Math.floor(rand()*samples.length)];
+    point.tool={x:null,y:null,vx:0,vy:0,trail:0,homeX:0,homeY:0,sample};
   }
   // Expose counts for local animation verification without changing the UI.
   scene.dataset.personParticles=personPoints.length;
@@ -372,11 +395,22 @@ function makePoints(){
    return{left,top,w:size,h};
  }
 let geo={left:0,top:0,w:0,h:0};
+let toolGeo={x:0,y:0,scale:1};
 function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardFigure.complete||!boardFigure.naturalWidth)return;
   W=window.innerWidth;H=window.innerHeight;dpr=Math.min(2.5,devicePixelRatio||1);
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   geo=geometry();
-  for(const p of points){p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;}
+  const ring=orbit.getBoundingClientRect();
+  const sceneRect=scene.getBoundingClientRect();
+  toolGeo={
+    x:ring.left+ring.width*.5-sceneRect.left,
+    y:ring.top+ring.height*.46-sceneRect.top,
+    scale:Math.min(ring.width*.75/200,ring.height*.78/108,H*.32/108),
+  };
+  for(const p of points){
+    p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;
+    p.tool.x=null;p.tool.vx=0;p.tool.vy=0;p.tool.trail=0;
+  }
   update();
 }
 let morph=0;
@@ -421,34 +455,13 @@ function drawFigure(t,fade){
   ctx.restore();
   // One draw call for each ink particle: movement persists after cursor stops
   // and springs back to the hand-drawn reference contour.
-  const radius=isMobile?144:187;const rr=radius*radius;
-  const influenceSpeed=pointer.speed;
+  const radius=isMobile?144:187;
   let lastGroup=-1;
   for(let i=0;i<points.length;i++){
     const p=points[i];
     const fx=geo.left+p.u*geo.w+idleX+Math.sin(t*(1.2+p.r*.65)+p.phase)*(reduced?0:1.35+p.r*1.45);
     const fy=geo.top+p.v*geo.h+idleY+Math.cos(t*(.89+p.r*.55)+p.phase)*(reduced?0:1.8+p.r*1.1);
-    if(p.x===null){p.x=fx;p.y=fy;}
-    const differenceX=fx-p.x,differenceY=fy-p.y;
-    if(!reduced){
-      // Soft spring + damping: particle positions are independent state.
-      p.vx=(p.vx+differenceX*.030)*.900;
-      p.vy=(p.vy+differenceY*.030)*.900;
-      if(influenceSpeed>.02&&fade>.65){
-        const relX=p.x-pointer.x,relY=p.y-pointer.y;
-        const d2=relX*relX+relY*relY;
-        if(d2<rr*3.4){
-          const falloff=Math.exp(-d2/(rr*.64));
-          const amt=falloff*influenceSpeed*fade*.62;
-          // Pull along travel direction and fan out into a visible flow trail.
-          p.vx+=pointer.dx*.19*amt+(-relY/radius)*2.5*amt;
-          p.vy+=pointer.dy*.19*amt+(relX/radius)*2.5*amt;
-          p.trail=Math.min(1,p.trail+.12*amt);
-        }
-      }
-      p.x+=p.vx;p.y+=p.vy;
-      p.trail*=.962;
-    }else{p.x=fx;p.y=fy;}
+    moveParticle(p,fx,fy,radius,fade);
     if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
     if(p.group!==lastGroup){
       // Identical ink and opacity for BOTH the skateboard and the person.
@@ -464,43 +477,69 @@ function drawFigure(t,fade){
     const commonSize=(p.size>.90?2.4:p.size>.45?1.85:1.42)*(isMobile?.55:1);
     const sz=p.hand?commonSize*.68:p.wheel?commonSize*.88:commonSize;
     ctx.fillRect(p.x,p.y,sz,sz);
-    // Flowing motion draws a short streak only while a particle is displaced.
-    if(p.trail>.28){ctx.strokeStyle=`rgba(84,84,84,${(.09*p.trail*fade).toFixed(3)})`;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*1.4,p.y-p.vy*1.4);ctx.stroke();}
+    drawTrail(p,fade);
   }
   ctx.restore();
 }
-function drawBrushMorph(fade) {
-  const brushScale=Math.min(W*(isMobile?.73:.48),H*(isMobile?.47:.66))/175;
-  const brushX=W*(isMobile?.52:.63);
-  const brushY=H*(isMobile?.46:.42);
-  // A diagonal break travels from the extended hand across the board.
-  // The time of every grain's release depends on its original position.
+
+function moveParticle(p,fx,fy,radius,fade){
+  if(p.x===null||reduced){p.x=fx;p.y=fy;return;}
+  p.vx=(p.vx+(fx-p.x)*.030)*.900;
+  p.vy=(p.vy+(fy-p.y)*.030)*.900;
+  if(pointer.speed>.02&&fade>.65){
+    const relX=p.x-pointer.x,relY=p.y-pointer.y;
+    const rr=radius*radius;
+    const d2=relX*relX+relY*relY;
+    if(d2<rr*3.4){
+      const amount=Math.exp(-d2/(rr*.64))*pointer.speed*fade*.62;
+      p.vx+=(pointer.dx*.19-relY/radius*2.5)*amount;
+      p.vy+=(pointer.dy*.19+relX/radius*2.5)*amount;
+      p.trail=Math.min(1,p.trail+.12*amount);
+    }
+  }
+  p.x+=p.vx;p.y+=p.vy;
+  p.trail*=.962;
+}
+
+function drawTrail(p,fade){
+  if(p.trail<=.28)return;
+  ctx.strokeStyle=`rgba(84,84,84,${(.09*p.trail*fade).toFixed(3)})`;
+  ctx.lineWidth=.65;
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+  ctx.lineTo(p.x-p.vx*1.4,p.y-p.vy*1.4);
+  ctx.stroke();
+}
+
+function drawToolMorph(t,fade){
+  const radius=isMobile?144:187;
+  const slide=smooth(morph);
+  const idleX=Math.sin(t*.77)*2.8*slide;
+  const idleY=Math.sin(t*1.36)*5.8*slide;
   for(const p of points){
+    const tool=p.tool;
     const release=(p.u*.63+p.v*.37)*.35+p.r*.10;
     const step=clamp((morph-release)/.55);
-    const slide=smooth(morph);
     const burst=Math.sin(Math.PI*step);
     const settle=smooth(step);
-    const x=geo.left+p.u*geo.w-W*.12*slide + burst*(p.dx-.45)*W*.20;
-    const y=geo.top+p.v*geo.h+H*.07*slide + burst*p.dy*H*.24;
-    const towardX=brushX+p.brushX*brushScale;
-    const towardY=brushY+p.brushY*brushScale;
-    ctx.globalAlpha=fade*(.58+p.r*.30)*(1-.48*burst);
-    ctx.fillStyle=brushShapes[p.brushPart].ink;
-    const size=(.85+p.size*1.4)*(isMobile?.72:1);
-    ctx.fillRect(x+(towardX-x)*settle,y+(towardY-y)*settle,size,size);
+    const x=geo.left+p.u*geo.w-W*.12*slide+burst*(p.dx-.45)*W*.20;
+    const y=geo.top+p.v*geo.h+H*.07*slide+burst*p.dy*H*.24;
+    const towardX=toolGeo.x+tool.sample.x*toolGeo.scale+idleX;
+    const towardY=toolGeo.y+tool.sample.y*toolGeo.scale+idleY;
+    const fx=x+(towardX-x)*settle,fy=y+(towardY-y)*settle;
+    // Keep the spring displacement while the scroll-driven target moves.
+    if(tool.x!==null){
+      tool.x+=fx-tool.homeX;
+      tool.y+=fy-tool.homeY;
+    }
+    tool.homeX=fx;tool.homeY=fy;
+    moveParticle(tool,fx,fy,radius,fade);
+    ctx.globalAlpha=fade*(.62+p.r*.33)*(1-.48*burst);
+    ctx.fillStyle=toolPalette[tool.sample.tone];
+    const size=(p.size>.90?2.4:p.size>.45?1.85:1.42)*(isMobile?.55:1);
+    ctx.fillRect(tool.x,tool.y,size,size);
+    drawTrail(tool,fade);
   }
-  ctx.save();
-  ctx.translate(brushX,brushY);
-  ctx.rotate(brushAngle);
-  ctx.scale(brushScale,brushScale);
-  ctx.translate(-87.5,0);
-  ctx.globalAlpha=.24*smooth((morph-.8)/.2);
-  for(const {path,ink} of brushShapes){
-    ctx.fillStyle=ink;
-    ctx.fill(path);
-  }
-  ctx.restore();
   ctx.globalAlpha=1;
 }
 
@@ -530,10 +569,9 @@ function drawBrushMorph(fade) {
   pointer.speed*=.90;pointer.dx*=.90;pointer.dy*=.90;
   const morphFade=smooth(morph/.14);
   if(morphFade<1) drawFigure(t,1-morphFade);
-  if(morphFade>0) drawBrushMorph(morphFade);
+  if(morphFade>0) drawToolMorph(t,morphFade);
   if(!reduced) drawFlowEchoes(t);
-  // The brush is static after the morph and redraws only when needed.
-  if(!reduced&&morphFade<1)frame=requestAnimationFrame(render);
+  if(!reduced)frame=requestAnimationFrame(render);
 }
 function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
   const rect=scene.getBoundingClientRect();if(e.clientY<rect.top||e.clientY>rect.bottom)return;
@@ -544,11 +582,13 @@ function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.natur
     const distance=Math.hypot(totalDX,totalDY);
     // Impulses apply along the entire cursor trail, including intermediate
     // pointer events between animation frames; the spring then regroups them.
-    if(distance>1.4 && distance<260 && morph<.14){
+    if(distance>1.4 && distance<260){
       const radius=isMobile?128:180,r2=radius*radius;
       const xA=pointer.lastX,yA=pointer.lastY,seg2=distance*distance;
       const intensity=clamp(distance/27,.22,1.15);
-      for(const p of points){
+      const onTools=morph>.07;
+      for(const point of points){
+        const p=onTools?point.tool:point;
         if(p.x===null)continue;
         const ratio=clamp(((p.x-xA)*totalDX+(p.y-yA)*totalDY)/seg2);
         const nearX=xA+ratio*totalDX,nearY=yA+ratio*totalDY;
@@ -566,7 +606,7 @@ function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.natur
     pointer.dy=clamp((y-pointer.lastY)*dt,-70,70);
     const magnitude=Math.hypot(pointer.dx,pointer.dy);
          pointer.speed=clamp(magnitude/24,0,1);
-     if(magnitude>2.5&&now-lastEchoTime>58&&morph<.14){
+     if(magnitude>2.5&&now-lastEchoTime>58){
        hoverEchoes.push({x:screenX,y:screenY,life:.8,power:clamp(magnitude/37,0,1),seed:now*.001});
        if(hoverEchoes.length>15)hoverEchoes.shift();lastEchoTime=now;
      }
