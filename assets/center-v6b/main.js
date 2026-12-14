@@ -101,7 +101,8 @@
     rootStyle.setProperty('--panel-overscroll-screens', `${overscrollScreens}`);
     rootStyle.setProperty('--skater-intro-hold-screens', `${introHoldScreens}`);
     const bridgeScrollScreens = 1 + (Math.max(2.2, opt('bridge','scrollScreens',3.7)) - 1) * (2 / 3);
-    bridge.style.height = `calc(var(--about-vh, 1svh) * ${(bridgeScrollScreens + overscrollScreens + introHoldScreens)*100})`;
+    const galleryCoverScreens = prefersReducedMotion.matches ? 0 : 1;
+    bridge.style.height = `calc(var(--about-vh, 1svh) * ${(bridgeScrollScreens + overscrollScreens + introHoldScreens + galleryCoverScreens)*100})`;
     gallery.style.height = `calc(var(--about-vh, 1svh) * ${Math.max(1, opt('gallery','scrollScreens',2.45))*100})`;
     lastRailX = Number.NaN;
   }
@@ -122,7 +123,6 @@
   function clampPercent(n,min,max) { return Math.max(min,Math.min(max,n)); }
   const topOf = (element) => element.getBoundingClientRect().top + scrollY;
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  const scrollProgress = (section, remainingScroll) => clamp((scrollY - topOf(section)) / Math.max(1, remainingScroll), 0, 1);
 
   // Faithful to the video: WORK INTRO + 01..04 are 5 neighboring columns in
   // the SAME track; the entire track translates continuously, including WORK.
@@ -192,9 +192,14 @@
     };
   }
 
+  const galleryCoverDistance = () => prefersReducedMotion.matches ? 0 : viewportHeight();
+
   function updateGalleryFallback() {
     if (enhanced) return;
-    const percent = scrollProgress(gallery, Math.max(1, gallery.offsetHeight - viewportHeight()));
+    if (prefersReducedMotion.matches) return;
+    const coverDistance = galleryCoverDistance();
+    const distance = gallery.offsetHeight - viewportHeight() + coverDistance;
+    const percent = clamp((coverDistance - gallery.getBoundingClientRect().top) / Math.max(1, distance), 0, 1);
     const p = clamp(percent / Math.max(.05,opt('gallery','finishAtNativeProgress',.79)), 0, 1);
     tiles.forEach((tile, i) => {
       const pos = gridOffsets(tile);
@@ -337,7 +342,7 @@
         scale:opt('gallery','startScale',.56),rotation:(i%2?1:-1)*opt('gallery','tiltDegrees',5),autoAlpha:opt('gallery','gsapStartOpacity',.2)
       },{x:0,y:0,scale:1,rotation:0,autoAlpha:1,duration:opt('gallery','gsapTileDuration',1.1),ease:'none',immediateRender:true},i*opt('gallery','gsapStagger',.055));
     });
-    galleryTrigger = ScrollTrigger.create({trigger:gallery,start:'top top',end:'bottom bottom',onUpdate:self=>galleryTween.progress(clamp(self.progress/Math.max(.05,opt('gallery','finishAtGsapProgress',.8)),0,1)),invalidateOnRefresh:true});
+    galleryTrigger = ScrollTrigger.create({trigger:gallery,start:'top bottom',end:'bottom bottom',onUpdate:self=>galleryTween.progress(clamp(self.progress/Math.max(.05,opt('gallery','finishAtGsapProgress',.8)),0,1)),invalidateOnRefresh:true});
     // Previous MAKE IT MATTER text no longer exists. The uploaded skater scene
     // owns its own timeline; only the Bento Gallery still uses GSAP here.
     if (document.querySelector('.bridge-title')) {

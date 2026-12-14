@@ -225,7 +225,7 @@ const mobileQuery=matchMedia('(max-width:700px)');
 let isMobile=mobileQuery.matches;
 mobileQuery.addEventListener('change', event => { isMobile=event.matches; if(personFigure.complete && boardFigure.complete){makePoints();resize();} });
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
-let W=0,H=0,dpr=1,progress=0,scrollScatter=0,frame=0,visible=true,points=[],sprite=null;
+let W=0,H=0,dpr=1,progress=0,frame=0,visible=true,points=[],sprite=null;
  const hoverEchoes=[];let lastEchoTime=0;
 let seed=0x998AD112;function rand(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296;}
 const pointer={x:-2000,y:-2000,dx:0,dy:0,speed:0,t:0,lastX:-2000,lastY:-2000,on:false};
@@ -235,6 +235,14 @@ const pointer={x:-2000,y:-2000,dx:0,dy:0,speed:0,t:0,lastX:-2000,lastY:-2000,on:
 const personFigure=new Image();
 const boardFigure=new Image();
 const figure=personFigure;
+const brushShapes = [
+  { path: new Path2D('M 3,-2 Q 48,-9 105,-9 L 105,9 Q 46,8 3,2 Q -2,0 3,-2 Z'), ink:'#252723' },
+  { path: new Path2D('M 105,-9 L 126,-14 L 126,14 L 105,9 Z'), ink:'#70716a' },
+  { path: new Path2D('M 126,-14 C 150,-15 158,-10 175,0 C 160,9 147,16 126,14 Z'), ink:'#38362e' },
+];
+const brushAngle=-Math.PI*.24;
+const brushCos=Math.cos(brushAngle);
+const brushSin=Math.sin(brushAngle);
 let spritesReady=0;
 function onLayerReady() {
   if (++spritesReady!==2) return;
@@ -331,6 +339,18 @@ function makePoints(){
   }
   // Physical separation: board rendered first, skater on top.
   points=boardPoints.concat(personPoints).sort((a,b)=>a.group-b.group);
+  // Assign each grain a stable point on the wooden handle, metal ferrule, or bristles.
+  for(const point of points){
+    let x,y,part;
+    do {
+      x=rand()*175;
+      y=rand()*30-15;
+      part=brushShapes.findIndex(({path})=>pctx.isPointInPath(path,x,y));
+    } while(part<0);
+    point.brushX=(x-87.5)*brushCos-y*brushSin;
+    point.brushY=(x-87.5)*brushSin+y*brushCos;
+    point.brushPart=part;
+  }
   // Expose counts for local animation verification without changing the UI.
   scene.dataset.personParticles=personPoints.length;
   scene.dataset.boardParticles=boardPoints.length;
@@ -359,14 +379,11 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   for(const p of points){p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;}
   update();
 }
-let flight = 0, impact = 0;
+let morph=0;
 const headline = midcopy.querySelector('h2');
 function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced?0:clamp(-stage.getBoundingClientRect().top/travel);
-  flight = clamp((progress-.25)/.39);
-  impact = clamp((progress-.64)/.22);
-  const land = smooth((progress-.57)/.23);
-  // Keep the silhouette readable in flight, then shed ink as the wheels touch down.
-  scrollScatter = .32 * Math.sin(Math.PI*impact);
+  morph=clamp((progress-.16)/.68);
+  const land = smooth((progress-.56)/.30);
   const exit = smooth((progress-.18)/.34);
   hero.style.transform = `translate3d(${-exit*72}vw,${exit*3}vh,0) rotate(${-exit*5}deg)`;
   hero.style.opacity = String(1-exit);
@@ -376,24 +393,26 @@ function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced
   headline.style.setProperty('--ink', smooth((progress-.66)/.15));
   fill.style.width=(progress*100).toFixed(1)+'%';if(!frame)frame=requestAnimationFrame(render);
 }
-function drawFigure(t,scatter){
-  const idleX=reduced?0:Math.sin(t*.77)*2.8*(1-scatter);
-  const idleY=reduced?0:Math.sin(t*1.36)*5.8*(1-scatter);
+function drawFigure(t,fade){
+  ctx.save();
+  ctx.globalAlpha=fade;
+  const idleX=reduced?0:Math.sin(t*.77)*2.8*fade;
+  const idleY=reduced?0:Math.sin(t*1.36)*5.8*fade;
   // Independent pale skateboard under the person, so no dark crop of the
   // skater can be accidentally drawn over the deck or its wheels.
   ctx.save();
   // Match the person's faint tonal anchor: source bitmap lightness must not
   // tint the independently moving skateboard dots or create a pale grey slab.
-  ctx.globalAlpha=(reduced?.055:isMobile?.022:.018)*(1-scatter)*(1-.78*pointer.speed);
+  ctx.globalAlpha=(reduced?.055:isMobile?.022:.018)*fade*(1-.78*pointer.speed);
   ctx.drawImage(boardFigure,geo.left+idleX,geo.top+idleY,geo.w,geo.h);
   ctx.restore();
   // The person is rendered independently in its original dark palette.
   ctx.save();
-  ctx.globalAlpha=(reduced?.28:isMobile?.09:.07)*(1-scatter)*(1-.80*pointer.speed);
+  ctx.globalAlpha=(reduced?.28:isMobile?.09:.07)*fade*(1-.80*pointer.speed);
   ctx.drawImage(personFigure,geo.left+idleX,geo.top+idleY,geo.w,geo.h);
   ctx.restore();
   // Localized finger contour reinforcement, strictly from the person layer.
-  ctx.save();ctx.globalAlpha=(reduced?.28:.19)*(1-scatter)*(1-.65*pointer.speed);
+  ctx.save();ctx.globalAlpha=(reduced?.28:.19)*fade*(1-.65*pointer.speed);
   const bx=0,by=112,bw=159,bh=114;
   ctx.drawImage(personFigure,bx,by,bw,bh,
     geo.left+idleX+(bx/personFigure.width)*geo.w,
@@ -409,21 +428,18 @@ function drawFigure(t,scatter){
     const p=points[i];
     const fx=geo.left+p.u*geo.w+idleX+Math.sin(t*(1.2+p.r*.65)+p.phase)*(reduced?0:1.35+p.r*1.45);
     const fy=geo.top+p.v*geo.h+idleY+Math.cos(t*(.89+p.r*.55)+p.phase)*(reduced?0:1.8+p.r*1.1);
-    const scatterPower=scatter*scatter;
-    const desiredX=fx+(p.dx*W*.78)*scatterPower;
-    const desiredY=fy+(p.dy*H*.83)*scatterPower;
     if(p.x===null){p.x=fx;p.y=fy;}
-    const differenceX=desiredX-p.x,differenceY=desiredY-p.y;
+    const differenceX=fx-p.x,differenceY=fy-p.y;
     if(!reduced){
       // Soft spring + damping: particle positions are independent state.
       p.vx=(p.vx+differenceX*.030)*.900;
       p.vy=(p.vy+differenceY*.030)*.900;
-      if(influenceSpeed>.02&&scatter<.8){
+      if(influenceSpeed>.02&&fade>.65){
         const relX=p.x-pointer.x,relY=p.y-pointer.y;
         const d2=relX*relX+relY*relY;
         if(d2<rr*3.4){
           const falloff=Math.exp(-d2/(rr*.64));
-          const amt=falloff*influenceSpeed*(1-scatter)*.62;
+          const amt=falloff*influenceSpeed*fade*.62;
           // Pull along travel direction and fan out into a visible flow trail.
           p.vx+=pointer.dx*.19*amt+(-relY/radius)*2.5*amt;
           p.vy+=pointer.dy*.19*amt+(relX/radius)*2.5*amt;
@@ -432,14 +448,14 @@ function drawFigure(t,scatter){
       }
       p.x+=p.vx;p.y+=p.vy;
       p.trail*=.962;
-    }else{p.x=desiredX;p.y=desiredY;}
+    }else{p.x=fx;p.y=fy;}
     if(p.x<0||p.x>W||p.y<0||p.y>H)continue;
     if(p.group!==lastGroup){
       // Identical ink and opacity for BOTH the skateboard and the person.
       // Layer identity never enters the particle color computation.
       const colors=[58,84,116,151];
       const bases=[.92,.82,.70,.52];
-      const a=bases[p.tone]*(1-scatter*.975)*(.82+p.bucket*.09);
+      const a=bases[p.tone]*(.82+p.bucket*.09);
       const c=colors[p.tone];ctx.fillStyle=`rgba(${c},${c},${c},${a})`;
       lastGroup=p.group;
     }
@@ -449,48 +465,45 @@ function drawFigure(t,scatter){
     const sz=p.hand?commonSize*.68:p.wheel?commonSize*.88:commonSize;
     ctx.fillRect(p.x,p.y,sz,sz);
     // Flowing motion draws a short streak only while a particle is displaced.
-    if(p.trail>.28){ctx.strokeStyle=`rgba(84,84,84,${(.09*p.trail).toFixed(3)})`;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*1.4,p.y-p.vy*1.4);ctx.stroke();}
+    if(p.trail>.28){ctx.strokeStyle=`rgba(84,84,84,${(.09*p.trail*fade).toFixed(3)})`;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*1.4,p.y-p.vy*1.4);ctx.stroke();}
   }
+  ctx.restore();
 }
-// The board travels left across a short ollie arc. All poses are scroll-derived.
-function drawSkateJump(t) {
-  const footX=geo.left+geo.w*.51, footY=geo.top+geo.h*.94;
-  const run=Math.min(W*(isMobile?.12:.17),230);
-  const rise=Math.min(H*.13,geo.h*.24);
-  const arc=4*flight*(1-flight);
-  const press=Math.sin(Math.PI*clamp((progress-.15)/.10));
-  const squash=.075*press+.06*Math.sin(Math.PI*impact);
-  const x=footX-run*flight, y=footY-rise*arc;
-  const fade=1-smooth(impact);
-  if(flight>0 && fade>.001) {
-    ctx.save();
-    ctx.globalAlpha=.73*fade;
-    ctx.strokeStyle='#bc9426'; ctx.lineWidth=isMobile?2:3; ctx.lineCap='round';
-    // Exact quadratic segment up to the wheel's present position.
-    ctx.beginPath(); ctx.moveTo(footX,footY);
-    ctx.quadraticCurveTo(footX-run*flight/2,footY-2*rise*flight,x,y); ctx.stroke();
-    ctx.strokeStyle='#383931'; ctx.lineWidth=1; ctx.setLineDash([2,6]);
-    ctx.translate(0,6); ctx.stroke(); ctx.restore();
+function drawBrushMorph(fade) {
+  const brushScale=Math.min(W*(isMobile?.73:.48),H*(isMobile?.47:.66))/175;
+  const brushX=W*(isMobile?.52:.63);
+  const brushY=H*(isMobile?.46:.42);
+  // A diagonal break travels from the extended hand across the board.
+  // The time of every grain's release depends on its original position.
+  for(const p of points){
+    const release=(p.u*.63+p.v*.37)*.35+p.r*.10;
+    const step=clamp((morph-release)/.55);
+    const slide=smooth(morph);
+    const burst=Math.sin(Math.PI*step);
+    const settle=smooth(step);
+    const x=geo.left+p.u*geo.w-W*.12*slide + burst*(p.dx-.45)*W*.20;
+    const y=geo.top+p.v*geo.h+H*.07*slide + burst*p.dy*H*.24;
+    const towardX=brushX+p.brushX*brushScale;
+    const towardY=brushY+p.brushY*brushScale;
+    ctx.globalAlpha=fade*(.58+p.r*.30)*(1-.48*burst);
+    ctx.fillStyle=brushShapes[p.brushPart].ink;
+    const size=(.85+p.size*1.4)*(isMobile?.72:1);
+    ctx.fillRect(x+(towardX-x)*settle,y+(towardY-y)*settle,size,size);
   }
   ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(-.16*Math.sin(2*Math.PI*flight));
-  ctx.scale(1+squash*.35,1-squash);
-  ctx.translate(-footX,-footY);
-  drawFigure(t,scrollScatter);
-  ctx.restore();
-  if(impact>0 && impact<1) {
-    ctx.save(); ctx.translate(x,footY); ctx.globalAlpha=1-smooth(impact);
-    ctx.strokeStyle='#373832'; ctx.lineCap='round'; ctx.lineWidth=isMobile?2:3;
-    const radius=(isMobile?35:58)*Math.sqrt(impact);
-    for(let i=0;i<7;i++){
-      const angle=Math.PI*(1.04+i*.15);
-      ctx.beginPath();ctx.moveTo(Math.cos(angle)*radius,Math.sin(angle)*radius*.65);
-      ctx.lineTo(Math.cos(angle)*(radius+12),Math.sin(angle)*(radius+12)*.65);ctx.stroke();
-    }
-    ctx.restore();
+  ctx.translate(brushX,brushY);
+  ctx.rotate(brushAngle);
+  ctx.scale(brushScale,brushScale);
+  ctx.translate(-87.5,0);
+  ctx.globalAlpha=.24*smooth((morph-.8)/.2);
+  for(const {path,ink} of brushShapes){
+    ctx.fillStyle=ink;
+    ctx.fill(path);
   }
+  ctx.restore();
+  ctx.globalAlpha=1;
 }
+
  function drawFlowEchoes(t){
    // Ripple-like comic rings, no harsh strobes and no permanent marks.
    ctx.save();
@@ -512,27 +525,26 @@ function drawSkateJump(t) {
  }
  function render(stamp=0){frame=0;if(document.hidden||!visible||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
   const t=stamp*.001;ctx.clearRect(0,0,W,H);
-  if(scrollScatter>.01){bg.style.opacity=String(1-scrollScatter*.55);}else{bg.style.opacity='1';}
+  bg.style.opacity=String(1-.22*Math.sin(morph*Math.PI));
   // Pointer influence decays even if the pointer stops inside the scene.
   pointer.speed*=.90;pointer.dx*=.90;pointer.dy*=.90;
-     drawSkateJump(t);
-   if(!reduced)drawFlowEchoes(t);
-  if(!reduced&&scrollScatter<.995)frame=requestAnimationFrame(render);
+  const morphFade=smooth(morph/.14);
+  if(morphFade<1) drawFigure(t,1-morphFade);
+  if(morphFade>0) drawBrushMorph(morphFade);
+  if(!reduced) drawFlowEchoes(t);
+  // The brush is static after the morph and redraws only when needed.
+  if(!reduced&&morphFade<1)frame=requestAnimationFrame(render);
 }
 function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.naturalWidth||!boardFigure.naturalWidth)return;
   const rect=scene.getBoundingClientRect();if(e.clientY<rect.top||e.clientY>rect.bottom)return;
   const screenX=e.clientX-rect.left,screenY=e.clientY-rect.top;
-  const footX=geo.left+geo.w*.51,footY=geo.top+geo.h*.94;
-  const angle=.16*Math.sin(2*Math.PI*flight);
-  const dx=screenX-footX+Math.min(W*(isMobile?.12:.17),230)*flight;
-  const dy=screenY-footY+Math.min(H*.13,geo.h*.24)*4*flight*(1-flight);
-  const now=performance.now(),x=footX+dx*Math.cos(angle)-dy*Math.sin(angle),y=footY+dx*Math.sin(angle)+dy*Math.cos(angle);
+  const now=performance.now(),x=screenX,y=screenY;
   if(pointer.on){
     const totalDX=x-pointer.lastX,totalDY=y-pointer.lastY;
     const distance=Math.hypot(totalDX,totalDY);
     // Impulses apply along the entire cursor trail, including intermediate
     // pointer events between animation frames; the spring then regroups them.
-    if(distance>1.4 && distance<260 && progress<.76){
+    if(distance>1.4 && distance<260 && morph<.14){
       const radius=isMobile?128:180,r2=radius*radius;
       const xA=pointer.lastX,yA=pointer.lastY,seg2=distance*distance;
       const intensity=clamp(distance/27,.22,1.15);
@@ -542,7 +554,7 @@ function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.natur
         const nearX=xA+ratio*totalDX,nearY=yA+ratio*totalDY;
         const px=p.x-nearX,py=p.y-nearY,d2=px*px+py*py;
         if(d2>=r2)continue;
-        const f=Math.pow(1-d2/r2,2.2)*intensity*(1-scrollScatter);
+        const f=Math.pow(1-d2/r2,2.2)*intensity;
         p.vx+=(totalDX*.20-py*.014)*f;
         p.vy+=(totalDY*.20+px*.014)*f;
         p.x+=totalDX*.045*f;p.y+=totalDY*.045*f;
@@ -554,7 +566,7 @@ function pointerMove(e){if(e.pointerType==="touch"||reduced||!personFigure.natur
     pointer.dy=clamp((y-pointer.lastY)*dt,-70,70);
     const magnitude=Math.hypot(pointer.dx,pointer.dy);
          pointer.speed=clamp(magnitude/24,0,1);
-     if(magnitude>2.5&&now-lastEchoTime>58&&progress<.75){
+     if(magnitude>2.5&&now-lastEchoTime>58&&morph<.14){
        hoverEchoes.push({x:screenX,y:screenY,life:.8,power:clamp(magnitude/37,0,1),seed:now*.001});
        if(hoverEchoes.length>15)hoverEchoes.shift();lastEchoTime=now;
      }

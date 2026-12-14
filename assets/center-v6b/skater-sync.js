@@ -26,7 +26,8 @@
 
   const chapter=document.getElementById('make-it-matter');
   const frame=document.getElementById('skater-frame');
-  if (!chapter || !frame) return;
+  const gallery=document.getElementById('gallery');
+  if (!chapter || !frame || !gallery) return;
   const surface=frame.parentElement;
   surface.addEventListener('click',event=>{
     // A native swipe cancels click. A completed tap can still activate the visible controls.
@@ -44,29 +45,24 @@
     pending=false;
     if(!ready || !frame.contentWindow) return;
     const w=frame.contentWindow;
-    // Incoming panel sits BEHIND the outgoing WORK panel during the
-    // overscroll transition. Hold the Skater at its original first frame
-    // until WORK has faded out; only then run its unmodified particle scrub.
-    const overScreens=Number(getComputedStyle(document.documentElement).getPropertyValue('--panel-overscroll-screens'))||.8;
-    const overlap=viewportHeight()*overScreens;
-    // Deliberate FULL-FIGURE HOLD: the incoming panel remains at frame 0.
-    // No child scroll is mapped until the complete skater has been visible
-    // for introHoldScreens viewport-heights after the overscroll handoff.
-    const holdScreens=Number(getComputedStyle(document.documentElement).getPropertyValue('--skater-intro-hold-screens'))||1.1;
-    const hold=viewportHeight()*holdScreens;
-    const length=Math.max(1, chapter.offsetHeight-viewportHeight()-overlap-hold);
+    const height=viewportHeight();
+    const styles=getComputedStyle(document.documentElement);
+    const overlap=height*(Number(styles.getPropertyValue('--panel-overscroll-screens'))||.8);
+    const hold=height*(Number(styles.getPropertyValue('--skater-intro-hold-screens'))||1.1);
     const top=chapter.getBoundingClientRect().top;
-    const raw=clamp((-top-overlap-hold)/length,0,1);
-    const progress=raw;
+    // Complete the brush before the wall enters and leave it pinned during the cover.
+    const coverStart=gallery.getBoundingClientRect().top-top-height;
+    const length=Math.max(1,coverStart-overlap-hold-height*.28);
+    const progress=clamp((-top-overlap-hold)/length,0,1);
     try {
       const childStage=w.document.getElementById('experience');
       if(!childStage)return;
       const innerLength=Math.max(1,childStage.offsetHeight-w.innerHeight);
-      const desired=progress*innerLength;
+      const desired=Math.round(progress*innerLength);
       if(Math.abs(w.scrollY-desired)>.2) w.scrollTo(0,desired);
       // Some browsers do not dispatch scroll for tiny fractional movement.
       // The original child listens for scroll and applies the animation.
-      w.dispatchEvent(new Event('scroll'));
+      w.dispatchEvent(new w.Event('scroll'));
     }catch(err){ console.warn('Skater chapter sync:',err); }
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}

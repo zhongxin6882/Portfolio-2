@@ -445,6 +445,13 @@
   height: calc(var(--about-vh, 1svh) * 245);
   background: #161b18;
   position: relative;
+  z-index: 9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #center-v6b .gallery {
+    /* The photo wall enters one viewport before the sticky skater releases. */
+    margin-top: calc(var(--about-vh, 1svh) * -100);
+  }
 }
 #center-v6b .gallery-stage{
   position: sticky;
