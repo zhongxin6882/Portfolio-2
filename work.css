@@ -742,7 +742,6 @@ html[lang="zh-CN"] .project-language-zh{display:inline!important}
 
 @media(min-width:851px){
   .work-index-item strong{margin-top:0}
-  .work-scroll-hint{position:fixed;left:18px;bottom:18px;display:block;font:12px var(--font-sans);color:#777;pointer-events:none}
   .work-scroll-hint span{flex:none;animation:work-scroll-marquee 12s linear infinite}
   body:has(#work-detail:not([hidden])) .work-scroll-hint{display:none}
 }
