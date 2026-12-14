@@ -375,7 +375,7 @@ body.about-english-only .inquiry-language { display:none!important; }
 
 </style>
 <link rel="stylesheet" href="../about-sprites.css?v=idle-blink-20261110">
-<link rel="stylesheet" href="../mobile-responsive.css?v=mobile-20261022a"><link rel="stylesheet" href="../brand.css?v=brand-hover-20261022">
+<link rel="stylesheet" href="../mobile-responsive.css?v=mobile-20261022a"><link rel="stylesheet" href="../scroll-cue.css"><link rel="stylesheet" href="../brand.css?v=brand-hover-20261022">
 <style>
 /* Image-led idea cards keep the original artwork and interaction intact. */
 .about-scroll-hint{position:absolute;z-index:5;left:clamp(24px,3vw,52px);bottom:24px;display:flex;align-items:center;gap:10px;color:#777;font:500 12px/1 Arial,sans-serif;letter-spacing:.04em;pointer-events:none}
@@ -415,7 +415,7 @@ body.has-idea-preview main.about-page{z-index:30}
 </style>
 <style>
 /* One font family across About, including dynamically mounted chapters. */
-body, body *:not(#menu, #menu *, .page-transition__title) { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
+body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 </style>
 </head>
 <body class="about-english-only" data-language-key="about-page-language-en-20261203" data-default-language="en">
@@ -458,7 +458,7 @@ body, body *:not(#menu, #menu *, .page-transition__title) { font-family: "PingFa
     </div>
     </div>
     <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" lang="zh-CN" alt=""><div class="idea-preview-content"><h3 id="idea-title" lang="en"></h3><p id="idea-description" lang="zh-CN"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
-    <div class="about-scroll-hint" aria-hidden="true"><span>SCROLL</span><span class="about-scroll-arrow">↓</span></div>
+    <div class="about-scroll-hint site-scroll-hint" aria-hidden="true">Scroll</div>
   </section>
   <div class="right-panel">
     <section class="hero-copy" aria-labelledby="about-title"><h1 id="about-title" data-en="About me">关于我</h1><span class="orange-square" aria-hidden="true"></span><h2 data-en="September Fifteen">九月十五</h2><p class="hero-role" data-en="AI Product Manager · UX Designer · Video Editor">AI产品经理 / UX设计 / 视频剪辑</p><div class="hero-summary"><p data-en="I’m an AI product manager with extensive experience in user experience design and video editing.">我是一名 AI 产品经理，也拥有丰富的用户体验设计和视频剪辑经验。</p><p data-en="I’ve worked on large-scale enterprise and consumer products. I identify problems in real-world use, translate user needs into features, and help customers put them to work.">在产品方面，我参与过大型 B 端和 C 端项目，擅长从实际使用场景中识别用户痛点，将需求转化为可落地的功能方案，推动产品在客户业务中应用。</p><p data-en="I turn complex workflows into clear, usable interactions. Consistent design standards and interaction patterns help people move between tasks with confidence.">在设计方面，我擅长把复杂的业务流程转化为清晰、易用的交互，并通过统一设计规范和操作逻辑，让产品在不同场景中保持一致的体验。</p><p data-en="I combine live-action footage with AI-generated visuals, using editing, pacing, and storytelling for digital human videos, corporate films, and product promotions.">在视频方面，我将实拍素材与 AI 生成画面结合，通过剪辑、节奏和叙事呈现内容，应用于数字人视频、企业宣传片、产品宣传等场景。</p></div></section>

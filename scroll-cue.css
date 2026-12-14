@@ -1,0 +1,4 @@
+/* One desktop scroll cue for Work, About and Playground. */
+@media(min-width:851px){
+  .work-home .site-scroll-hint,.about-scroll-hint.site-scroll-hint,.playground-body .site-scroll-hint{position:fixed;z-index:5;left:18px;bottom:18px;display:block;margin:0;color:#777;font:12px "DM Sans","PingFang SC","苹方-简",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","微软雅黑","Noto Sans SC","Source Han Sans SC",Arial,sans-serif;letter-spacing:normal;pointer-events:none}
+}

@@ -114,7 +114,7 @@ projects.push({
   name:'YOUNG READING', type:'Product Design', date:'2024',
   description:'年轻阅读产品设计，展示产品理念、视觉规范与移动端界面。',
   role:'', awards:'', image:updatedCover('young-reading/revised'), remote:updatedCover('young-reading/revised'),
-  gallery:Array.from({length:19},(_,i)=>`assets/work/young-reading/revised/${String(i+4).padStart(2,'0')}.webp`), theme:'white'
+  gallery:Array.from({length:28},(_,i)=>`assets/work/young-reading/20261214/${String(i+1).padStart(2,'0')}.webp`), theme:'white'
 });
 projects.push({
   name:'POP VISUAL STORIES', type:'Illustration & Brand Design', date:'',
