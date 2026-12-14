@@ -341,7 +341,7 @@ const projectPalette=(project,index)=>project.name==='Neon Hound'
 const stack=document.getElementById('work-stack'),list=document.getElementById('work-index-items'),info={role:document.getElementById('work-role'),date:document.getElementById('work-date'),about:document.getElementById('work-about'),number:document.getElementById('work-number')};
 const cards=[],items=[];let active=-1,focused=-1;
 // count 是真实项目数；index.html 里的分母是硬编码的，增删项目要两处同步。
-const count=projects.length,phoneLooping=()=>innerWidth<=760,looping=()=>innerWidth>850||phoneLooping();
+const isWorkActive=()=>document.body.classList.contains('work-home'),count=projects.length,phoneLooping=()=>innerWidth<=760,looping=()=>isWorkActive()&&(innerWidth>850||phoneLooping());
 const clamp=gsap.utils.clamp;
 const wrap=n=>((n%count)+count)%count;
 // 环形最短距离（带符号）：决定卡片往哪个方向偏移，并处理首尾回绕。
@@ -403,7 +403,7 @@ function playPageTurnSound(){
   });
 }
 window.__portfolioWorkSfxState=()=>({clicks:clickSounds,turns:turnSounds,state:sfxContext?.state||'idle'});
-window.addEventListener('pagehide',()=>{sfxContext?.close().catch(()=>{});sfxContext=null;sfxNoise=null});
+const closeWorkSfx=()=>{sfxContext?.close().catch(()=>{});sfxContext=null;sfxNoise=null};window.addEventListener('pagehide',closeWorkSfx);window.addEventListener('portfolio:pagehide',closeWorkSfx);
 document.addEventListener('click',event=>{
   if(event.isTrusted&&event.target.closest('.work-paper-hotspot,.work-paper-hotspot-neighbor,.work-card button,.work-index-item,#work-visit,#work-focus button,#work-detail button'))playClickSound();
 },true);
@@ -547,10 +547,10 @@ addEventListener('touchend',()=>{if(touchTracking&&focused<0)queueSnap();touchTr
 addEventListener('touchcancel',()=>{touchTracking=false},{passive:true});
 addEventListener('keydown',e=>{if(!looping()||focused>=0)return;const move=({ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1})[e.key];if(move){e.preventDefault();withSound(()=>{});quickSwitch=false;targetPosition=Math.round(targetPosition)+move;scheduleFrame()}},{passive:false});
 // ── 移动端路径：不接管滚动，只根据卡片几何中心找出最接近视口中心的那个并高亮。
-function updateMobile(){if(looping())return;let closest=0,best=Infinity;cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<best){best=d;closest=i}if(r.bottom>0&&r.top<innerHeight*1.5)card.classList.add('is-visible')});setActive(closest)}
+function updateMobile(){if(!isWorkActive()||looping())return;let closest=0,best=Infinity;cards.forEach((card,i)=>{const r=card.getBoundingClientRect(),d=Math.abs(r.top+r.height/2-innerHeight/2);if(d<best){best=d;closest=i}if(r.bottom>0&&r.top<innerHeight*1.5)card.classList.add('is-visible')});setActive(closest)}
 addEventListener('scroll',updateMobile,{passive:true});
 // 跨断点切换时清空桌面端写在元素上的内联样式，交还给 CSS 与移动端逻辑。
-addEventListener('resize',()=>{if(looping()){render()}else{cards.forEach(c=>{c.style.visibility='';c.style.pointerEvents='';c.querySelector('button').style.pointerEvents='';c.style.opacity='';c.style.zIndex=''});items.forEach(i=>{i.style.visibility='';i.style.pointerEvents='';i.style.opacity=''});active=-1;updateMobile()}});
+addEventListener('resize',()=>{if(!isWorkActive())return;if(looping()){render()}else{cards.forEach(c=>{c.style.visibility='';c.style.pointerEvents='';c.querySelector('button').style.pointerEvents='';c.style.opacity='';c.style.zIndex=''});items.forEach(i=>{i.style.visibility='';i.style.pointerEvents='';i.style.opacity=''});active=-1;updateMobile()}});
 if(looping())render();else updateMobile();
 // ── 两级浮层：openFocus 预览 → openDetail 详情 → closeOverlays 关闭（Esc 同样触发）。
 // i === 0 是特例：详情里额外注入 3 张远程图，并给出通往 fromanother.html 的案例链接。

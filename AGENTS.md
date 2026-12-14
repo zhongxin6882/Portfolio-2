@@ -49,7 +49,7 @@
 - `mobile-responsive.css`：手机布局、折叠菜单及各主页面响应式覆盖，当前主要断点为 `760px`；还包含更窄设备与减弱动效规则。
 - `site-header.js`：导航/折叠菜单、北京时间、Web Audio 音频；旧事件监听使用捕获阶段，新增监听前必须排除冲突。
 - `locale.js`：中英双语映射、语言持久化、动态文本节点监听。
-- `page-transition.js`：站内页面转场，使用 `sessionStorage` 在导航前后传递状态。
+- `page-transition.js`：Work / About / Playground / Contact 采用同文档路由与页面 DOM 缓存；保留同一个 Audio 实例、页面转场、历史记录与页面滚动状态。非白名单页面仍按普通链接导航。
 - `brand-template.html` + `brand.css` + `brand-motion.js`：四个主页面的共享四面翻转标识。
 - `vite.config.js`：多页面入口、全局品牌注入、经典脚本复制与 CSS 顺序/缓存哈希处理。
 - `scripts/verify-global-brand.mjs`：主要页面品牌契约检查。

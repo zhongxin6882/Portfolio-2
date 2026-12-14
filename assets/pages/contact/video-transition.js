@@ -7,8 +7,10 @@ const slider = document.getElementById('contact-transition-duration');
 const effect = document.getElementById('contact-transition-effect');
 const label = document.getElementById('contact-transition-value');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let routeActive = true;
 const playButton = document.querySelector('.contact-play');
 async function requestPlayback(media) {
+  if (!routeActive) return;
   media.muted = true;
   media.defaultMuted = true;
   media.playsInline = true;
@@ -34,6 +36,18 @@ window.addEventListener('pageshow', () => {
 });
 const ctx = canvas.getContext('2d');
 let animation, switched = false;
+window.addEventListener('portfolio:pagehide', () => {
+  routeActive = false;
+  cancelAnimationFrame(animation);
+  canvas.classList.remove('is-visible');
+  video.style.visibility = '';
+  video.pause();
+  second.pause();
+});
+window.addEventListener('portfolio:pageenter', () => {
+  routeActive = true;
+  if (!reduced.matches) requestPlayback(switched ? second : video);
+});
 slider.addEventListener('input', () => label.textContent = `${Number(slider.value).toFixed(1)} 秒`);
 function frame(source = video) {
   const image = document.createElement('canvas');

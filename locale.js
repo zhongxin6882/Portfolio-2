@@ -177,6 +177,7 @@
   }
   const toggle=document.querySelector('.language-toggle');
   const bilingual=[...document.querySelectorAll('[data-en]')].map(element=>({element,zh:element.innerHTML,en:element.dataset.en}));
+  const bilingualElements=new WeakSet(bilingual.map(item=>item.element));
   // ── 语言状态解析：优先读「本页专属」记忆（body 的 data-language-key），
   // 否则读全站共享的 localStorage['jiuyueshiwu-language']，最终兜底 'en'。
   // ⚠️ 目前只有 index.html 设了 data-default-language="zh"，其余页面首屏是英文。
@@ -210,6 +211,18 @@
   // 每个文本节点先 trim 并压缩连续空格再查字典；命中则把原文存进 sourceText / stored 以便还原，
   // 然后原地改写 nodeValue（保留原有的首尾空白）。动态插入的节点由 childList 分支捕获，
   // 所以 work.js / playground.js 生成的卡片无需额外接线即可被翻译。
+  function registerBilingual(root){
+    const candidates=[];
+    if(root?.nodeType===Node.ELEMENT_NODE && root.matches('[data-en]')) candidates.push(root);
+    root?.querySelectorAll?.('[data-en]').forEach(element=>candidates.push(element));
+    for(const element of candidates){
+      if(bilingualElements.has(element)) continue;
+      bilingualElements.add(element);
+      const item={element,zh:element.innerHTML,en:element.dataset.en};
+      bilingual.push(item);
+      element.innerHTML=language==='en'?item.en:item.zh;
+    }
+  }
   function registerDynamicText(node){
     if(node.parentElement?.closest('script,style,.language-toggle,.project-language-pair,.page-transition')) return;
     const raw=node.nodeValue||'', value=raw.trim().replace(/\s+/g,' ');
@@ -231,14 +244,21 @@
       } else for(const added of record.addedNodes){
         if(added.nodeType===Node.TEXT_NODE) registerDynamicText(added);
         else if(added.nodeType===Node.ELEMENT_NODE){
+          registerBilingual(added);
           const walk=document.createTreeWalker(added,NodeFilter.SHOW_TEXT);
           while(walk.nextNode()) registerDynamicText(walk.currentNode);
         }
       }
     }
   });
-  // About is static; avoid a body-wide observer during its initial render.
-  if(!document.querySelector('.about-page')) textObserver.observe(document.body,{subtree:true,characterData:true,childList:true});
+  // Keep observing the body: route transitions insert cached/new page trees without reloading this runtime.
+  textObserver.observe(document.body,{subtree:true,characterData:true,childList:true});
+  window.addEventListener('portfolio:routechange',()=>{
+    registerBilingual(document.body);
+    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walk.nextNode()) registerDynamicText(walk.currentNode);
+    apply(language);
+  });
   // ── 语言切换按钮 .language-toggle：点击后中英翻转，更新按钮文字与 aria-pressed，并持久化。
   if(toggle) toggle.addEventListener('click',()=>apply(language==='en'?'zh':'en'));
   apply(language);

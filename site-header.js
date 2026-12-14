@@ -122,6 +122,7 @@
   if (toggle) {
     const trackUrl = new URL('assets/audio/summer-piano.mp3', document.currentScript.src);
     const music = new Audio();
+    window.__portfolioMusic = music;
     music.preload = 'none';
     music.loop = true;
     music.volume = .3;

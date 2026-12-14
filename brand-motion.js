@@ -1,47 +1,55 @@
 import { gsap } from 'gsap';
 
-const flip = document.querySelector('.chrome .brand-flip');
-if (flip && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  // One quarter-turn per 420px: copyright, person, copyright, person.
-  // The 58px-wide prism uses a 29px center-to-face offset.
-  const rotate = gsap.quickTo(flip, 'rotationY', {
-    duration: 0.28,
-    ease: 'power2.out',
-    overwrite: 'auto'
-  });
-  const update = () => {
-    const available = document.scrollingElement.scrollHeight - window.innerHeight;
-    const distance = Math.max(1, Math.min(420, available));
-    rotate(-window.scrollY * 90 / distance);
-  };
-  window.addEventListener('scroll', update, { passive: true });
-  // Playground may scroll its picture stream independently of the window.
-  const pictureStream = document.querySelector('.play-grid');
-  if (pictureStream) {
-    const updateStream = () => {
-      if (pictureStream.scrollHeight > pictureStream.clientHeight + 1) {
-        rotate(-pictureStream.scrollTop * 90 / Math.min(420, pictureStream.scrollHeight - pictureStream.clientHeight));
-      }
-    };
-    pictureStream.addEventListener('scroll', updateStream, { passive: true });
-    if (pictureStream.scrollTop > 0) updateStream();
+if (!window.__portfolioBrandMotionInstalled) {
+window.__portfolioBrandMotionInstalled = true;
+let flip = null, rotate = null, pictureStream = null, projectDetail = null;
+let streamHandler = null, detailHandler = null;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function bindRouteTargets() {
+  const nextFlip = document.querySelector('.chrome .brand-flip');
+  if (nextFlip !== flip) {
+    flip = nextFlip;
+    rotate = flip && !reducedMotion.matches ? gsap.quickTo(flip, 'rotationY', {
+      duration: 0.28, ease: 'power2.out', overwrite: 'auto'
+    }) : null;
   }
-  const projectDetail = document.getElementById('work-detail');
-  if (projectDetail) {
-    projectDetail.addEventListener('scroll', () => {
-      if (projectDetail.hidden) return;
-      const available = projectDetail.scrollHeight - projectDetail.clientHeight;
-      const distance = Math.max(1, Math.min(420, available));
-      rotate(-projectDetail.scrollTop * 90 / distance);
-    }, { passive: true });
+  const nextStream = document.querySelector('.play-grid');
+  if (pictureStream && streamHandler) pictureStream.removeEventListener('scroll', streamHandler);
+  pictureStream = nextStream;
+  streamHandler = pictureStream ? () => {
+    if (!rotate || !pictureStream || pictureStream.scrollHeight <= pictureStream.clientHeight + 1) return;
+    rotate(-pictureStream.scrollTop * 90 / Math.max(1, Math.min(420, pictureStream.scrollHeight - pictureStream.clientHeight)));
+  } : null;
+  if (pictureStream && streamHandler) {
+    pictureStream.addEventListener('scroll', streamHandler, { passive: true });
+    streamHandler();
   }
-  window.addEventListener('work:position', event => {
-    if (window.innerWidth > 850 && (!projectDetail || projectDetail.hidden)) {
-      rotate(-event.detail.position * 90);
-    }
-  });
+  const nextDetail = document.getElementById('work-detail');
+  if (projectDetail && detailHandler) projectDetail.removeEventListener('scroll', detailHandler);
+  projectDetail = nextDetail;
+  detailHandler = projectDetail ? () => {
+    if (!rotate || !projectDetail || projectDetail.hidden) return;
+    const available = projectDetail.scrollHeight - projectDetail.clientHeight;
+    rotate(-projectDetail.scrollTop * 90 / Math.max(1, Math.min(420, available)));
+  } : null;
+  if (projectDetail && detailHandler) projectDetail.addEventListener('scroll', detailHandler, { passive: true });
   update();
 }
+
+function update() {
+  if (!rotate) return;
+  const available = document.scrollingElement.scrollHeight - window.innerHeight;
+  const distance = Math.max(1, Math.min(420, available));
+  rotate(-window.scrollY * 90 / distance);
+}
+window.addEventListener('scroll', update, { passive: true });
+window.addEventListener('work:position', event => {
+  if (window.innerWidth > 850 && (!projectDetail || projectDetail.hidden) && rotate) rotate(-event.detail.position * 90);
+});
+window.addEventListener('portfolio:routechange', bindRouteTargets);
+reducedMotion.addEventListener?.('change', bindRouteTargets);
+bindRouteTargets();
 
 /*
  * Single horizontal sound wave, following the 2026-10-23 reference recording.
@@ -120,4 +128,6 @@ if (audioToggle && audioWave) {
     observer.disconnect();
   }, { once: true });
   syncWave();
+}
+
 }

@@ -13,6 +13,8 @@ async function mountCenterV6B(){
   if (!about || document.getElementById('center-v6b')) return;
   const sheet = document.createElement('style');
   sheet.id='center-v6b-styles';
+  sheet.dataset.portfolioRouteStyle='about';
+  sheet.dataset.portfolioOriginalMedia='all';
   sheet.textContent=cssText;
   document.head.appendChild(sheet);
   const extension = document.createElement('div');
@@ -24,6 +26,7 @@ async function mountCenterV6B(){
   const chrome = document.querySelector('.chrome');
   const controls = chrome ? [...chrome.children].filter(node => !node.matches('.brand')) : [];
   const updateHeader = () => {
+    if (!about.isConnected) return;
     const hidden = about.getBoundingClientRect().bottom <= innerHeight * .98;
     chrome?.classList.toggle('chapters-active', hidden);
     if (hidden && chrome?.classList.contains('mobile-menu-open')) document.getElementById('menuToggle')?.click();
@@ -46,7 +49,7 @@ async function mountCenterV6B(){
   window.initGsapEnhancements?.();
   const gallery = extension.querySelector('#gallery');
   const footer = extension.querySelector('.contact-outro');
-  const updateBrand = () => document.body.classList.toggle('about-dark-section', gallery.getBoundingClientRect().top <= 60 && footer.getBoundingClientRect().bottom > 0);
+  const updateBrand = () => { if (!extension.isConnected || !gallery?.isConnected || !footer?.isConnected) return; document.body.classList.toggle('about-dark-section', gallery.getBoundingClientRect().top <= 60 && footer.getBoundingClientRect().bottom > 0); };
   addEventListener('scroll', updateBrand, {passive:true});
   addEventListener('resize', updateBrand, {passive:true});
   updateBrand();
@@ -56,6 +59,20 @@ async function mountCenterV6B(){
       gsap.fromTo(footer,{y:amount},{y:0,duration:.9,ease:'bounce.out',overwrite:true});
     }});
   }
+  window.addEventListener('portfolio:pagehide', () => {
+    ScrollTrigger.getAll().forEach(trigger => trigger.disable(false, false));
+    chrome?.classList.remove('chapters-active');
+    for (const node of controls) node.inert = false;
+    sheet.media = 'not all';
+  });
+  window.addEventListener('portfolio:pageenter', () => {
+    if (!about.isConnected) return;
+    sheet.media = 'all';
+    ScrollTrigger.getAll().forEach(trigger => trigger.enable(false, false));
+    ScrollTrigger.refresh();
+    updateHeader();
+    updateBrand();
+  });
   window.dispatchEvent(new Event('resize'));
 }
 mountCenterV6B().catch(error=>{
