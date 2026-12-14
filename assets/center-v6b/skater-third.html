@@ -149,6 +149,10 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 .hero h1 { line-height:.91; }
 @media(min-width:701px){.hero h1 { letter-spacing:-.065em; }}
+.hero h1 .phrase-stage { display:grid; }
+.hero h1 .phrase-stage > span { grid-area:1 / 1; padding-left:0; }
+.hero h1 .phrase-initial { opacity:calc(1 - var(--tag-progress,0)); }
+.hero h1 .phrase-landing { opacity:var(--tag-progress,0); }
 .hero h1 .hero-phrase {
   white-space:nowrap;
   clip-path:inset(0 -.08em calc(var(--phrase-dip,0) * 48%) 0);
@@ -228,7 +232,7 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
   
-  <div class="hero" id="hero"><h1><span>MAKE</span> <span class="hero-phrase">IT <span class="matter-highlight">MATTER</span>.</span></h1><p class="tag"><span class="tag-initial">从灵感到落地，让每一个想法都有实现的可能。</span><span class="tag-landing" aria-hidden="true">以创意打破常规，以设计解决问题，让体验更有价值。</span></p></div>
+  <div class="hero" id="hero"><h1><span>MAKE</span> <span class="hero-phrase phrase-stage"><span class="phrase-initial">IDEAS REAL</span><span class="phrase-landing" aria-hidden="true">IT <span class="matter-highlight">MATTER</span>.</span></span></h1><p class="tag"><span class="tag-initial">从灵感到落地，让每一个想法都有实现的可能。</span><span class="tag-landing" aria-hidden="true">以创意打破常规，以设计解决问题，让体验更有价值。</span></p></div>
   
   
   <div class="progress" aria-hidden="true"><span class="track"><span class="fill" id="fill"></span></span></div>
@@ -443,6 +447,8 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   update();
 }
 let morph=0;
+const initialPhrase = hero.querySelector('.phrase-initial');
+const landingPhrase = hero.querySelector('.phrase-landing');
 const initialTag = hero.querySelector('.tag-initial');
 const landingTag = hero.querySelector('.tag-landing');
 let transitionPopped = false;
@@ -454,6 +460,8 @@ function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced
   hero.style.setProperty('--phrase-dip', dip);
   hero.style.setProperty('--tag-progress', tagProgress);
   hero.style.setProperty('--ink', smooth((progress-.55)/.21));
+  initialPhrase.setAttribute('aria-hidden', String(tagProgress >= .5));
+  landingPhrase.setAttribute('aria-hidden', String(tagProgress < .5));
   initialTag.setAttribute('aria-hidden', String(tagProgress >= .5));
   landingTag.setAttribute('aria-hidden', String(tagProgress < .5));
   credit.style.opacity = String(smooth((progress-.56)/.30));
