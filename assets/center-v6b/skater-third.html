@@ -31,13 +31,11 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 .instructions small{display:block;font-size:10px;font-weight:400;letter-spacing:.08em}
 .progress{position:absolute;z-index:4;bottom:38px;left:49%;display:flex;gap:10px;align-items:center;font:700 10px "Courier New",monospace}.track{display:block;width:95px;height:2px;background:#bdbab4}.fill{display:block;width:0;height:100%;background:#161615}
 .stamp{position:absolute;z-index:4;right:28px;bottom:27px;border:2px solid #151514;border-radius:50%;width:96px;height:96px;display:grid;place-items:center;font:bold 10px/1.4 "Courier New",monospace;text-align:center;letter-spacing:.04em;transform:rotate(14deg)}
-.midcopy{position:absolute;z-index:4;left:50%;top:50%;max-width:630px;width:80%;text-align:center;transform:translate3d(-50%,15vh,0);opacity:0;pointer-events:none;will-change:transform,opacity}
-.midcopy .eyebrow{font:700 12px "Courier New",monospace;letter-spacing:.25em}.midcopy h2{font-weight:900;font-size:clamp(40px,7.6vw,112px);letter-spacing:-.075em;line-height:.93;margin:22px 0}.midcopy p{font:500 14px/1.8 "Courier New",monospace}
 .end{min-height:70svh;background:#161615;color:#f4f0e9;padding:8vw 7vw 6vw;display:flex;flex-direction:column;justify-content:space-between;gap:50px}.end small{font:600 11px "Courier New",monospace;letter-spacing:.15em}.end h2{margin:15px 0;font-size:clamp(56px,11vw,150px);letter-spacing:-.085em;line-height:.86}.end p{font:14px/1.8 "Courier New",monospace;max-width:700px;color:#ccc7be}.end a{text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:5px;width:max-content}
 .motion-button{position:absolute;z-index:9;bottom:132px;right:25px;background:#111;color:#fff;border:0;border-radius:40px;padding:13px 17px;font:700 11px "Courier New",monospace;cursor:pointer;display:none}
 .motion-button:focus-visible{outline:3px solid #e45e37;outline-offset:3px}
-@media(max-width:700px){.experience{height:280svh}.scene{min-height:0}.head{left:17px;right:17px;top:18px;font-size:9px}.head .label{display:none}.bgtype{top:12%;left:-10%;font-size:68vw}.wall{bottom:-8%;height:80%}.hero{left:6vw;top:11%;max-width:100%}.hero h1{font-size:clamp(75px,21vw,125px)}.hero .index{font-size:10px;margin-bottom:10px}.hero .tag{display:none}.graphicShade{background:linear-gradient(180deg,rgba(237,237,237,.74) 0%,transparent 34%)}.vert{right:10px;top:38%;font-size:9px}.instructions{left:17px;bottom:20px;font-size:10px}.progress{left:44%;bottom:28px;gap:6px}.track{width:45px}.stamp{right:15px;bottom:15px;width:64px;height:64px;font-size:7px}.midcopy{width:88%}.midcopy h2{font-size:clamp(50px,12vw,80px)}.motion-button{bottom:90px;right:12px}.end{padding:65px 24px}}
-@media(prefers-reduced-motion:reduce){.backdrop{transition:none}html:not(.force-motion) .experience{height:105svh}html:not(.force-motion) .midcopy{display:none}}
+@media(max-width:700px){.experience{height:280svh}.scene{min-height:0}.head{left:17px;right:17px;top:18px;font-size:9px}.head .label{display:none}.bgtype{top:12%;left:-10%;font-size:68vw}.wall{bottom:-8%;height:80%}.hero{left:6vw;top:11%;max-width:100%}.hero h1{font-size:clamp(75px,21vw,125px)}.hero .index{font-size:10px;margin-bottom:10px}.hero .tag{display:none}.graphicShade{background:linear-gradient(180deg,rgba(237,237,237,.74) 0%,transparent 34%)}.vert{right:10px;top:38%;font-size:9px}.instructions{left:17px;bottom:20px;font-size:10px}.progress{left:44%;bottom:28px;gap:6px}.track{width:45px}.stamp{right:15px;bottom:15px;width:64px;height:64px;font-size:7px}.motion-button{bottom:90px;right:12px}.end{padding:65px 24px}}
+@media(prefers-reduced-motion:reduce){.backdrop{transition:none}html:not(.force-motion) .experience{height:105svh}html:not(.force-motion) .scene-credit{display:none}}
 
 /* eleve / POP ART — fit the full composition on narrow and wide screens. */
 .scene { min-height: 0; }
@@ -147,31 +145,51 @@ a{color:inherit}.experience{height:325svh;position:relative}.scene{position:stic
 .scene .stamp{right:clamp(18px,3vw,50px);bottom:clamp(18px,4vh,40px);width:clamp(128px,11vw,170px);height:clamp(128px,11vw,170px)}
 @media(max-width:700px){.scene .stamp{right:18px;bottom:65px;width:clamp(100px,27vw,120px);height:clamp(100px,27vw,120px)}}
 
-.midcopy h2 { position:relative; width:max-content; max-width:100%; margin-inline:auto; isolation:isolate; }
-.midcopy h2::after {
-  content:""; position:absolute; z-index:-1; inset:69% -2% 1% 46%;
-  background:#e1bd48; clip-path:polygon(1% 20%,100% 0,97% 78%,0 100%);
-  transform:scaleX(var(--ink,0)); transform-origin:left;
-}
+/* Both stages share a left-aligned headline and subtitle. */
+html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 .hero h1 { line-height:.91; }
 @media(min-width:701px){.hero h1 { letter-spacing:-.065em; }}
-.midcopy { top:auto; bottom:55px; }
-.scene .progress { bottom:15.5px; }
-@media(max-width:700px){.scene .progress { bottom:15.5px; }}
-.midcopy h2 { transform-origin:50% 85%; }
-/* Match the About page typography throughout the embedded experience. */
-html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
-.midcopy h2 { font-size:clamp(34px, 5.8vw, 90px); letter-spacing:-.055em; }
-.midcopy p { margin:0; }
-.hero-phrase,.landing-phrase { white-space:nowrap; }
-.hero-phrase { will-change:clip-path,transform; }
-.landing-phrase { display:inline-block; }
-.midcopy .eyebrow { display:block; margin-top:18px; font-size:16px; line-height:1.25; }
-@media(max-width:700px){
-  .midcopy h2 { font-size:clamp(26px,8vw,50px); margin-block:12px; }
-  .midcopy p { font-size:12px; }
-  .midcopy .eyebrow { margin-top:14px; letter-spacing:.15em; }
+.hero h1 .hero-phrase {
+  white-space:nowrap;
+  clip-path:inset(0 -.08em calc(var(--phrase-dip,0) * 48%) 0);
+  transform:translateY(calc(var(--phrase-dip,0) * .34em));
+  opacity:calc(1 - var(--phrase-dip,0) * .7);
 }
+.hero h1 .matter-highlight {
+  display:inline-block;
+  position:relative;
+  isolation:isolate;
+}
+.matter-highlight::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:74% 0 0;
+  background:#ef6355;
+  clip-path:polygon(1% 18%,100% 0,97% 82%,0 100%);
+  transform:scaleX(var(--ink,0));
+  transform-origin:left;
+}
+.hero .tag { display:grid; }
+.hero .tag span { grid-area:1 / 1; }
+.hero .tag-initial { opacity:calc(1 - var(--tag-progress,0)); }
+.hero .tag-landing { opacity:var(--tag-progress,0); }
+.scene-credit {
+  position:absolute;
+  z-index:4;
+  left:50%;
+  bottom:55px;
+  width:max-content;
+  max-width:94%;
+  transform:translateX(-50%);
+  opacity:0;
+  pointer-events:none;
+  text-align:center;
+  font:700 16px/1.25 sans-serif;
+  letter-spacing:.25em;
+}
+.scene .progress { bottom:15.5px; }
+@media(max-width:700px){.scene-credit { letter-spacing:.15em; }}
 </style>
 </head>
 <body>
@@ -210,12 +228,12 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
   <canvas id="portrait" aria-hidden="true"></canvas>
   <canvas id="popPhysics" aria-hidden="true"></canvas>
   
-  <div class="hero" id="hero"><h1><span>MAKE</span> <span class="hero-phrase">IT MATTER.</span></h1><p class="tag">从灵感到落地，让每一个想法都有实现的可能。</p></div>
+  <div class="hero" id="hero"><h1><span>MAKE</span> <span class="hero-phrase">IT <span class="matter-highlight">MATTER</span>.</span></h1><p class="tag"><span class="tag-initial">从灵感到落地，让每一个想法都有实现的可能。</span><span class="tag-landing" aria-hidden="true">以创意打破常规，以设计解决问题，让体验更有价值。</span></p></div>
   
   
   <div class="progress" aria-hidden="true"><span class="track"><span class="fill" id="fill"></span></span></div>
   <div class="stamp" aria-label="STILL IN MOTION" role="img"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="center-type-orbit" d="M100 100m-72 0a72 72 0 1 1 144 0a72 72 0 1 1-144 0" /></defs><circle class="ring-outline" cx="100" cy="100" r="87"/><circle class="ring-inner" cx="100" cy="100" r="50"/><circle class="ring-detail" cx="100" cy="100" r="39"/><circle class="ring-detail ring-ticks" cx="100" cy="100" r="93"/><circle class="ring-hub" cx="100" cy="100" r="18"/><path class="ring-cross" d="M100 75v10 M100 115v10 M75 100h10 M115 100h10"/><text class="ring-lettering"><textPath href="#center-type-orbit" startOffset="0%">STILL IN MOTION · STILL IN MOTION · </textPath></text><text class="ring-center" x="100" y="104" text-anchor="middle">✳</text></svg></div>
-  <div class="midcopy" id="midcopy"><h2 aria-hidden="true">MAKE <span class="landing-phrase">IT MATTER.</span></h2><p>以创意打破常规，以设计解决问题，让体验更有价值。</p><span class="eyebrow">PLAYFUL DESIGN × CENTER</span></div>
+  <div class="scene-credit" id="scene-credit">PLAYFUL DESIGN × CENTER</div>
   <button class="motion-button" id="motionBtn" type="button">ENABLE PARTICLE MOTION ↗</button>
  </div>
 </section>
@@ -224,7 +242,7 @@ html, body, body * { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei"
 <script>
 (() => {
 'use strict';
-const canvas=document.getElementById('portrait'),ctx=canvas.getContext('2d',{alpha:true}),scene=document.getElementById('scene'),stage=document.getElementById('experience'),hero=document.getElementById('hero'),midcopy=document.getElementById('midcopy'),fill=document.getElementById('fill'),bg=document.getElementById('backdrop'),motionBtn=document.getElementById('motionBtn');
+const canvas=document.getElementById('portrait'),ctx=canvas.getContext('2d',{alpha:true}),scene=document.getElementById('scene'),stage=document.getElementById('experience'),hero=document.getElementById('hero'),credit=document.getElementById('scene-credit'),fill=document.getElementById('fill'),bg=document.getElementById('backdrop'),motionBtn=document.getElementById('motionBtn');
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');let reduced=motionQuery.matches;
 if(reduced){motionBtn.style.display='block';motionBtn.onclick=()=>{reduced=false;document.documentElement.classList.add('force-motion');motionBtn.style.display='none';update();};}
 const mobileQuery=matchMedia('(max-width:700px)');
@@ -425,26 +443,20 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   update();
 }
 let morph=0;
-const headline = midcopy.querySelector('h2');
-const heroPhrase = hero.querySelector('.hero-phrase');
-const landingPhrase = headline.querySelector('.landing-phrase');
+const initialTag = hero.querySelector('.tag-initial');
+const landingTag = hero.querySelector('.tag-landing');
 let transitionPopped = false;
 function update(){const travel=Math.max(1,stage.offsetHeight-H);progress=reduced?0:clamp(-stage.getBoundingClientRect().top/travel);
   morph=clamp((progress-.16)/.68);
-  const land = smooth((progress-.56)/.30);
-  const exit = smooth((progress-.18)/.34);
-  hero.style.transform = `translate3d(${-exit*72}vw,${exit*3}vh,0) rotate(${-exit*5}deg)`;
-  hero.style.opacity = String(1-exit);
-  const phraseExit = smooth((progress-.18)/.29);
-  heroPhrase.style.clipPath = `inset(0 ${phraseExit*100}% 0 0)`;
-  heroPhrase.style.transform = `translateY(${phraseExit*28}%)`;
-  midcopy.style.opacity = String(land);
-  midcopy.style.transform = `translate3d(-50%,${(1-land)*10}vh,0)`;
-  headline.style.transform = `rotate(${-5*(1-land)}deg) scale(${.88+.12*land+.07*Math.sin(land*Math.PI)})`;
-  const phraseIn = smooth((progress-.61)/.21);
-  landingPhrase.style.clipPath = `inset(0 ${(1-phraseIn)*100}% 0 0)`;
-  landingPhrase.style.transform = `translateY(${(1-phraseIn)*24}%)`;
-  headline.style.setProperty('--ink', smooth((progress-.66)/.15));
+  // Keep MAKE anchored as the second line dips and returns with the brush stroke.
+  const dip = smooth((progress-.23)/.22) * (1-smooth((progress-.45)/.24));
+  const tagProgress = smooth((progress-.44)/.21);
+  hero.style.setProperty('--phrase-dip', dip);
+  hero.style.setProperty('--tag-progress', tagProgress);
+  hero.style.setProperty('--ink', smooth((progress-.55)/.21));
+  initialTag.setAttribute('aria-hidden', String(tagProgress >= .5));
+  landingTag.setAttribute('aria-hidden', String(tagProgress < .5));
+  credit.style.opacity = String(smooth((progress-.56)/.30));
   if (progress < .18) transitionPopped = false;
   if (!reduced && progress >= .56 && !transitionPopped) {
     transitionPopped = true;
