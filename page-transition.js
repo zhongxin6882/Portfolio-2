@@ -199,7 +199,7 @@
     const pending = [];
     let inlineIndex = 0;
     for (const child of [...parsedDocument.head.children]) {
-      if (child.tagName === 'LINK' && child.rel.toLowerCase() === 'stylesheet' && child.href) {
+      if (child.tagName === 'LINK' && child.rel.toLowerCase() === 'stylesheet' && child.getAttribute('href')) {
         const url = new URL(child.getAttribute('href'), baseUrl);
         const shared = isSharedStyle(url);
         const styleKey = shared
@@ -249,8 +249,9 @@
   }
 
   function isSharedScript(script, baseUrl) {
-    if (!script.src) return false;
-    const url = new URL(script.getAttribute('src'), baseUrl);
+    const source = script.getAttribute('src');
+    if (!source) return false;
+    const url = new URL(source, baseUrl);
     return /\/(?:site-header|page-transition|locale)\.js$/i.test(url.pathname);
   }
 
