@@ -247,12 +247,15 @@ const toolArt = [
   ['#454b41','M49 66 Q63 72 79 53 T106 39 Q119 41 111 51 Q102 63 121 58 L148 50 Q132 61 114 64 Q99 69 102 55 Q111 42 100 44 Q94 46 81 58 Q62 77 49 66Z'],
   ['#777b71','M95 91 110 88 113 92 98 95Z M117 87 123 86 126 90 120 91Z M131 84 137 83 140 87 134 88Z'],
   // Brush crosses the front right corner. The warm ferrule echoes the page accent.
-  ['#ededed','M127 113 Q144 94 179 68 Q186 52 213 36 Q209 52 201 64 Q168 98 134 119 Q128 122 127 113Z'],
-  ['#292c29','M129 114 Q143 98 173 76 L182 86 Q150 111 132 117 Q127 119 129 114Z'],
-  ['#af8e43','M173 76 186 65 193 74 182 86Z'],
-  ['#393b34','M186 65 Q191 51 211 38 Q207 60 193 74Z'],
-  ['#ddd2a6','M176 75 187 66 189 69 178 79Z'],
+  ['#ededed','M124 118 182 58 Q204 40 222 36 Q216 58 197 77 L135 125 Q129 129 124 118Z'],
+  ['#292c29','M129 119 Q145 97 174 74 L184 84 Q157 111 133 123 Q129 125 129 119Z'],
+  ['#af8e43','M174 74 184 64 194 74 184 84Z'],
+  ['#393b34','M184 64 Q194 49 218 40 Q209 64 194 74Z'],
+  ['#ddd2a6','M177 75 186 66 188 68 179 77Z'],
 ];
+const toolSprite=document.createElement('canvas');
+toolSprite.width=230;toolSprite.height=128;
+const toolSpriteContext=toolSprite.getContext('2d');
 const toolPalette=['#333630','#61645e','#a5a89e','#aa852e'];
 function sampleTools(context){
   context.clearRect(0,0,230,128);
@@ -260,6 +263,8 @@ function sampleTools(context){
     context.fillStyle=ink;
     context.fill(new Path2D(path));
   }
+  toolSpriteContext.clearRect(0,0,230,128);
+  toolSpriteContext.drawImage(context.canvas,0,0,230,128,0,0,230,128);
   const pixels=context.getImageData(0,0,230,128).data;
   const samples=[];
   for(let y=0;y<128;y++)for(let x=0;x<230;x++){
@@ -405,7 +410,7 @@ function resize(){if(!personFigure.complete||!personFigure.naturalWidth||!boardF
   toolGeo={
     x:ring.left+ring.width*.5-sceneRect.left,
     y:ring.top+ring.height*.46-sceneRect.top,
-    scale:Math.min(ring.width*.75/200,ring.height*.78/108,H*.32/108),
+    scale:1.1*Math.min(ring.width*.75/200,ring.height*.78/108,H*.32/108),
   };
   for(const p of points){
     p.x=geo.left+p.u*geo.w;p.y=geo.top+p.v*geo.h;p.vx=0;p.vy=0;
@@ -516,6 +521,15 @@ function drawToolMorph(t,fade){
   const slide=smooth(morph);
   const idleX=Math.sin(t*.77)*2.8*slide;
   const idleY=Math.sin(t*1.36)*5.8*slide;
+  // Faint source artwork anchors the grains, as in the skater's two sprite layers.
+  ctx.save();
+  ctx.globalAlpha=(isMobile?.09:.07)*fade*slide*(1-.80*pointer.speed);
+  ctx.drawImage(toolSprite,
+    toolGeo.x-112*toolGeo.scale+idleX,
+    toolGeo.y-64*toolGeo.scale+idleY,
+    230*toolGeo.scale,128*toolGeo.scale);
+  ctx.restore();
+  const opacity=[.92,.82,.70,.82];
   for(const p of points){
     const tool=p.tool;
     const release=(p.u*.63+p.v*.37)*.35+p.r*.10;
@@ -534,7 +548,7 @@ function drawToolMorph(t,fade){
     }
     tool.homeX=fx;tool.homeY=fy;
     moveParticle(tool,fx,fy,radius,fade);
-    ctx.globalAlpha=fade*(.62+p.r*.33)*(1-.48*burst);
+    ctx.globalAlpha=fade*opacity[tool.sample.tone]*(.82+p.bucket*.09)*(1-.48*burst);
     ctx.fillStyle=toolPalette[tool.sample.tone];
     const size=(p.size>.90?2.4:p.size>.45?1.85:1.42)*(isMobile?.55:1);
     ctx.fillRect(tool.x,tool.y,size,size);
