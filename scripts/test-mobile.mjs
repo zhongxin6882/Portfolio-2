@@ -97,8 +97,8 @@ try {
       if(route==='about/'){
         const art=await page.locator('.art-panel').boundingBox();
         const stage=await page.locator('.art-stage').boundingBox();
-        const resume=await page.locator('.resume').boundingBox();
-        assert(art.y<resume.y,'About artwork must precede resume');
+        const intro=await page.locator('.hero-copy').boundingBox();
+        assert(art.y<intro.y,'About artwork must precede the introduction');
         assert(stage.y>=65&&stage.y<=110,'About artwork has excessive top clearance at '+width);
       }
       if(route==='contact.html'){
