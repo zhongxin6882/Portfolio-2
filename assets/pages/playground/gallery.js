@@ -26,7 +26,7 @@ projects.forEach((item,index)=>{
 // A full-size, keyboard-accessible view for each image in the wall.
 const viewer=document.createElement('dialog');
 viewer.className='play-viewer';
-viewer.innerHTML=`<div class="play-viewer-inner"><header><span class="play-viewer-label"></span><button type="button" class="play-viewer-close"></button></header><figure><img class="play-viewer-image" alt=""><figcaption><h1></h1><span class="play-viewer-count"></span></figcaption></figure><nav><button type="button" class="play-viewer-prev"></button><button type="button" class="play-viewer-next"></button></nav></div>`;
+viewer.innerHTML=`<div class="play-viewer-inner"><header><span class="play-viewer-label"></span><button type="button" class="play-viewer-close"><span class="play-viewer-close-label"></span><span class="play-viewer-close-icon" aria-hidden="true">×</span></button></header><figure><img class="play-viewer-image" alt=""><figcaption><h1></h1><span class="play-viewer-count"></span></figcaption></figure><nav><button type="button" class="play-viewer-prev"></button><button type="button" class="play-viewer-next"><span class="play-viewer-next-label"></span><span class="play-viewer-next-arrow" aria-hidden="true">→</span></button></nav></div>`;
 document.body.append(viewer);
 let activeProject=0, lastTrigger=null;
 const isChinese=()=>document.documentElement.lang.toLowerCase().startsWith('zh');
@@ -36,9 +36,9 @@ function renderProject(){
   viewer.querySelector('h1').textContent=item.title;
   viewer.querySelector('.play-viewer-count').textContent=`${String(activeProject+1).padStart(2,'0')} / ${String(projects.length).padStart(2,'0')}`;
   viewer.querySelector('.play-viewer-label').textContent=zh?'灵感实验室 / 作品展示':'PLAYGROUND / PROJECT';
-  viewer.querySelector('.play-viewer-close').textContent=zh?'关闭 ×':'CLOSE ×';
+  viewer.querySelector('.play-viewer-close-label').textContent=zh?'关闭':'CLOSE';
   viewer.querySelector('.play-viewer-prev').textContent=zh?'← 上一张':'← PREVIOUS';
-  viewer.querySelector('.play-viewer-next').textContent=zh?'下一张 →':'NEXT →';
+  viewer.querySelector('.play-viewer-next .play-viewer-next-label').textContent=zh?'下一张':'NEXT';
   viewer.setAttribute('aria-label',item.title);
 }
 function openProject(index){lastTrigger=document.activeElement;activeProject=index;renderProject();viewer.showModal();}
