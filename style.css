@@ -294,3 +294,10 @@ body.legacy-case-study { overflow-x: clip; }
 }
 
 html.intro-sprite-pending #intro-loader, html.intro-sprite-pending #intro-loader * { animation-play-state: paused !important; }
+
+
+/* Playground viewer controls: enlarge the close glyph and space/center the next arrow. */
+.play-viewer .play-viewer-close{display:inline-flex;align-items:center;justify-content:center;gap:0;font-size:12px!important;line-height:1.2}
+.play-viewer .play-viewer-close-icon{display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.play-viewer .play-viewer-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.play-viewer .play-viewer-next-label,.play-viewer .play-viewer-next-arrow{display:inline-flex;align-items:center;line-height:1}
