@@ -25,6 +25,7 @@ export const projects = [
     "english": "Button system",
     "category": "UI/UX",
     "image": "assets/playground/uiux/02/01.webp",
+    "motion": "assets/playground/uiux/02/01.gif",
     "slides": [
       "assets/playground/uiux/02/01.webp",
       "assets/playground/uiux/02/02.webp",
@@ -82,6 +83,7 @@ export const projects = [
     "english": "Pagination",
     "category": "UI/UX",
     "image": "assets/playground/uiux/05/01.webp",
+    "motion": "assets/playground/uiux/05/01.gif",
     "slides": [
       "assets/playground/uiux/05/01.webp",
       "assets/playground/uiux/05/02.webp",
@@ -153,6 +155,7 @@ export const projects = [
     "english": "Selectors",
     "category": "UI/UX",
     "image": "assets/playground/uiux/09/01.webp",
+    "motion": "assets/playground/uiux/09/01.gif",
     "slides": [
       "assets/playground/uiux/09/01.webp",
       "assets/playground/uiux/09/02.webp",
@@ -224,6 +227,7 @@ export const projects = [
     "english": "System icons",
     "category": "UI/UX",
     "image": "assets/playground/uiux/12/01.webp",
+    "motion": "assets/playground/uiux/12/01.gif",
     "slides": [
       "assets/playground/uiux/12/01.webp",
       "assets/playground/uiux/12/02.webp",

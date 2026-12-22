@@ -11,6 +11,9 @@ let selected = 'ALL', activeProject = null, slide = 0, lastTrigger = null;
 let wheelTotal = 0, wheelTime = 0, touchStart = null;
 const tabButtons = [];
 function titleOf(p) { return isChinese() ? p.title : p.english; }
+const motionObserver = !reduced && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {if (!entry.isIntersecting) continue; const im=entry.target;motionObserver.unobserve(im);const animated=new Image();animated.src=im.dataset.motion;animated.decode().then(()=>{if(im.isConnected)im.src=animated.src;}).catch(()=>{});}
+}, {root:grid,rootMargin:'100px'}) : null;
 
 const viewer = document.createElement('dialog');
 viewer.className = 'play-viewer';
@@ -22,7 +25,8 @@ const pageTitle = viewer.querySelector('h1');
 function renderSlide(direction = 0) {
   if (!activeProject) return;
   const p = activeProject, name = titleOf(p), zh = isChinese();
-  image.src = url(p.slides[slide]);
+  image.onerror = () => {if(image.src!==url(p.slides[slide]))image.src=url(p.slides[slide]);};
+  image.src = url(slide===0&&!reduced&&p.motion?p.motion:p.slides[slide]);
   image.alt = name + ' ' + (slide + 1);
   pageTitle.textContent = name;
   viewer.querySelector('.play-viewer-count').textContent = String(slide + 1).padStart(2, '0') + ' / ' + String(p.slides.length).padStart(2, '0');
@@ -90,6 +94,7 @@ function renderCategory(category, animate = true) {
   const filtered = projects.filter(p => category === 'ALL' || p.category === category);
   tabButtons.forEach(btn => { const on=btn.dataset.category===category;btn.setAttribute('aria-selected', String(on));btn.tabIndex=on?0:-1; });
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
+  motionObserver?.disconnect();
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
@@ -100,6 +105,7 @@ function renderCategory(category, animate = true) {
     const wrap=document.createElement('span');wrap.className='play-image-wrap';
     const img=document.createElement('img');img.src=url(p.image);img.alt=titleOf(p);img.decoding=i<eager?'sync':'async';img.loading=i<eager?'eager':'lazy';
     img.width=1416;img.height=1200;wrap.append(img);button.append(wrap);card.append(button);grid.append(card);
+    if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);else img.src=img.dataset.motion;}
     button.addEventListener('click',()=>openProject(p,button));
   });
   if (!filtered.length) {const empty=document.createElement('p');empty.className='play-empty';empty.textContent=isChinese()?'暂未添加作品':'No projects yet';grid.append(empty);}
