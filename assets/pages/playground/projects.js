@@ -1,9 +1,244 @@
-export const projects = [{"title": "Portfolio Experiment", "image": "https://framerusercontent.com/images/naxFhzwoin7ef9YGF7rY6T7XQ.jpg?width=1924&height=1204"}, {"title": "Portfolio Experiment 2", "image": "https://framerusercontent.com/images/BnlS57c1Eu4cm9dlc1OKgnA5Eg.jpg?scale-down-to=2048&width=2000&height=2667"}, {"title": "Portfolio Experiment 3", "image": "https://framerusercontent.com/images/VYZYGRCiQsj8Nafw6XWoluok.png?scale-down-to=2048&width=2432&height=2497"}, {"title": "CSSDA", "image": "https://framerusercontent.com/images/NAgphqz6lhWRkRpqSAGc4wABKxw.jpg?width=1500&height=2000"}, {"title": "Nominations", "image": "https://framerusercontent.com/images/XC9gUAnz4InaiktxlBF6szU4uw.jpg?width=2000&height=1500"}, {"title": "Documatic", "image": "https://framerusercontent.com/images/vliNc7DwtLZLNDQszqiwulgJIA.jpg?width=1600&height=1200"}, {"title": "Achievement Unlock", "image": "https://framerusercontent.com/images/6TEDOYyBsIihifKwTrLOeN8llU.jpg?scale-down-to=2048&width=2800&height=2100"}, {"title": "Awwwards", "image": "https://framerusercontent.com/images/ZxnFVIWoGoPPGQC3YyAcdtbeWBk.jpg?scale-down-to=2048&width=3010&height=3010"}, {"title": "CSSDA 10th", "image": "https://framerusercontent.com/images/vwgNHf2QwnxuicglISMNg18mL0o.png?width=1920&height=1920"}, {"title": "Greenbox 2", "image": "https://framerusercontent.com/images/M9RHDajKKje1jUrZHGsYX6aOVOc.jpg?width=1999&height=1999"}, {"title": "Greenbox Concept", "image": "https://framerusercontent.com/images/9FVWJ9XgNhpsRFsTRJN9hztTnEs.jpg?width=2120&height=1446"}, {"title": "Rise OS 2", "image": "https://framerusercontent.com/images/1NUod5018gLP24mRA35nibMfM.jpg?width=1920&height=1200"}, {"title": "Rise OS", "image": "https://framerusercontent.com/images/WvqNEbiojiO0AJHcV0O7EwRxFMQ.webp?width=1600&height=1200"}, {"title": "Friday Exploration", "image": "https://framerusercontent.com/images/robsPe1RoLUk4mb38a4vXgA5Y.webp?width=1504&height=1128"}, {"title": "Series Eight Concept", "image": "https://framerusercontent.com/images/tUDP8gTi0JbmIY0CKfT3tAqY0.webp?width=1600&height=1200"}, {"title": "Year in Review", "image": "https://framerusercontent.com/images/4VHAb4Kf8MnfDjtKdVNT6JJt60.webp?width=1600&height=1200"}, {"title": "Henrique", "image": "https://framerusercontent.com/images/R4mJJAe7wnYOHAuMMd5UtI7NNU.webp?width=1600&height=1200"}, {"title": "Portfolio Experiment ’24", "image": "https://framerusercontent.com/images/vMQIm8jejo1tfXQaQMI1FJ0TTrw.webp?scale-down-to=2048&width=2880&height=2160"}, {"title": "Soravia Transition", "image": "https://framerusercontent.com/images/OaeWFHLzGWF1GbyV5labsYLgaU.webp?width=2400&height=1800"}, {"title": "Soravia", "image": "https://framerusercontent.com/images/Vx1W88l9dSR0bxFvXA6oxDchTI.jpg?scale-down-to=2048&width=2223&height=2964"}, {"title": "Soravia 2", "image": "https://framerusercontent.com/images/1OC0up4qkeNs9ChETblY4wiB9c.jpg?scale-down-to=1024&width=3000&height=4001"}, {"title": "Fortress Garden", "image": "https://framerusercontent.com/images/32iOzBMUwOoqhAdnCqPkuhIia0M.jpg?scale-down-to=2048&width=2224&height=2224"}, {"title": "Fortress Garden II", "image": "https://framerusercontent.com/images/xJUPunZ3kNbrrRZ2YN1aId2O6jQ.webp?width=2048&height=1536"}, {"title": "Serious Business Concept 2", "image": "https://framerusercontent.com/images/vVYQXXLc0caBklYVkcQBtK0RK8w.jpg?scale-down-to=2048&width=2486&height=1767"}];
-// Existing Work covers extend the wall without inventing new project details.
-projects.push(
-  {title:'FROMANOTHER',image:'assets/work/01.jpg'},
-  {title:'IVENTIONS',image:'assets/work/02.jpg'},
-  {title:'WON J. YOU STUDIOS',image:'assets/work/03.jpg'},
-  {title:'MIUX STUDIO',image:'assets/work/04.jpg'},
-  {title:'MARK WOODLAND',image:'assets/work/05.jpg'}
-);
+// 12 source-order articles · 132 archive pages. New art and original diagram content live locally.
+export const categories = ['ALL', 'UI/UX', 'Illustration', 'Poster', 'Art'];
+export const projects = [
+  {
+    "id": "01",
+    "title": "按钮",
+    "english": "Button",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/01/01.webp",
+    "slides": [
+      "assets/playground/uiux/01/01.webp",
+      "assets/playground/uiux/01/02.webp",
+      "assets/playground/uiux/01/03.webp",
+      "assets/playground/uiux/01/04.webp",
+      "assets/playground/uiux/01/05.webp",
+      "assets/playground/uiux/01/06.webp",
+      "assets/playground/uiux/01/07.webp",
+      "assets/playground/uiux/01/08.webp",
+      "assets/playground/uiux/01/09.webp"
+    ]
+  },
+  {
+    "id": "02",
+    "title": "按钮 · 设计规范",
+    "english": "Button system",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/02/01.webp",
+    "slides": [
+      "assets/playground/uiux/02/01.webp",
+      "assets/playground/uiux/02/02.webp",
+      "assets/playground/uiux/02/03.webp",
+      "assets/playground/uiux/02/04.webp",
+      "assets/playground/uiux/02/05.webp",
+      "assets/playground/uiux/02/06.webp",
+      "assets/playground/uiux/02/07.webp",
+      "assets/playground/uiux/02/08.webp",
+      "assets/playground/uiux/02/09.webp",
+      "assets/playground/uiux/02/10.webp",
+      "assets/playground/uiux/02/11.webp"
+    ]
+  },
+  {
+    "id": "03",
+    "title": "下拉菜单与导航",
+    "english": "Dropdown & navigation",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/03/01.webp",
+    "slides": [
+      "assets/playground/uiux/03/01.webp",
+      "assets/playground/uiux/03/02.webp",
+      "assets/playground/uiux/03/03.webp",
+      "assets/playground/uiux/03/04.webp",
+      "assets/playground/uiux/03/05.webp",
+      "assets/playground/uiux/03/06.webp",
+      "assets/playground/uiux/03/07.webp",
+      "assets/playground/uiux/03/08.webp",
+      "assets/playground/uiux/03/09.webp",
+      "assets/playground/uiux/03/10.webp",
+      "assets/playground/uiux/03/11.webp",
+      "assets/playground/uiux/03/12.webp"
+    ]
+  },
+  {
+    "id": "04",
+    "title": "侧边导航栏",
+    "english": "Sidebar navigation",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/04/01.webp",
+    "slides": [
+      "assets/playground/uiux/04/01.webp",
+      "assets/playground/uiux/04/02.webp",
+      "assets/playground/uiux/04/03.webp",
+      "assets/playground/uiux/04/04.webp",
+      "assets/playground/uiux/04/05.webp",
+      "assets/playground/uiux/04/06.webp",
+      "assets/playground/uiux/04/07.webp"
+    ]
+  },
+  {
+    "id": "05",
+    "title": "分页",
+    "english": "Pagination",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/05/01.webp",
+    "slides": [
+      "assets/playground/uiux/05/01.webp",
+      "assets/playground/uiux/05/02.webp",
+      "assets/playground/uiux/05/03.webp",
+      "assets/playground/uiux/05/04.webp",
+      "assets/playground/uiux/05/05.webp",
+      "assets/playground/uiux/05/06.webp"
+    ]
+  },
+  {
+    "id": "06",
+    "title": "文字编排 · 行高",
+    "english": "Typography · Line height",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/06/01.webp",
+    "slides": [
+      "assets/playground/uiux/06/01.webp",
+      "assets/playground/uiux/06/02.webp",
+      "assets/playground/uiux/06/03.webp",
+      "assets/playground/uiux/06/04.webp",
+      "assets/playground/uiux/06/05.webp",
+      "assets/playground/uiux/06/06.webp",
+      "assets/playground/uiux/06/07.webp",
+      "assets/playground/uiux/06/08.webp",
+      "assets/playground/uiux/06/09.webp"
+    ]
+  },
+  {
+    "id": "07",
+    "title": "文字编排 · 行长",
+    "english": "Typography · Line length",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/07/01.webp",
+    "slides": [
+      "assets/playground/uiux/07/01.webp",
+      "assets/playground/uiux/07/02.webp",
+      "assets/playground/uiux/07/03.webp",
+      "assets/playground/uiux/07/04.webp",
+      "assets/playground/uiux/07/05.webp",
+      "assets/playground/uiux/07/06.webp",
+      "assets/playground/uiux/07/07.webp",
+      "assets/playground/uiux/07/08.webp",
+      "assets/playground/uiux/07/09.webp"
+    ]
+  },
+  {
+    "id": "08",
+    "title": "表单解析",
+    "english": "Forms",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/08/01.webp",
+    "slides": [
+      "assets/playground/uiux/08/01.webp",
+      "assets/playground/uiux/08/02.webp",
+      "assets/playground/uiux/08/03.webp",
+      "assets/playground/uiux/08/04.webp",
+      "assets/playground/uiux/08/05.webp",
+      "assets/playground/uiux/08/06.webp",
+      "assets/playground/uiux/08/07.webp",
+      "assets/playground/uiux/08/08.webp",
+      "assets/playground/uiux/08/09.webp",
+      "assets/playground/uiux/08/10.webp",
+      "assets/playground/uiux/08/11.webp"
+    ]
+  },
+  {
+    "id": "09",
+    "title": "选择器",
+    "english": "Selectors",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/09/01.webp",
+    "slides": [
+      "assets/playground/uiux/09/01.webp",
+      "assets/playground/uiux/09/02.webp",
+      "assets/playground/uiux/09/03.webp",
+      "assets/playground/uiux/09/04.webp",
+      "assets/playground/uiux/09/05.webp",
+      "assets/playground/uiux/09/06.webp",
+      "assets/playground/uiux/09/07.webp",
+      "assets/playground/uiux/09/08.webp",
+      "assets/playground/uiux/09/09.webp",
+      "assets/playground/uiux/09/10.webp",
+      "assets/playground/uiux/09/11.webp"
+    ]
+  },
+  {
+    "id": "10",
+    "title": "登录与注册",
+    "english": "Login & registration",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/10/01.webp",
+    "slides": [
+      "assets/playground/uiux/10/01.webp",
+      "assets/playground/uiux/10/02.webp",
+      "assets/playground/uiux/10/03.webp",
+      "assets/playground/uiux/10/04.webp",
+      "assets/playground/uiux/10/05.webp",
+      "assets/playground/uiux/10/06.webp",
+      "assets/playground/uiux/10/07.webp",
+      "assets/playground/uiux/10/08.webp",
+      "assets/playground/uiux/10/09.webp",
+      "assets/playground/uiux/10/10.webp",
+      "assets/playground/uiux/10/11.webp",
+      "assets/playground/uiux/10/12.webp",
+      "assets/playground/uiux/10/13.webp",
+      "assets/playground/uiux/10/14.webp",
+      "assets/playground/uiux/10/15.webp"
+    ]
+  },
+  {
+    "id": "11",
+    "title": "产品图标",
+    "english": "Product icons",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/11/01.webp",
+    "slides": [
+      "assets/playground/uiux/11/01.webp",
+      "assets/playground/uiux/11/02.webp",
+      "assets/playground/uiux/11/03.webp",
+      "assets/playground/uiux/11/04.webp",
+      "assets/playground/uiux/11/05.webp",
+      "assets/playground/uiux/11/06.webp",
+      "assets/playground/uiux/11/07.webp",
+      "assets/playground/uiux/11/08.webp",
+      "assets/playground/uiux/11/09.webp",
+      "assets/playground/uiux/11/10.webp",
+      "assets/playground/uiux/11/11.webp",
+      "assets/playground/uiux/11/12.webp",
+      "assets/playground/uiux/11/13.webp",
+      "assets/playground/uiux/11/14.webp",
+      "assets/playground/uiux/11/15.webp",
+      "assets/playground/uiux/11/16.webp",
+      "assets/playground/uiux/11/17.webp",
+      "assets/playground/uiux/11/18.webp"
+    ]
+  },
+  {
+    "id": "12",
+    "title": "系统图标",
+    "english": "System icons",
+    "category": "UI/UX",
+    "image": "assets/playground/uiux/12/01.webp",
+    "slides": [
+      "assets/playground/uiux/12/01.webp",
+      "assets/playground/uiux/12/02.webp",
+      "assets/playground/uiux/12/03.webp",
+      "assets/playground/uiux/12/04.webp",
+      "assets/playground/uiux/12/05.webp",
+      "assets/playground/uiux/12/06.webp",
+      "assets/playground/uiux/12/07.webp",
+      "assets/playground/uiux/12/08.webp",
+      "assets/playground/uiux/12/09.webp",
+      "assets/playground/uiux/12/10.webp",
+      "assets/playground/uiux/12/11.webp",
+      "assets/playground/uiux/12/12.webp",
+      "assets/playground/uiux/12/13.webp",
+      "assets/playground/uiux/12/14.webp"
+    ]
+  }
+];

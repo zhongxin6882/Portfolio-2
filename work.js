@@ -42,8 +42,8 @@ const projects=[
  ['DISTRICT2 STUDIO','Agency & Studio','September 2019','The first creative studio website in the collection.','District2<br>Website Design','Awwwards Site of the Day<br>CSSDA Website of the Day','FoYPkj63CnTXaljvLBaCO9gL9dE.jpg'],
  ['DAFI TROPICDANE','Furniture','May 2019','A minimal Scandinavian-inspired furniture experience.','District2<br>Website Design','Behance UI Gallery','PbGu32LciyVQZHUuKJCNLLV2qZc.jpg']
 // 派生实际使用的对象：image 指向本地 assets/work/NN.ext（NN=数组序号+1，补零两位），
-// remote 是 framerusercontent 兜底地址。调整项目顺序时必须同步重命名本地图片文件。
-].map(([name,type,date,description,role,awards,image],i)=>({name,type,date,description,role,awards,image:`assets/work/${String(i+1).padStart(2,'0')}.${image.split('.').pop()}`,remote:`https://framerusercontent.com/images/${image}?width=1138`,number:i+1}));
+// 封面使用本地图片。调整项目顺序时必须同步重命名本地图片文件。
+].map(([name,type,date,description,role,awards,image],i)=>({name,type,date,description,role,awards,image:`assets/work/${String(i+1).padStart(2,'0')}.${image.split('.').pop()}`,number:i+1}));
 const updatedCover = (path, version = '20261201a') => `assets/work/${path}/cover.webp?v=${version}`;
 // 小鹿网球作品集，按原文件编号展示。
 const xiaoluCover = updatedCover('xiaolu-tennis', '9ecfbb075804');
@@ -408,14 +408,14 @@ document.addEventListener('click',event=>{
   if(event.isTrusted&&event.target.closest('.work-paper-hotspot,.work-paper-hotspot-neighbor,.work-card button,.work-index-item,#work-visit,#work-focus button,#work-detail button'))playClickSound();
 },true);
 // ── 构建卡片堆叠：每个项目一个 <article class="work-card">，内含按钮与封面图。
-// 图片先加载本地 assets/work/，onerror 时回退远程；前 3 张 eager，其余 lazy。
+// 图片使用本地 assets/work/；前 3 张 eager，其余 lazy。
 projects.forEach((project,i)=>{const article=document.createElement('article');article.className='work-card'+(project.urbanAir?' work-card-urban-air':'');
   if (project.neonHound) article.classList.add('work-card-neon-hound');
   if (project.coverAspect) {
     article.dataset.coverAspect = String(project.coverAspect);
     article.style.setProperty('--cover-aspect', project.coverAspect);
   }
-  const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.onerror=()=>{if(img.src!==project.remote)img.src=project.remote};img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
+  const button=document.createElement('button');button.type='button';button.setAttribute('aria-label',`Preview or switch to ${project.name}`);const img=new Image();img.src=project.image;img.alt=project.name+' project cover';img.loading=i<3?'eager':'lazy';button.append(img);button.addEventListener('click',()=>{if(focused>=0)return;if(looping()&&i!==wrap(Math.round(position)))quickSwitchTo(i);else if(!looping()&&i!==active)cards[i].scrollIntoView({behavior:'smooth',block:'center'});else openFocus(i)});const caption=document.createElement('div');caption.className='work-mobile-caption';caption.innerHTML=`<span class="mobile-type">${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</span><h2>${project.name}</h2><p>${projectPair(project.aboutEn||project.description,project.aboutZh||project.description)}</p><span class="work-mobile-palette" aria-hidden="true">${projectPalette(project,i).map(color=>`<i style="background:${color}"></i>`).join('')}</span>`;article.append(button,caption);stack.append(article);cards.push(article)});
 // ── 构建右侧索引：点击后桌面端转动堆叠到该项目，移动端滚动到对应卡片。
 projects.forEach((project,i)=>{const item=document.createElement('button');item.className='work-index-item';item.type='button';const colors=projectPalette(project,i);item.innerHTML=`<small>${projectPair(project.typeEn||project.type,project.typeZh||project.type)}</small><strong>${project.name}</strong><em></em><p>${projectPair(project.highlightsEn||project.aboutEn||project.description,project.highlightsZh||project.aboutZh||project.description)}</p><span class="work-palette" aria-hidden="true">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;item.setAttribute('aria-label',`Go to ${project.name}`);item.addEventListener('click',()=>{if(looping())quickSwitchTo(i);else cards[i].scrollIntoView({behavior:'smooth',block:'center'})});list.append(item);items.push(item)});
 let aboutSplit, aboutReveal;
@@ -553,7 +553,7 @@ addEventListener('scroll',updateMobile,{passive:true});
 addEventListener('resize',()=>{if(!isWorkActive())return;if(looping()){render()}else{cards.forEach(c=>{c.style.visibility='';c.style.pointerEvents='';c.querySelector('button').style.pointerEvents='';c.style.opacity='';c.style.zIndex=''});items.forEach(i=>{i.style.visibility='';i.style.pointerEvents='';i.style.opacity=''});active=-1;updateMobile()}});
 if(looping())render();else updateMobile();
 // ── 两级浮层：openFocus 预览 → openDetail 详情 → closeOverlays 关闭（Esc 同样触发）。
-// i === 0 是特例：详情里额外注入 3 张远程图，并给出通往 fromanother.html 的案例链接。
+// 详情只展示当前作品的本地资源。
 const focus=document.getElementById('work-focus'),detail=document.getElementById('work-detail');
 function openFocus(i){openDetail(i)}
 let detailLoadToken=0, detailResizeObserver;
@@ -600,8 +600,7 @@ function openDetail(i){
           : {type:'image',src:`${base}${n}.webp`};
       })
     ];
-  } else if(i===0) media=[p.image,...['SbcAb0YDNv6PLqpq5XAlze41BM.jpg','F487AXTxDP4zFhdlhNPN7uwgOIk.jpg','ykCmCfzhgrEyaaT99BSLyOoMNM.jpg'].map(f=>`https://framerusercontent.com/images/${f}?width=1500`)].map(src=>({type:'image',src}));
-  else media=[{type:'image',src:p.image}];
+  } else media=[{type:'image',src:p.image}];
   const renderMedia=(m,n)=>m.type==='video'?`<video id="reference-media-${n}" ${m.loop ? 'autoplay muted loop' : 'controls'} playsinline preload="${m.loop || n === 0 ? 'metadata' : 'none'}" poster="${m.poster}"><source src="${m.src}" type="video/mp4"></video>`:`<div class="reference-image-frame"><img id="reference-media-${n}" src="${m.src}" alt="${p.name} ${n+1}" loading="${n?'lazy':'eager'}" decoding="async" ${n===0?'fetchpriority="high"':''}></div>`;
   detail.querySelector('.detail-body').innerHTML=`<div class="reference-loader" role="status" aria-label="Loading project"><span class="reference-loader-title">${p.name}</span></div><aside class="reference-info"><div class="reference-info-row reference-info-about"><span>${projectPair('About','项目介绍')}</span><p>${projectPair(p.aboutEn||p.description,p.aboutZh||p.description)}</p></div><div class="reference-info-meta"><div class="reference-info-row reference-info-compact"><span>${projectPair('Project Type','作品类型')}</span><p>${projectPair(p.typeEn||p.type,p.typeZh||p.type)}</p></div><div class="reference-info-row reference-info-compact"><span>${projectPair('Year','年份')}</span><p>${projectPair(p.yearEn||p.date,p.yearZh||p.date)}</p></div></div></aside><div class="reference-gallery">${media.map((m,n)=>n===0?`<div class="reference-opening">${renderMedia(m,n)}</div>`:renderMedia(m,n)).join('')}</div><nav class="reference-rail" aria-label="Project gallery">${media.map((m,n)=>`<button type="button" data-media-index="${n}" aria-label="${p.name} ${n+1}"><img src="${m.poster||m.src}" alt="" loading="lazy"></button>`).join('')}</nav><div class="reference-title">${p.name}</div><button type="button" class="reference-next"><span>Next project</span><strong>${projects[(i+1)%projects.length].name}</strong></button>`;
   detail.querySelector('.reference-next').addEventListener('click',()=>{openDetail((i+1)%projects.length);detail.scrollTo({top:0,behavior:'instant'});});

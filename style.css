@@ -301,3 +301,39 @@ html.intro-sprite-pending #intro-loader, html.intro-sprite-pending #intro-loader
 .play-viewer .play-viewer-close-icon{display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
 .play-viewer .play-viewer-next{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
 .play-viewer .play-viewer-next-label,.play-viewer .play-viewer-next-arrow{display:inline-flex;align-items:center;line-height:1}
+
+/* Playground archive category tabs. Keep the existing independent gallery scrolling. */
+.playground-body .play-content{min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px}
+.playground-body .play-tabs{display:flex;flex:none;gap:clamp(16px,2.2vw,42px);align-items:center;overflow:auto;scrollbar-width:none;border-bottom:1px solid #cbcbc8}
+.playground-body .play-tabs button{appearance:none;border:0;border-bottom:2px solid transparent;padding:10px 0 12px;background:none;color:#6d6c68;white-space:nowrap;font:500 14px/1 var(--font-sans);cursor:pointer;transition:color .18s,border-color .18s}
+.playground-body .play-tabs button:hover,.playground-body .play-tabs button[aria-selected="true"]{color:#161616}
+.playground-body .play-tabs button[aria-selected="true"]{border-bottom-color:#161616}
+.playground-body .play-tabs button:focus-visible{outline:2px solid #778b70;outline-offset:-3px}
+.playground-body .play-content .play-grid{flex:1;min-height:0}
+.playground-body .play-image-wrap{aspect-ratio:1416/1200}
+.playground-body .play-image-wrap img{width:100%;height:100%;object-fit:contain;background:#e8e5de}
+.playground-body .play-empty{grid-column:1/-1;color:#73726d;text-align:center;padding:8vh 20px;font-size:14px}
+.play-viewer .play-viewer-image{touch-action:none}
+.play-viewer .play-viewer-prev,.play-viewer .play-viewer-next{left:auto;right:clamp(10px,2.6vw,44px);transform:none;font-size:24px;line-height:1;width:48px;height:48px;display:grid;place-items:center;border:1px solid #ffffff50;border-radius:50%;padding:0}
+.play-viewer .play-viewer-prev{top:calc(50% - 56px)}
+.play-viewer .play-viewer-next{top:calc(50% + 8px)}
+.play-viewer .play-viewer-prev:disabled,.play-viewer .play-viewer-next:disabled{opacity:.2;cursor:default}
+@media(max-width:760px){
+ .playground-body .play-content{margin-top:48px;gap:12px}
+ .playground-body .play-content .play-grid{margin-top:0!important}
+ .playground-body .play-tabs{gap:18px}
+ .playground-body .play-tabs button{font-size:12px;padding:12px 0}
+ .play-viewer nav{inset:auto 12px 14px;height:48px}
+ .play-viewer .play-viewer-prev,.play-viewer .play-viewer-next{top:0;right:12px;width:44px;height:44px}
+ .play-viewer .play-viewer-prev{right:68px}
+}
+
+/* The transparent desktop header-slot must not swallow clicks on the gallery tabs. */
+@media(min-width:761px){
+ .playground-body .chrome .header-slot{pointer-events:none;justify-self:start;width:max-content}
+ .playground-body .chrome .header-slot>button,.playground-body .chrome .header-slot nav:not(.closed) a{pointer-events:auto}
+ .playground-body .chrome .header-slot nav{pointer-events:none}
+}
+@media(min-width:761px) and (max-width:1150px){
+ .playground-body .play-content{padding-top:72px}
+}
