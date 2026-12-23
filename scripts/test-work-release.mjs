@@ -382,6 +382,14 @@ try {
       console.error('Page errors:', errors);
       throw error;
     });
+    if (viewport.width < 600) {
+      await page.locator('.contact-mobile-surface.has-frame').waitFor({state:'visible'});
+      assert.equal(await page.locator('.contact-mobile-surface')
+        .evaluate(surface => getComputedStyle(surface).mixBlendMode), 'multiply');
+      assert.equal(await page.locator('.contact-motion-fallback').isVisible(), false);
+    } else {
+      assert.equal(await page.locator('.contact-mobile-surface').count(), 0);
+    }
     await page.evaluate(() => {
       const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
       window.__contactEnded = false;
@@ -395,6 +403,9 @@ try {
       const second = document.querySelector('.contact-motion-second');
       return !first.loop && first.paused && second.loop && !second.paused && second.currentTime > .1 && second.classList.contains('is-playing') && !document.querySelector('.contact-motion-transition').classList.contains('is-visible');
     }, {timeout:30000});
+    if (viewport.width < 600) {
+      await page.locator('.contact-mobile-surface.has-frame:not(.is-intro)').waitFor({state:'visible'});
+    }
     assert(await page.locator('body').innerText().then(t => t.includes('hello@center.co') && t.includes('+86 173 1060 6882')));
     await page.close();
   }
