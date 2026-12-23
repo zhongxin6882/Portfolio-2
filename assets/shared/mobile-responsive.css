@@ -305,3 +305,27 @@
     opacity:1;transform:none;transition:none!important;
   }
 }
+
+/* Preserve the intrinsic image frame during requests, independently of the
+   scroll reveal animation. Never expose the browser's broken-image icon. */
+.playground-body .play-masonry .play-card:is([data-image-state="pending"],[data-image-state="loading"])::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,#dcdcd9 25%,#eeedea 48%,#dcdcd9 72%);
+  background-size:220% 100%;
+}
+.playground-body .play-masonry .play-card[data-image-state="loading"]::before {
+  animation:play-image-skeleton 1.6s ease-in-out infinite;
+}
+@keyframes play-image-skeleton {from{background-position:120% 0}to{background-position:-120% 0}}
+.playground-body .play-masonry .play-card:not([data-image-state="ready"]) img{visibility:hidden}
+.playground-body .play-masonry .play-image-status{display:none}
+.playground-body .play-masonry .play-card[data-image-state="error"] .play-open {
+  opacity:1;transform:none;transition:none;background:#e1e0dd;
+}
+.playground-body .play-masonry .play-card[data-image-state="error"] .play-image-status {
+  display:grid;place-items:center;position:absolute;inset:0;padding:12px;
+  text-align:center;font:12px/1.5 var(--font-sans);color:#565652;
+}
+@media(prefers-reduced-motion:reduce) {
+  .playground-body .play-masonry .play-card::before{animation:none!important}
+}

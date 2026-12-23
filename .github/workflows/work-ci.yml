@@ -16,6 +16,9 @@ on:
       - 'fromanother.html'
       - 'favicon.ico'
       - 'favicon.png'
+      - 'assets/pages/playground/**'
+      - 'assets/shared/mobile-responsive.css'
+      - 'scripts/test-playground-release.mjs'
       - 'assets/pages/work/work.js'
       - 'assets/pages/work/work.css'
       - 'assets/pages/work/work-desktop-paper21.js'
@@ -55,3 +58,4 @@ jobs:
             sleep 1
           done
           node scripts/test-work-release.mjs
+          node scripts/test-playground-release.mjs
