@@ -33,7 +33,12 @@ async function selectProject(page, path) {
   assert(index >= 0, 'Project not found: ' + path);
   await page.evaluate(index => window.dispatchEvent(new CustomEvent('work:quick-switch', { detail: { index } })), index);
   await page.waitForFunction(index => document.querySelector('#work-number')?.textContent === String(index + 1).padStart(2, '0'), index);
-  await page.waitForFunction(index => Math.abs(window.__portfolioWorkPaper21.state().position - index) < .03, index);
+  await page.waitForFunction(index => {
+    const count = document.querySelectorAll('.work-card').length;
+    const p = window.__portfolioWorkPaper21.state().position;
+    // The gallery is circular; positions differing by one whole loop represent the same card.
+    return Math.abs(p - index - Math.round((p - index) / count) * count) < .03;
+  }, index);
 }
 
 async function ready(page, engine) {
@@ -249,7 +254,7 @@ try {
     assert(await phone.locator('.work-card').first().isVisible(), `${viewport.width}px card is hidden`);
     if (viewport.width <= 760) {
       assert(await phone.locator('.work-mobile-caption').first().isVisible(), 'Phone caption missing');
-      await assertPhoneCaption(phone, 0, viewport.width);
+      await assertPhoneCaption(phone, 0, viewport.width, 3840 / 2160);
       const point = await phone.evaluate(() => {
         const button = document.querySelectorAll('.work-card button')[1], r = button.getBoundingClientRect();
         for (const yPart of [.4, .5, .3, .6, .7]) {
