@@ -80,8 +80,11 @@ try{
  await animated.waitForFunction(()=>document.querySelectorAll('.play-card.is-revealed').length>0);
  const last=animated.locator('.play-card').last();
  assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
+ assert.equal(await last.locator('img').getAttribute('src'),null,'offscreen original requested too early');
  await last.scrollIntoViewIfNeeded();
  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
+ await last.locator('img').evaluate(img=>img.decode());
+ assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),projects.at(-1).width);
  await animated.close();
  console.log('PASS scroll-triggered reveal, once per card.');
 } finally {await browser.close();}

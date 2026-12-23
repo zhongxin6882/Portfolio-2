@@ -165,19 +165,30 @@ const revealObserver = !reduced && 'IntersectionObserver' in window ? new Inters
     revealObserver.unobserve(entry.target);
   }
 }, {threshold:.04}) : null;
+let imageObserver = null;
+function loadCardImage(img) {
+  if (!img.dataset.src) return;
+  img.src = img.dataset.src;
+  delete img.dataset.src;
+  imageObserver?.unobserve(img);
+}
 function renderCategory(category) {
   selected = category;
   const filtered = projects.filter(p => category === 'ALL' || p.category === category);
   tabButtons.forEach(btn => { const on=btn.dataset.category===category;btn.setAttribute('aria-selected', String(on));btn.tabIndex=on?0:-1; });
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
-  motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect();
+  motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect(); imageObserver?.disconnect();
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
   masonry = document.createElement('div'); masonry.className='play-masonry';
   masonryWidth=-1; masonryColumns=-1;
   grid.append(masonry);
-  const eager = matchMedia('(max-width:760px)').matches ? 4 : 12;
+  const mobile = matchMedia('(max-width:760px)').matches;
+  const eager = mobile ? 4 : 12;
+  imageObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) loadCardImage(entry.target);
+  }, {root:mobile?null:grid,rootMargin:'360px 0px'}) : null;
   filtered.forEach((p,i) => {
     const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;card.dataset.ratio=p.width/p.height;
     const button=document.createElement('button');button.type='button';button.className='play-open';button.setAttribute('aria-label',titleOf(p));
@@ -185,10 +196,12 @@ function renderCategory(category) {
     const img=document.createElement('img');img.alt=titleOf(p);img.decoding='async';img.loading=i<eager?'eager':'lazy';
     img.width=p.width;img.height=p.height;
     if(i<4) img.fetchPriority='high';
-    img.src=url(p.image);
+    if(i<eager || !imageObserver) img.src=url(p.image);
+    else img.dataset.src=url(p.image);
     wrap.append(img);button.append(wrap);card.append(button);masonry.append(card);
     if(revealObserver){card.classList.add('reveal-on-scroll');revealObserver.observe(card);}
-    button.addEventListener('focus',()=>card.classList.add('is-revealed'));
+    if(img.dataset.src) imageObserver.observe(img);
+    button.addEventListener('focus',()=>{loadCardImage(img);card.classList.add('is-revealed');});
     if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);else img.src=img.dataset.motion;}
     button.addEventListener('click',()=>openProject(p,button));
   });

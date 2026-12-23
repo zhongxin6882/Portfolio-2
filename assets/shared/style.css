@@ -360,3 +360,6 @@ html.intro-sprite-pending #intro-loader, html.intro-sprite-pending #intro-loader
 /* Preserve Playground swipe navigation, allowing native pan on zoom. */
 .playground-body .work-viewer-stage:not(.is-zoomed){touch-action:none}
 .playground-body .work-viewer-stage img:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Preserve intrinsic card geometry while deferring off-screen originals. */
+.play-card img[data-src]:not([src]){visibility:hidden}
