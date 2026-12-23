@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { projects } from '../assets/pages/playground/projects.js';
 const base=process.env.WORK_TEST_URL||'http://127.0.0.1:4173/Portfolio-2/';
-const expected={ALL:98,'UI/UX':0,Illustration:35,Poster:32,Art:31};
-assert.equal(projects.length,98);
-assert.equal(new Set(projects.map(p=>p.id)).size,98);
+const expected={ALL:130,Font:32,Illustration:35,Poster:32,Art:31};
+assert.equal(projects.length,130);
+assert.equal(new Set(projects.map(p=>p.id)).size,130);
 assert.equal(projects.filter(p=>p.motion).length,0);
 assert(projects.every(p=>p.category!=='UI/UX' && p.slides.length===1));
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
@@ -15,7 +15,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
   await page.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
-  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,98);
+  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,130);
   for(const [category,count] of Object.entries(expected)){
    await page.locator('.play-tabs button').filter({hasText:new RegExp('^'+category+'$')}).click();
    await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,count);
@@ -24,13 +24,28 @@ try{
    if(count===0){assert(await page.locator('.play-empty').isVisible());continue;}
    const cards=page.locator('.play-card');
    await cards.first().locator('img').evaluate(img=>img.decode());
-   assert.equal(await cards.first().locator('img').evaluate(img=>img.naturalWidth),1416);
+   const firstProject=projects.find(p=>category==='ALL'||p.category===category);
+   assert.equal(await cards.first().locator('img').evaluate(img=>img.naturalWidth),firstProject.width);
+   const geometry=await cards.evaluateAll(items=>items.map(card=>{
+     const img=card.querySelector('img'), b=card.getBoundingClientRect(), ib=img.getBoundingClientRect();
+     return {x:b.left,y:b.top,w:b.width,h:b.height,iw:ib.width,ih:ib.height,ratio:Number(card.dataset.ratio)};
+   }));
+   for(const item of geometry){
+     assert(Math.abs(item.w-geometry[0].w)<1,'column widths differ');
+     assert(Math.abs(item.w/item.h-item.ratio)<.015,'intrinsic ratio not preserved');
+     assert(Math.abs(item.w-item.iw)<1&&Math.abs(item.h-item.ih)<1,'image does not fill card');
+   }
+   for(let i=0;i<geometry.length;i++)for(let j=i+1;j<geometry.length;j++){
+     const a=geometry[i],b=geometry[j];
+     assert(!(a.x<b.x+b.w-.5&&a.x+a.w>b.x+.5&&a.y<b.y+b.h-.5&&a.y+a.h>b.y+.5),'masonry overlap');
+   }
+   assert(new Set(geometry.map(x=>Math.round(x.x))).size===(mobile?2:4),'wrong number of columns');
    await cards.first().locator('button').click();
    const viewer=page.locator('dialog.work-image-viewer[open]');
    await viewer.waitFor({state:'visible'});
    const image=viewer.locator('img');
    await image.evaluate(img=>img.decode());
-   assert.equal(await image.evaluate(img=>img.naturalHeight),1200);
+   assert.equal(await image.evaluate(img=>img.naturalHeight),firstProject.height);
    const expectedCount=String(count).padStart(2,'0');
    assert.equal(await viewer.locator('.work-viewer-count').textContent(),'01 / '+expectedCount);
    const first=await image.getAttribute('src');
@@ -56,7 +71,17 @@ try{
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS Playground '+viewport.width+'px: categories, 98 cards, viewer, image dimensions, all local image paths.');
+  console.log('PASS Playground '+viewport.width+'px: categories, 130 cards, viewer, image dimensions, all local image paths.');
   await page.close();
  }
+ const animated=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ await animated.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
+ await animated.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
+ await animated.waitForFunction(()=>document.querySelectorAll('.play-card.is-revealed').length>0);
+ const last=animated.locator('.play-card').last();
+ assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
+ await last.scrollIntoViewIfNeeded();
+ await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
+ await animated.close();
+ console.log('PASS scroll-triggered reveal, once per card.');
 } finally {await browser.close();}

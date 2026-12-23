@@ -1,6 +1,390 @@
-// Playground: user-curated works and uploaded selections.
-export const categories = ["ALL","UI/UX","Illustration","Poster","Art"];
+// Playground: original-size artwork with intrinsic dimensions for masonry.
+export const categories = ["ALL","Font","Illustration","Poster","Art"];
 export const projects = [
+  {
+    "id": "upload-font-01",
+    "title": "字体精选 01",
+    "english": "Font selection 01",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-01.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-01.webp"
+    ],
+    "width": 800,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-02",
+    "title": "字体精选 02",
+    "english": "Font selection 02",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-02.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-02.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-03",
+    "title": "字体精选 03",
+    "english": "Font selection 03",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-03.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-03.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-04",
+    "title": "字体精选 04",
+    "english": "Font selection 04",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-04.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-04.webp"
+    ],
+    "width": 800,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-05",
+    "title": "字体精选 05",
+    "english": "Font selection 05",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-05.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-05.webp"
+    ],
+    "width": 800,
+    "height": 1199
+  },
+  {
+    "id": "upload-font-06",
+    "title": "字体精选 06",
+    "english": "Font selection 06",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-06.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-06.webp"
+    ],
+    "width": 800,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-07",
+    "title": "字体精选 07",
+    "english": "Font selection 07",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-07.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-07.jpeg"
+    ],
+    "width": 1025,
+    "height": 1534
+  },
+  {
+    "id": "upload-font-08",
+    "title": "字体精选 08",
+    "english": "Font selection 08",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-08.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-08.jpeg"
+    ],
+    "width": 1254,
+    "height": 1254
+  },
+  {
+    "id": "upload-font-09",
+    "title": "字体精选 09",
+    "english": "Font selection 09",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-09.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-09.webp"
+    ],
+    "width": 800,
+    "height": 800
+  },
+  {
+    "id": "upload-font-10",
+    "title": "字体精选 10",
+    "english": "Font selection 10",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-10.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-10.webp"
+    ],
+    "width": 800,
+    "height": 1126
+  },
+  {
+    "id": "upload-font-11",
+    "title": "字体精选 11",
+    "english": "Font selection 11",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-11.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-11.webp"
+    ],
+    "width": 800,
+    "height": 1198
+  },
+  {
+    "id": "upload-font-12",
+    "title": "字体精选 12",
+    "english": "Font selection 12",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-12.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-12.webp"
+    ],
+    "width": 763,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-13",
+    "title": "字体精选 13",
+    "english": "Font selection 13",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-13.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-13.webp"
+    ],
+    "width": 800,
+    "height": 1000
+  },
+  {
+    "id": "upload-font-14",
+    "title": "字体精选 14",
+    "english": "Font selection 14",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-14.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-14.jpeg"
+    ],
+    "width": 1254,
+    "height": 1254
+  },
+  {
+    "id": "upload-font-15",
+    "title": "字体精选 15",
+    "english": "Font selection 15",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-15.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-15.jpeg"
+    ],
+    "width": 1025,
+    "height": 1535
+  },
+  {
+    "id": "upload-font-16",
+    "title": "字体精选 16",
+    "english": "Font selection 16",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-16.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-16.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-17",
+    "title": "字体精选 17",
+    "english": "Font selection 17",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-17.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-17.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-18",
+    "title": "字体精选 18",
+    "english": "Font selection 18",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-18.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-18.jpeg"
+    ],
+    "width": 1017,
+    "height": 1547
+  },
+  {
+    "id": "upload-font-19",
+    "title": "字体精选 19",
+    "english": "Font selection 19",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-19.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-19.webp"
+    ],
+    "width": 800,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-20",
+    "title": "字体精选 20",
+    "english": "Font selection 20",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-20.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-20.webp"
+    ],
+    "width": 800,
+    "height": 1198
+  },
+  {
+    "id": "upload-font-21",
+    "title": "字体精选 21",
+    "english": "Font selection 21",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-21.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-21.jpeg"
+    ],
+    "width": 1025,
+    "height": 1535
+  },
+  {
+    "id": "upload-font-22",
+    "title": "字体精选 22",
+    "english": "Font selection 22",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-22.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-22.jpeg"
+    ],
+    "width": 1585,
+    "height": 992
+  },
+  {
+    "id": "upload-font-23",
+    "title": "字体精选 23",
+    "english": "Font selection 23",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-23.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-23.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-24",
+    "title": "字体精选 24",
+    "english": "Font selection 24",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-24.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-24.webp"
+    ],
+    "width": 800,
+    "height": 1200
+  },
+  {
+    "id": "upload-font-25",
+    "title": "字体精选 25",
+    "english": "Font selection 25",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-25.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-25.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-26",
+    "title": "字体精选 26",
+    "english": "Font selection 26",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-26.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-26.webp"
+    ],
+    "width": 800,
+    "height": 1067
+  },
+  {
+    "id": "upload-font-27",
+    "title": "字体精选 27",
+    "english": "Font selection 27",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-27.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-27.jpeg"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-font-28",
+    "title": "字体精选 28",
+    "english": "Font selection 28",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-28.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-28.webp"
+    ],
+    "width": 800,
+    "height": 1197
+  },
+  {
+    "id": "upload-font-29",
+    "title": "字体精选 29",
+    "english": "Font selection 29",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-29.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-29.jpeg"
+    ],
+    "width": 864,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-30",
+    "title": "字体精选 30",
+    "english": "Font selection 30",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-30.webp",
+    "slides": [
+      "assets/playground/uploads/font/font-30.webp"
+    ],
+    "width": 800,
+    "height": 800
+  },
+  {
+    "id": "upload-font-31",
+    "title": "字体精选 31",
+    "english": "Font selection 31",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-31.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-31.jpeg"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-font-32",
+    "title": "字体精选 32",
+    "english": "Font selection 32",
+    "category": "Font",
+    "image": "assets/playground/uploads/font/font-32.jpeg",
+    "slides": [
+      "assets/playground/uploads/font/font-32.jpeg"
+    ],
+    "width": 1536,
+    "height": 1024
+  },
   {
     "id": "exp-illustration-03",
     "title": "森林里的小鹿 · AI 创作",
@@ -9,7 +393,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-03.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-03.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-illustration-05",
@@ -19,7 +405,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-05.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-05.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-illustration-21",
@@ -29,7 +417,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-21.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-21.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-illustration-33",
@@ -39,7 +429,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-33.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-33.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-illustration-38",
@@ -49,7 +441,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-38.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-38.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-illustration-39",
@@ -59,7 +453,9 @@ export const projects = [
     "image": "assets/playground/experiments/illustration/illustration-39.webp",
     "slides": [
       "assets/playground/experiments/illustration/illustration-39.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "upload-illustration-01",
@@ -69,7 +465,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-01.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-01.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1535
   },
   {
     "id": "upload-illustration-02",
@@ -79,7 +477,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-02.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-02.jpeg"
-    ]
+    ],
+    "width": 1254,
+    "height": 1254
   },
   {
     "id": "upload-illustration-03",
@@ -89,7 +489,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-03.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-03.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1534
   },
   {
     "id": "upload-illustration-04",
@@ -99,7 +501,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-04.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-04.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 450
   },
   {
     "id": "upload-illustration-05",
@@ -109,7 +513,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-05.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-05.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-06",
@@ -119,7 +525,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-06.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-06.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-07",
@@ -129,7 +537,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-07.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-07.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1200
   },
   {
     "id": "upload-illustration-08",
@@ -139,7 +549,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-08.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-08.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 534
   },
   {
     "id": "upload-illustration-09",
@@ -149,7 +561,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-09.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-09.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-10",
@@ -159,7 +573,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-10.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-10.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1534
   },
   {
     "id": "upload-illustration-11",
@@ -169,7 +585,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-11.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-11.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1535
   },
   {
     "id": "upload-illustration-12",
@@ -179,7 +597,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-12.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-12.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-13",
@@ -189,7 +609,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-13.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-13.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-illustration-14",
@@ -199,7 +621,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-14.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-14.jpeg"
-    ]
+    ],
+    "width": 1087,
+    "height": 1446
   },
   {
     "id": "upload-illustration-15",
@@ -209,7 +633,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-15.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-15.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1535
   },
   {
     "id": "upload-illustration-16",
@@ -219,7 +645,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-16.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-16.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-17",
@@ -229,7 +657,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-17.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-17.jpeg"
-    ]
+    ],
+    "width": 1254,
+    "height": 1254
   },
   {
     "id": "upload-illustration-18",
@@ -239,7 +669,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-18.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-18.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 731
   },
   {
     "id": "upload-illustration-19",
@@ -249,7 +681,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-19.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-19.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 800
   },
   {
     "id": "upload-illustration-20",
@@ -259,7 +693,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-20.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-20.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1199
   },
   {
     "id": "upload-illustration-21",
@@ -269,7 +705,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-21.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-21.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1535
   },
   {
     "id": "upload-illustration-22",
@@ -279,7 +717,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-22.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-22.jpeg"
-    ]
+    ],
+    "width": 1254,
+    "height": 1254
   },
   {
     "id": "upload-illustration-23",
@@ -289,7 +729,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-23.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-23.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-illustration-24",
@@ -299,7 +741,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-24.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-24.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-illustration-25",
@@ -309,7 +753,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-25.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-25.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1535
   },
   {
     "id": "upload-illustration-26",
@@ -319,7 +765,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-26.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-26.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1535
   },
   {
     "id": "upload-illustration-27",
@@ -329,7 +777,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-27.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-27.jpeg"
-    ]
+    ],
+    "width": 1199,
+    "height": 1312
   },
   {
     "id": "upload-illustration-28",
@@ -339,7 +789,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-28.jpeg",
     "slides": [
       "assets/playground/uploads/illustration/illustration-28.jpeg"
-    ]
+    ],
+    "width": 941,
+    "height": 1672
   },
   {
     "id": "upload-illustration-29",
@@ -349,7 +801,9 @@ export const projects = [
     "image": "assets/playground/uploads/illustration/illustration-29.webp",
     "slides": [
       "assets/playground/uploads/illustration/illustration-29.webp"
-    ]
+    ],
+    "width": 675,
+    "height": 1200
   },
   {
     "id": "exp-poster-14",
@@ -359,7 +813,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-14.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-14.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-16",
@@ -369,7 +825,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-16.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-16.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-19",
@@ -379,7 +837,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-19.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-19.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-21",
@@ -389,7 +849,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-21.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-21.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-24",
@@ -399,7 +861,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-24.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-24.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-30",
@@ -409,7 +873,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-30.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-30.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-36",
@@ -419,7 +885,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-36.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-36.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-poster-40",
@@ -429,7 +897,9 @@ export const projects = [
     "image": "assets/playground/experiments/poster/poster-40.webp",
     "slides": [
       "assets/playground/experiments/poster/poster-40.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "upload-poster-01",
@@ -439,7 +909,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-01.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-01.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1199
   },
   {
     "id": "upload-poster-02",
@@ -449,7 +921,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-02.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-02.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1197
   },
   {
     "id": "upload-poster-03",
@@ -459,7 +933,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-03.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-03.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1197
   },
   {
     "id": "upload-poster-04",
@@ -469,7 +945,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-04.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-04.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1077
   },
   {
     "id": "upload-poster-05",
@@ -479,7 +957,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-05.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-05.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1000
   },
   {
     "id": "upload-poster-06",
@@ -489,7 +969,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-06.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-06.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1115
   },
   {
     "id": "upload-poster-07",
@@ -499,7 +981,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-07.jpeg",
     "slides": [
       "assets/playground/uploads/poster/poster-07.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1536
   },
   {
     "id": "upload-poster-08",
@@ -509,7 +993,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-08.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-08.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1197
   },
   {
     "id": "upload-poster-09",
@@ -519,7 +1005,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-09.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-09.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1000
   },
   {
     "id": "upload-poster-10",
@@ -529,7 +1017,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-10.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-10.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1000
   },
   {
     "id": "upload-poster-11",
@@ -539,7 +1029,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-11.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-11.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1126
   },
   {
     "id": "upload-poster-12",
@@ -549,7 +1041,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-12.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-12.webp"
-    ]
+    ],
+    "width": 760,
+    "height": 1200
   },
   {
     "id": "upload-poster-13",
@@ -559,7 +1053,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-13.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-13.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1147
   },
   {
     "id": "upload-poster-14",
@@ -569,7 +1065,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-14.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-14.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-poster-15",
@@ -579,7 +1077,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-15.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-15.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1199
   },
   {
     "id": "upload-poster-16",
@@ -589,7 +1089,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-16.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-16.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1199
   },
   {
     "id": "upload-poster-17",
@@ -599,7 +1101,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-17.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-17.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1200
   },
   {
     "id": "upload-poster-18",
@@ -609,7 +1113,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-18.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-18.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1126
   },
   {
     "id": "upload-poster-19",
@@ -619,7 +1125,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-19.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-19.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1148
   },
   {
     "id": "upload-poster-20",
@@ -629,7 +1137,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-20.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-20.webp"
-    ]
+    ],
+    "width": 751,
+    "height": 1200
   },
   {
     "id": "upload-poster-21",
@@ -639,7 +1149,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-21.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-21.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1200
   },
   {
     "id": "upload-poster-22",
@@ -649,7 +1161,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-22.jpeg",
     "slides": [
       "assets/playground/uploads/poster/poster-22.jpeg"
-    ]
+    ],
+    "width": 1447,
+    "height": 1087
   },
   {
     "id": "upload-poster-23",
@@ -659,7 +1173,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-23.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-23.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1128
   },
   {
     "id": "upload-poster-24",
@@ -669,7 +1185,9 @@ export const projects = [
     "image": "assets/playground/uploads/poster/poster-24.webp",
     "slides": [
       "assets/playground/uploads/poster/poster-24.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1115
   },
   {
     "id": "exp-art-04",
@@ -679,7 +1197,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-04.webp",
     "slides": [
       "assets/playground/experiments/art/art-04.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-05",
@@ -689,7 +1209,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-05.webp",
     "slides": [
       "assets/playground/experiments/art/art-05.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-13",
@@ -699,7 +1221,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-13.webp",
     "slides": [
       "assets/playground/experiments/art/art-13.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-17",
@@ -709,7 +1233,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-17.webp",
     "slides": [
       "assets/playground/experiments/art/art-17.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-20",
@@ -719,7 +1245,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-20.webp",
     "slides": [
       "assets/playground/experiments/art/art-20.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-21",
@@ -729,7 +1257,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-21.webp",
     "slides": [
       "assets/playground/experiments/art/art-21.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-22",
@@ -739,7 +1269,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-22.webp",
     "slides": [
       "assets/playground/experiments/art/art-22.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-25",
@@ -749,7 +1281,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-25.webp",
     "slides": [
       "assets/playground/experiments/art/art-25.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-26",
@@ -759,7 +1293,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-26.webp",
     "slides": [
       "assets/playground/experiments/art/art-26.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-32",
@@ -769,7 +1305,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-32.webp",
     "slides": [
       "assets/playground/experiments/art/art-32.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-34",
@@ -779,7 +1317,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-34.webp",
     "slides": [
       "assets/playground/experiments/art/art-34.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-36",
@@ -789,7 +1329,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-36.webp",
     "slides": [
       "assets/playground/experiments/art/art-36.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-38",
@@ -799,7 +1341,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-38.webp",
     "slides": [
       "assets/playground/experiments/art/art-38.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "exp-art-40",
@@ -809,7 +1353,9 @@ export const projects = [
     "image": "assets/playground/experiments/art/art-40.webp",
     "slides": [
       "assets/playground/experiments/art/art-40.webp"
-    ]
+    ],
+    "width": 1416,
+    "height": 1200
   },
   {
     "id": "upload-art-01",
@@ -819,7 +1365,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-01.webp",
     "slides": [
       "assets/playground/uploads/art/art-01.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 534
   },
   {
     "id": "upload-art-02",
@@ -829,7 +1377,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-02.jpeg",
     "slides": [
       "assets/playground/uploads/art/art-02.jpeg"
-    ]
+    ],
+    "width": 1025,
+    "height": 1535
   },
   {
     "id": "upload-art-03",
@@ -839,7 +1389,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-03.webp",
     "slides": [
       "assets/playground/uploads/art/art-03.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-art-04",
@@ -849,7 +1401,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-04.webp",
     "slides": [
       "assets/playground/uploads/art/art-04.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-art-05",
@@ -859,7 +1413,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-05.webp",
     "slides": [
       "assets/playground/uploads/art/art-05.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-art-06",
@@ -869,7 +1425,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-06.jpeg",
     "slides": [
       "assets/playground/uploads/art/art-06.jpeg"
-    ]
+    ],
+    "width": 1122,
+    "height": 1402
   },
   {
     "id": "upload-art-07",
@@ -879,7 +1437,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-07.webp",
     "slides": [
       "assets/playground/uploads/art/art-07.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 800
   },
   {
     "id": "upload-art-08",
@@ -889,7 +1449,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-08.jpeg",
     "slides": [
       "assets/playground/uploads/art/art-08.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1535
   },
   {
     "id": "upload-art-09",
@@ -899,7 +1461,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-09.webp",
     "slides": [
       "assets/playground/uploads/art/art-09.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-art-10",
@@ -909,7 +1473,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-10.webp",
     "slides": [
       "assets/playground/uploads/art/art-10.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 533
   },
   {
     "id": "upload-art-11",
@@ -919,7 +1485,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-11.webp",
     "slides": [
       "assets/playground/uploads/art/art-11.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 533
   },
   {
     "id": "upload-art-12",
@@ -929,7 +1497,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-12.webp",
     "slides": [
       "assets/playground/uploads/art/art-12.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1200
   },
   {
     "id": "upload-art-13",
@@ -939,7 +1509,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-13.webp",
     "slides": [
       "assets/playground/uploads/art/art-13.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1000
   },
   {
     "id": "upload-art-14",
@@ -949,7 +1521,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-14.webp",
     "slides": [
       "assets/playground/uploads/art/art-14.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1198
   },
   {
     "id": "upload-art-15",
@@ -959,7 +1533,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-15.webp",
     "slides": [
       "assets/playground/uploads/art/art-15.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1200
   },
   {
     "id": "upload-art-16",
@@ -969,7 +1545,9 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-16.jpeg",
     "slides": [
       "assets/playground/uploads/art/art-16.jpeg"
-    ]
+    ],
+    "width": 1024,
+    "height": 1535
   },
   {
     "id": "upload-art-17",
@@ -979,6 +1557,8 @@ export const projects = [
     "image": "assets/playground/uploads/art/art-17.webp",
     "slides": [
       "assets/playground/uploads/art/art-17.webp"
-    ]
+    ],
+    "width": 800,
+    "height": 1000
   }
 ];

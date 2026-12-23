@@ -129,27 +129,70 @@ function updateLanguage() {
   if (empty) empty.textContent = isChinese() ? '暂未添加作品' : 'No projects yet';
   if (viewer.open) renderSlide();
 }
-function renderCategory(category, animate = true) {
+// Intrinsic-ratio masonry: each next work goes in the shortest column.
+// Reserve correct dimensions before loading; the gallery never crops or stretches pixels.
+let masonry = null, masonryWidth = -1, masonryColumns = -1;
+const layoutMasonry = () => {
+  if (!masonry || !masonry.isConnected) return;
+  const width = masonry.clientWidth;
+  const style = getComputedStyle(masonry);
+  const columns = Number(style.getPropertyValue('--masonry-columns')) || 4;
+  const gap = Number.parseFloat(style.getPropertyValue('--masonry-gap')) || 12;
+  if (!width || (width === masonryWidth && columns === masonryColumns)) return;
+  masonryWidth = width; masonryColumns = columns;
+  const columnWidth = (width - gap * (columns - 1)) / columns;
+  const heights = Array(columns).fill(0);
+  for (const card of masonry.children) {
+    const col = heights.indexOf(Math.min(...heights));
+    const ratio = Number(card.dataset.ratio);
+    const height = columnWidth / ratio;
+    card.style.width = columnWidth + 'px';
+    card.style.left = col * (columnWidth + gap) + 'px';
+    card.style.top = heights[col] + 'px';
+    card.style.height = height + 'px';
+    heights[col] += height + gap;
+  }
+  masonry.style.height = Math.max(0, ...heights.map(h => h ? h - gap : 0)) + 'px';
+};
+const masonryResize = 'ResizeObserver' in window ? new ResizeObserver(layoutMasonry) : null;
+window.addEventListener('resize', layoutMasonry, {passive:true});
+// The viewport observer respects clipping by the independent desktop scroller,
+// and also works when mobile uses the document's natural scroll.
+const revealObserver = !reduced && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('is-revealed');
+    revealObserver.unobserve(entry.target);
+  }
+}, {threshold:.04}) : null;
+function renderCategory(category) {
   selected = category;
   const filtered = projects.filter(p => category === 'ALL' || p.category === category);
   tabButtons.forEach(btn => { const on=btn.dataset.category===category;btn.setAttribute('aria-selected', String(on));btn.tabIndex=on?0:-1; });
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
-  motionObserver?.disconnect();
+  motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect();
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
+  masonry = document.createElement('div'); masonry.className='play-masonry';
+  masonryWidth=-1; masonryColumns=-1;
+  grid.append(masonry);
   const eager = matchMedia('(max-width:760px)').matches ? 4 : 12;
   filtered.forEach((p,i) => {
-    const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;
+    const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;card.dataset.ratio=p.width/p.height;
     const button=document.createElement('button');button.type='button';button.className='play-open';button.setAttribute('aria-label',titleOf(p));
     const wrap=document.createElement('span');wrap.className='play-image-wrap';
     const img=document.createElement('img');img.src=url(p.image);img.alt=titleOf(p);img.decoding=i<eager?'sync':'async';img.loading=i<eager?'eager':'lazy';
-    img.width=1416;img.height=1200;wrap.append(img);button.append(wrap);card.append(button);grid.append(card);
+    img.width=p.width;img.height=p.height;
+    if(i<4) img.fetchPriority='high';
+    wrap.append(img);button.append(wrap);card.append(button);masonry.append(card);
+    if(revealObserver){card.classList.add('reveal-on-scroll');revealObserver.observe(card);}
+    button.addEventListener('focus',()=>card.classList.add('is-revealed'));
     if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);else img.src=img.dataset.motion;}
     button.addEventListener('click',()=>openProject(p,button));
   });
   if (!filtered.length) {const empty=document.createElement('p');empty.className='play-empty';empty.textContent=isChinese()?'暂未添加作品':'No projects yet';grid.append(empty);}
-  else if (animate && !reduced) gsap.from([...grid.querySelectorAll('.play-card')].slice(0,eager), {y:12,opacity:0,duration:.42,stagger:.035,ease:'power2.out',clearProps:'opacity,transform'});
+  layoutMasonry(); masonryResize?.observe(masonry); masonryResize?.observe(grid);
 }
 categories.forEach(c => {
   const button=document.createElement('button');button.type='button';button.role='tab';button.dataset.category=c;button.textContent=c;button.id='play-tab-'+categories.indexOf(c);button.setAttribute('aria-controls','play-projects');button.addEventListener('click',()=>renderCategory(c));tabs.append(button);tabButtons.push(button);
