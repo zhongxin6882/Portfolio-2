@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { projects } from '../assets/pages/playground/projects.js';
 const base=process.env.WORK_TEST_URL||'http://127.0.0.1:4173/Portfolio-2/';
-const expected={ALL:130,Font:32,Illustration:35,Poster:32,Art:31};
-assert.equal(projects.length,130);
-assert.equal(new Set(projects.map(p=>p.id)).size,130);
+const expected={ALL:150,Font:32,Illustration:35,Poster:32,Art:31,Graphic:20};
+assert.equal(projects.length,150);
+assert.equal(new Set(projects.map(p=>p.id)).size,150);
 assert.equal(projects.filter(p=>p.motion).length,0);
 assert(projects.every(p=>p.category!=='UI/UX' && p.slides.length===1));
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
@@ -15,7 +15,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
   await page.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
-  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,130);
+  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,150);
   for(const [category,count] of Object.entries(expected)){
    await page.locator('.play-tabs button').filter({hasText:new RegExp('^'+category+'$')}).click();
    await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,count);
@@ -71,7 +71,7 @@ try{
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS Playground '+viewport.width+'px: categories, 130 cards, viewer, image dimensions, all local image paths.');
+  console.log('PASS Playground '+viewport.width+'px: categories, 150 cards, viewer, image dimensions, all local image paths.');
   await page.close();
  }
  const animated=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});

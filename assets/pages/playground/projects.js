@@ -1,5 +1,5 @@
 // Playground: original-size artwork with intrinsic dimensions for masonry.
-export const categories = ["ALL","Font","Illustration","Poster","Art"];
+export const categories = ["ALL","Font","Illustration","Poster","Art","Graphic"];
 export const projects = [
   {
     "id": "upload-font-01",
@@ -1560,5 +1560,245 @@ export const projects = [
     ],
     "width": 800,
     "height": 1000
+  },
+  {
+    "id": "upload-graphic-01",
+    "title": "平面设计精选 01",
+    "english": "Graphic selection 01",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-01.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-01.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-02",
+    "title": "平面设计精选 02",
+    "english": "Graphic selection 02",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-02.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-02.webp"
+    ],
+    "width": 1080,
+    "height": 1350
+  },
+  {
+    "id": "upload-graphic-03",
+    "title": "平面设计精选 03",
+    "english": "Graphic selection 03",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-03.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-03.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-04",
+    "title": "平面设计精选 04",
+    "english": "Graphic selection 04",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-04.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-04.webp"
+    ],
+    "width": 1087,
+    "height": 1447
+  },
+  {
+    "id": "upload-graphic-05",
+    "title": "平面设计精选 05",
+    "english": "Graphic selection 05",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-05.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-05.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-06",
+    "title": "平面设计精选 06",
+    "english": "Graphic selection 06",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-06.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-06.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-07",
+    "title": "平面设计精选 07",
+    "english": "Graphic selection 07",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-07.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-07.webp"
+    ],
+    "width": 1087,
+    "height": 1446
+  },
+  {
+    "id": "upload-graphic-08",
+    "title": "平面设计精选 08",
+    "english": "Graphic selection 08",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-08.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-08.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-09",
+    "title": "平面设计精选 09",
+    "english": "Graphic selection 09",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-09.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-09.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-10",
+    "title": "平面设计精选 10",
+    "english": "Graphic selection 10",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-10.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-10.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-11",
+    "title": "平面设计精选 11",
+    "english": "Graphic selection 11",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-11.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-11.webp"
+    ],
+    "width": 1137,
+    "height": 1383
+  },
+  {
+    "id": "upload-graphic-12",
+    "title": "平面设计精选 12",
+    "english": "Graphic selection 12",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-12.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-12.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-13",
+    "title": "平面设计精选 13",
+    "english": "Graphic selection 13",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-13.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-13.webp"
+    ],
+    "width": 1535,
+    "height": 1024
+  },
+  {
+    "id": "upload-graphic-14",
+    "title": "平面设计精选 14",
+    "english": "Graphic selection 14",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-14.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-14.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-15",
+    "title": "平面设计精选 15",
+    "english": "Graphic selection 15",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-15.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-15.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-16",
+    "title": "平面设计精选 16",
+    "english": "Graphic selection 16",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-16.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-16.webp"
+    ],
+    "width": 1087,
+    "height": 1447
+  },
+  {
+    "id": "upload-graphic-17",
+    "title": "平面设计精选 17",
+    "english": "Graphic selection 17",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-17.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-17.webp"
+    ],
+    "width": 1025,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-18",
+    "title": "平面设计精选 18",
+    "english": "Graphic selection 18",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-18.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-18.webp"
+    ],
+    "width": 1024,
+    "height": 1536
+  },
+  {
+    "id": "upload-graphic-19",
+    "title": "平面设计精选 19",
+    "english": "Graphic selection 19",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-19.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-19.webp"
+    ],
+    "width": 1024,
+    "height": 1535
+  },
+  {
+    "id": "upload-graphic-20",
+    "title": "平面设计精选 20",
+    "english": "Graphic selection 20",
+    "category": "Graphic",
+    "image": "assets/playground/uploads/graphic/graphic-20.webp",
+    "slides": [
+      "assets/playground/uploads/graphic/graphic-20.webp"
+    ],
+    "width": 1199,
+    "height": 1312
   }
 ];
