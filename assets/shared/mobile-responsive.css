@@ -273,15 +273,25 @@
   image-rendering:auto;
   transition:none;
 }
-.playground-body .play-masonry .play-card.reveal-on-scroll {
+.playground-body .play-masonry .play-card.reveal-on-scroll .play-open {
   opacity:0;
-  transform:translateY(24px);
-  transition:opacity .52s ease-out,transform .65s cubic-bezier(.22,.7,.2,1);
+  transform:translateY(34px);
+  transition:opacity .48s ease-out,transform .72s cubic-bezier(.16,1,.3,1);
 }
-.playground-body .play-masonry .play-card.reveal-on-scroll.is-revealed,
-.playground-body .play-masonry .play-card.reveal-on-scroll:focus-within {
+.playground-body .play-masonry .play-card.reveal-on-scroll.is-revealed .play-open {
   opacity:1;
   transform:none;
+  transition-delay:var(--play-reveal-delay,0ms);
+}
+.playground-body .play-masonry .play-card.reveal-on-scroll:focus-within .play-open {
+  opacity:1;
+  transform:none;
+  transition:none;
+}
+@media(max-width:760px) {
+  .playground-body .play-masonry .play-card.reveal-on-scroll:not(.is-revealed) .play-open {
+    transform:translateY(24px);
+  }
 }
 @media(max-width:1100px) {
   .playground-body .play-masonry {--masonry-columns:3;--masonry-gap:10}
@@ -291,7 +301,7 @@
   .playground-body .play-content .play-grid {scrollbar-gutter:auto}
 }
 @media(prefers-reduced-motion:reduce) {
-  .playground-body .play-masonry .play-card.reveal-on-scroll {
+  .playground-body .play-masonry .play-card.reveal-on-scroll .play-open {
     opacity:1;transform:none;transition:none!important;
   }
 }

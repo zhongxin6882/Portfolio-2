@@ -74,17 +74,30 @@ try{
   console.log('PASS Playground '+viewport.width+'px: categories, 150 cards, viewer, image dimensions, all local image paths.');
   await page.close();
  }
- const animated=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
- await animated.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
- await animated.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
- await animated.waitForFunction(()=>document.querySelectorAll('.play-card.is-revealed').length>0);
- const last=animated.locator('.play-card').last();
- assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
- assert.equal(await last.locator('img').getAttribute('src'),null,'offscreen original requested too early');
- await last.scrollIntoViewIfNeeded();
- await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
- await last.locator('img').evaluate(img=>img.decode());
- assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),projects.at(-1).width);
- await animated.close();
- console.log('PASS scroll-triggered reveal, once per card.');
+ for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+  const mobile=viewport.width<=760;
+  const animated=await browser.newPage({viewport,hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});
+  await animated.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
+  await animated.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
+  await animated.waitForFunction(()=>document.querySelectorAll('.play-card.is-revealed').length>=2);
+  const batch=await animated.locator('.play-card.is-revealed').evaluateAll(cards=>cards.map(card=>({
+   delay:Number.parseFloat(card.style.getPropertyValue('--play-reveal-delay')),
+   top:card.offsetTop,left:card.offsetLeft
+  })));
+  assert(new Set(batch.map(card=>card.delay)).size>1,'visible cards must use distinct stagger delays');
+  assert(batch.every(card=>card.delay>=0&&card.delay<=256),'stagger delay should be bounded');
+  const first=animated.locator('.play-card').first(), firstDelay=await first.evaluate(card=>card.style.getPropertyValue('--play-reveal-delay'));
+  const last=animated.locator('.play-card').last();
+  assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
+  assert.equal(await last.locator('img').getAttribute('src'),null,'offscreen original requested too early');
+  await last.scrollIntoViewIfNeeded();
+  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
+  await last.locator('img').evaluate(img=>img.decode());
+  assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),projects.at(-1).width);
+  await animated.waitForFunction(()=>getComputedStyle(document.querySelector('.play-card:last-child .play-open')).opacity==='1'&&getComputedStyle(document.querySelector('.play-card:last-child .play-open')).transform==='none');
+  await first.scrollIntoViewIfNeeded();
+  assert.equal(await first.evaluate(card=>card.style.getPropertyValue('--play-reveal-delay')),firstDelay,'return scroll should not replay reveal');
+  await animated.close();
+  console.log('PASS '+viewport.width+'px scroll-triggered stagger, bounded delay, original images, and no replay.');
+ }
 } finally {await browser.close();}

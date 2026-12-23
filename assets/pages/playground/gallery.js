@@ -156,15 +156,30 @@ const layoutMasonry = () => {
 };
 const masonryResize = 'ResizeObserver' in window ? new ResizeObserver(layoutMasonry) : null;
 window.addEventListener('resize', layoutMasonry, {passive:true});
-// The viewport observer respects clipping by the independent desktop scroller,
-// and also works when mobile uses the document's natural scroll.
+// Observe the stationary masonry cards (only their inner buttons move).
+// IntersectionObserver respects the desktop scroller's clipping as well as
+// the mobile document viewport. Stagger by visual position, not array index.
+let nextRevealAt = 0;
+function revealCard(card, delay = 0) {
+  if (card.classList.contains('is-revealed')) return;
+  card.style.setProperty('--play-reveal-delay', delay + 'ms');
+  card.classList.add('is-revealed');
+  revealObserver?.unobserve(card);
+}
 const revealObserver = !reduced && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    entry.target.classList.add('is-revealed');
-    revealObserver.unobserve(entry.target);
+  const entering = entries.filter(entry => entry.isIntersecting &&
+    entry.target.isConnected && !entry.target.classList.contains('is-revealed'));
+  entering.sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top ||
+    a.boundingClientRect.left - b.boundingClientRect.left);
+  const now = performance.now();
+  const step = matchMedia('(max-width:760px)').matches ? 48 : 64;
+  for (const entry of entering) {
+    // Cap the pending wave so a fast scroll never queues a long blank screen.
+    const delay = Math.min(256, Math.max(0, Math.round(nextRevealAt - now)));
+    revealCard(entry.target, delay);
+    nextRevealAt = now + delay + step;
   }
-}, {threshold:.04}) : null;
+}, {threshold:.025}) : null;
 let imageObserver = null;
 function loadCardImage(img) {
   if (!img.dataset.src) return;
@@ -178,6 +193,7 @@ function renderCategory(category) {
   tabButtons.forEach(btn => { const on=btn.dataset.category===category;btn.setAttribute('aria-selected', String(on));btn.tabIndex=on?0:-1; });
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
   motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect(); imageObserver?.disconnect();
+  nextRevealAt=0;
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
@@ -201,7 +217,7 @@ function renderCategory(category) {
     wrap.append(img);button.append(wrap);card.append(button);masonry.append(card);
     if(revealObserver){card.classList.add('reveal-on-scroll');revealObserver.observe(card);}
     if(img.dataset.src) imageObserver.observe(img);
-    button.addEventListener('focus',()=>{loadCardImage(img);card.classList.add('is-revealed');});
+    button.addEventListener('focus',()=>{loadCardImage(img);revealCard(card);});
     if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);else img.src=img.dataset.motion;}
     button.addEventListener('click',()=>openProject(p,button));
   });
