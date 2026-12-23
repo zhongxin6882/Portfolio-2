@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+const base = process.env.PORTFOLIO_BASE || '/Portfolio-2/';
 const root = process.cwd();
 const dist = join(root, 'dist');
 const routes = ['index.html', 'about/index.html', 'playground.html', 'contact.html', 'fromanother.html', 'particle-showcase/index.html'];
@@ -21,9 +22,9 @@ for (const route of routes) {
     assert(tag, `${route}: ${type} icon link missing`);
     const href = tag.match(/\bhref="([^"]+)"/)?.[1];
     assert(href, `${route}: icon href missing`);
-    const path = new URL(href, `https://example.test/Portfolio-2/${route}`).pathname;
-    assert(path.startsWith('/Portfolio-2/'), `${route}: icon escapes Pages base`);
-    assert(existsSync(join(dist, path.slice('/Portfolio-2/'.length))), `${route}: ${path} was not built`);
+    const path = new URL(href, `https://example.test${base}${route}`).pathname;
+    assert(path.startsWith(base), `${route}: icon escapes Pages base`);
+    assert(existsSync(join(dist, path.slice(base.length))), `${route}: ${path} was not built`);
     if (type === 'image/png') {
       assert.equal(tag.match(/\bsizes="([^"]+)"/)?.[1], dimensions,
         `${route}: PNG icon declares wrong dimensions (actual ${dimensions})`);
@@ -35,9 +36,10 @@ for (const name of ['favicon.ico', 'favicon.png']) {
   assert(existsSync(join(dist, name)), `${name} not copied to dist`);
 }
 const workHtml = readFileSync(join(dist, 'index.html'), 'utf8');
-const workBundle = workHtml.match(/src="(\/Portfolio-2\/assets\/work-[^"]+\.js)"/)?.[1];
+const workBundle = [...workHtml.matchAll(/src="([^"]+\/work-[^"]+\.js)"/g)]
+  .map(match => match[1]).find(path => path.startsWith(base + 'assets/'));
 assert(workBundle, 'Work JS bundle missing from built homepage');
-const bundle = readFileSync(join(dist, workBundle.slice('/Portfolio-2/'.length)), 'utf8');
+const bundle = readFileSync(join(dist, workBundle.slice(base.length)), 'utf8');
 for (const marker of ['work-paper-ready', 'Canvas2D Mesh', 'UNPACK_FLIP_Y_WEBGL']) {
   assert(bundle.includes(marker), `Demo 21 renderer missing from built Work bundle: ${marker}`);
 }
