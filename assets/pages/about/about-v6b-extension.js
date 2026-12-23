@@ -60,6 +60,7 @@ async function mountCenterV6B(){
     }});
   }
   window.addEventListener('portfolio:pagehide', () => {
+    if (!about.isConnected) return;
     ScrollTrigger.getAll().forEach(trigger => trigger.disable(false, false));
     chrome?.classList.remove('chapters-active');
     for (const node of controls) node.inert = false;
