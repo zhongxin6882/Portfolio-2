@@ -16,69 +16,109 @@ const motionObserver = !reduced && 'IntersectionObserver' in window ? new Inters
 }, {root:grid,rootMargin:'100px'}) : null;
 
 const viewer = document.createElement('dialog');
-viewer.className = 'play-viewer';
-viewer.innerHTML = '<div class="play-viewer-inner"><header><span class="play-viewer-label"></span><button type="button" class="play-viewer-close"><span class="play-viewer-close-label"></span><span class="play-viewer-close-icon" aria-hidden="true">×</span></button></header><figure><img class="play-viewer-image" alt=""><figcaption><h1></h1><span class="play-viewer-count" aria-live="polite"></span></figcaption></figure><nav aria-label="Project pages"><button type="button" class="play-viewer-prev">↑</button><button type="button" class="play-viewer-next">↓</button></nav></div>';
+viewer.className = 'work-image-viewer';
+viewer.setAttribute('aria-label', '作品图片查看器');
+viewer.innerHTML = `<div class="work-viewer-top"><button type="button" class="work-viewer-close" data-close aria-label="关闭">×</button></div><div class="work-viewer-stage"><img alt=""></div><button type="button" class="work-viewer-prev" aria-label="上一张">PREVIOUS</button><button type="button" class="work-viewer-next" aria-label="下一张">NEXT</button><div class="work-viewer-bottom"><span class="work-viewer-title"></span><div class="work-viewer-tools"><span class="work-viewer-count" aria-live="polite"></span></div></div>`;
 document.body.append(viewer);
-const image = viewer.querySelector('img'), prev = viewer.querySelector('.play-viewer-prev'), next = viewer.querySelector('.play-viewer-next');
-const pageTitle = viewer.querySelector('h1');
+const image = viewer.querySelector('img'), prev = viewer.querySelector('.work-viewer-prev'), next = viewer.querySelector('.work-viewer-next');
+const stage = viewer.querySelector('.work-viewer-stage');
+const pageTitle = viewer.querySelector('.work-viewer-title');
+let scale = 1, lastStepTime = 0;
+let standaloneGroup = [], standaloneIndex = 0;
+function browseLength() {return standaloneGroup.length || activeProject.slides.length;}
+function browseIndex() {return standaloneGroup.length ? standaloneIndex : slide;}
 
-function renderSlide(direction = 0) {
+
+function setScale(value) {
+  if (scale === 1 && value > 1) {
+    const fitWidth = image.getBoundingClientRect().width;
+    if (!image.naturalWidth || !fitWidth) return;
+    image.dataset.fitWidth = fitWidth;
+  }
+  scale = Math.max(1, Math.min(4, value));
+  image.style.maxWidth = scale === 1 ? '100%' : 'none';
+  image.style.maxHeight = scale === 1 ? '100%' : 'none';
+  image.style.width = scale === 1 ? '' : `${image.dataset.fitWidth * scale}px`;
+  stage.classList.toggle('is-zoomed', scale > 1);
+  image.style.cursor = scale > 1 ? 'zoom-out' : 'zoom-in';
+  image.setAttribute('aria-pressed', String(scale > 1));
+}
+image.tabIndex = 0;
+image.setAttribute('role', 'button');
+function renderSlide() {
   if (!activeProject) return;
   const p = activeProject, name = titleOf(p), zh = isChinese();
+  setScale(1); stage.scrollTo(0,0);
   image.onerror = () => {if(image.src!==url(p.slides[slide]))image.src=url(p.slides[slide]);};
   image.src = url(slide===0&&!reduced&&p.motion?p.motion:p.slides[slide]);
   image.alt = name + ' ' + (slide + 1);
+  image.setAttribute('aria-label', zh ? '放大或缩小图片：' + image.alt : 'Zoom image: ' + image.alt);
   pageTitle.textContent = name;
-  viewer.querySelector('.play-viewer-count').textContent = String(slide + 1).padStart(2, '0') + ' / ' + String(p.slides.length).padStart(2, '0');
-  viewer.querySelector('.play-viewer-label').textContent = 'PLAYGROUND / ' + p.category;
-  viewer.querySelector('.play-viewer-close-label').textContent = zh ? '关闭' : 'CLOSE';
+  viewer.querySelector('.work-viewer-count').textContent = String(browseIndex() + 1).padStart(2, '0') + ' / ' + String(browseLength()).padStart(2, '0');
+  viewer.querySelector('[data-close]').setAttribute('aria-label', zh ? '关闭' : 'Close');
   viewer.setAttribute('aria-label', name);
-  prev.disabled = slide === 0; next.disabled = slide === p.slides.length - 1;
-  prev.setAttribute('aria-label', zh ? '上一页' : 'Previous page');
-  next.setAttribute('aria-label', zh ? '下一页' : 'Next page');
-  if (direction && !reduced) {
-    gsap.fromTo(image, {y:direction * 22, opacity:.4}, {y:0, opacity:1,duration:.28,ease:'power2.out',overwrite:true});
-  }
+  prev.disabled = next.disabled = browseLength() < 2;
+  prev.setAttribute('aria-label', zh ? '上一张' : 'Previous image');
+  next.setAttribute('aria-label', zh ? '下一张' : 'Next image');
   for (const offset of [-1, 1]) {
-    if (p.slides[slide + offset]) { const pre = new Image(); pre.src = url(p.slides[slide + offset]); }
+    if (browseLength() > 1) {
+      const index = (browseIndex() + offset + browseLength()) % browseLength();
+      const pre = new Image();
+      pre.src = url(standaloneGroup.length ? standaloneGroup[index].slides[0] : p.slides[index]);
+    }
   }
 }
 function openProject(p, trigger) {
   activeProject = p; slide = 0; wheelTotal = 0; wheelTime = 0;
-  lastTrigger = trigger; renderSlide(); viewer.showModal();
+  // A series retains its own Work-style image sequence. Single-image
+  // experiments form a sequence of standalone cards within the active filter.
+  standaloneGroup = p.slides.length === 1 ? projects.filter(item => item.slides.length === 1 && (selected === 'ALL' || item.category === selected)) : [];
+  standaloneIndex = standaloneGroup.indexOf(p);
+  lastStepTime = -Infinity; lastTrigger = trigger; renderSlide(); viewer.showModal();
 }
 function step(delta) {
-  if (!activeProject || !viewer.open) return;
-  const n = Math.max(0, Math.min(activeProject.slides.length - 1, slide + delta));
-  if (n !== slide) { slide = n; renderSlide(delta); }
+  if (!activeProject || !viewer.open || browseLength() < 2) return;
+  const index = (browseIndex() + delta + browseLength()) % browseLength();
+  if (standaloneGroup.length) {standaloneIndex = index; activeProject = standaloneGroup[index];}
+  else slide = index;
+  renderSlide();
 }
-viewer.querySelector('.play-viewer-close').addEventListener('click', () => viewer.close());
+viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
 prev.addEventListener('click', () => step(-1));
 next.addEventListener('click', () => step(1));
-viewer.addEventListener('close', () => { activeProject = null; if (lastTrigger?.isConnected) lastTrigger.focus(); });
-viewer.addEventListener('click', e => { if (e.target === viewer || e.target.classList.contains('play-viewer-inner') || e.target.tagName === 'FIGURE') viewer.close(); });
-viewer.addEventListener('keydown', e => {
-  if (['ArrowUp','ArrowLeft','PageUp'].includes(e.key)) {e.preventDefault(); step(-1);}
-  if (['ArrowDown','ArrowRight','PageDown'].includes(e.key)) {e.preventDefault(); step(1);}
+image.addEventListener('click', () => setScale(scale === 1 ? 2 : 1));
+viewer.addEventListener('close', () => {
+  setScale(1); activeProject = null; standaloneGroup = [];
+  if (lastTrigger?.isConnected) lastTrigger.focus({preventScroll:true});
 });
+viewer.addEventListener('click', e => {if (e.target === viewer) viewer.close();});
+viewer.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {e.preventDefault(); e.stopPropagation(); viewer.close();}
+  else if (e.target === image && ['Enter',' '].includes(e.key)) {e.preventDefault(); setScale(scale === 1 ? 2 : 1);}
+  else if (['ArrowLeft','ArrowRight'].includes(e.key)) {e.preventDefault(); e.stopPropagation(); step(e.key==='ArrowLeft'?-1:1);}
+  else if (scale === 1 && ['ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key)) {e.preventDefault(); step(['ArrowUp','PageUp'].includes(e.key)?-1:1);}
+});
+// Keep existing Playground vertical browsing, but give native scrolling
+// priority when the shared image viewer is zoomed.
 viewer.addEventListener('wheel', e => {
-  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (scale > 1 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
   const now = performance.now();
   if (now - wheelTime > 240) wheelTotal = 0;
   wheelTime = now;
   wheelTotal += e.deltaY * (e.deltaMode === 1 ? 18 : 1);
-  if (Math.abs(wheelTotal) >= 60 && now - (viewer._lastStep || 0) > 420) {
-    step(Math.sign(wheelTotal)); wheelTotal = 0; viewer._lastStep = now;
+  if (Math.abs(wheelTotal) >= 60 && now - lastStepTime > 420) {
+    step(Math.sign(wheelTotal)); wheelTotal = 0; lastStepTime = now;
   }
 }, {passive:false});
-viewer.addEventListener('touchstart', e => {touchStart=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}, {passive:true});
+viewer.addEventListener('touchstart', e => {touchStart=scale===1&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}, {passive:true});
 viewer.addEventListener('touchend', e => {
-  if (!touchStart) return;
+  if (!touchStart || scale > 1) return;
   const t=e.changedTouches[0]; const dy=touchStart.y-t.clientY, dx=touchStart.x-t.clientX;
   if (Math.abs(dy)>45 && Math.abs(dy)>Math.abs(dx)) step(Math.sign(dy));
   touchStart=null;
 }, {passive:true});
+viewer.addEventListener('touchcancel', () => {touchStart=null;}, {passive:true});
 
 function updateLanguage() {
   grid.querySelectorAll('.play-card').forEach(card => {
@@ -98,7 +138,7 @@ function renderCategory(category, animate = true) {
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
-  const eager = matchMedia('(max-width:760px)').matches ? 4 : filtered.length;
+  const eager = matchMedia('(max-width:760px)').matches ? 4 : 12;
   filtered.forEach((p,i) => {
     const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;
     const button=document.createElement('button');button.type='button';button.className='play-open';button.setAttribute('aria-label',titleOf(p));
@@ -109,7 +149,7 @@ function renderCategory(category, animate = true) {
     button.addEventListener('click',()=>openProject(p,button));
   });
   if (!filtered.length) {const empty=document.createElement('p');empty.className='play-empty';empty.textContent=isChinese()?'暂未添加作品':'No projects yet';grid.append(empty);}
-  else if (animate && !reduced) gsap.from(grid.querySelectorAll('.play-card'), {y:12,opacity:0,duration:.42,stagger:.035,ease:'power2.out',clearProps:'opacity,transform'});
+  else if (animate && !reduced) gsap.from([...grid.querySelectorAll('.play-card')].slice(0,eager), {y:12,opacity:0,duration:.42,stagger:.035,ease:'power2.out',clearProps:'opacity,transform'});
 }
 categories.forEach(c => {
   const button=document.createElement('button');button.type='button';button.role='tab';button.dataset.category=c;button.textContent=c;button.id='play-tab-'+categories.indexOf(c);button.setAttribute('aria-controls','play-projects');button.addEventListener('click',()=>renderCategory(c));tabs.append(button);tabButtons.push(button);

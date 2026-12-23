@@ -218,7 +218,7 @@
     min-height:0!important;margin-top:82px;padding:0!important;align-content:start
   }
   .playground-body .play-card{min-width:0}
-  .playground-body .play-image-wrap{aspect-ratio:1.34}
+  .playground-body .play-image-wrap{aspect-ratio:1416/1200}
   .playground-body .play-card:hover img{filter:none!important}
 
   /* CONTACT: let the illustration follow the fixed header without a tall empty lead-in. */
