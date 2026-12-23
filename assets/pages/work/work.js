@@ -704,7 +704,7 @@ imageViewer.addEventListener('keydown',event=>{
   else if(event.key==='ArrowLeft'){event.preventDefault();event.stopPropagation();changeViewerImage(-1)}
   else if(event.key==='ArrowRight'){event.preventDefault();event.stopPropagation();changeViewerImage(1)}
 });
-function closeOverlays(){document.querySelector('.project-route-transition')?.remove();try{sessionStorage.removeItem('portfolio-open-project')}catch{}delete document.body.dataset.projectTheme;detailLoadToken++;detailResizeObserver?.disconnect();detail.querySelectorAll('video').forEach(video=>video.pause());focus.hidden=true;detail.hidden=true;document.body.style.overflow='';focused=-1}focus.querySelector('.focus-close').onclick=closeOverlays;detail.querySelector('.detail-close').onclick=closeOverlays;addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays()});
+function closeOverlays(){document.querySelector('.project-route-transition')?.remove();try{sessionStorage.removeItem('portfolio-open-project')}catch{}delete document.body.dataset.projectTheme;detailLoadToken++;detailResizeObserver?.disconnect();detail.querySelectorAll('video').forEach(video=>video.pause());focus.hidden=true;detail.hidden=true;document.body.style.overflow='';focused=-1}focus.querySelector('.focus-close').onclick=closeOverlays;window.addEventListener('portfolio:pagehide',closeOverlays);detail.querySelector('.detail-close').onclick=closeOverlays;addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays()});
 
 try {
   const savedProject=document.documentElement.classList.contains('restoring-project') ? sessionStorage.getItem('portfolio-open-project') : null;
