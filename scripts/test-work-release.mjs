@@ -286,6 +286,46 @@ try {
     await phone.close();
     console.log(`${viewport.width}px mobile Work fallback OK`);
   }
+  // Exercise real built-page navigation without refreshing; module entries
+  // in production HTML live in the head rather than the body.
+  const routes = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  routes.on('pageerror', error => errors.push(error.message));
+  await routes.goto(new URL('index.html', origin).href, {waitUntil:'domcontentloaded'});
+  await routes.waitForFunction(() => document.querySelectorAll('.work-card').length === 11 &&
+    (!document.getElementById('intro-loader') || document.getElementById('intro-loader').classList.contains('is-done')));
+  await routes.evaluate(() => { window.__workRouteTest = true; });
+  async function nav(path, check) {
+    const target = new URL(path, origin);
+    await routes.locator('.chrome #menu a').evaluateAll((links, pathname) => {
+      const link = links.find(a => new URL(a.href).pathname === pathname);
+      if (!link) throw new Error('Missing route link: ' + pathname);
+      link.click();
+    }, target.pathname);
+    await routes.waitForURL(target.href);
+    await routes.waitForFunction(() => !document.querySelector('.page-transition'));
+    assert(await routes.evaluate(() => window.__workRouteTest), 'Unexpected document reload');
+    await check();
+  }
+  await nav('about/', async () => {
+    await routes.locator('main.about-page').waitFor({state:'visible'});
+    await routes.mouse.move(700, 500);
+    await routes.mouse.wheel(0, 900);
+    await routes.waitForFunction(() => window.scrollY > 10);
+    assert.equal(await routes.evaluate(() => document.body.classList.contains('work-paper-ready')), false);
+  });
+  await nav('playground.html', async () => {
+    await routes.locator('.play-card').first().waitFor({state:'visible'});
+  });
+  await nav('index.html', async () => {
+    await routes.waitForFunction(() => document.querySelectorAll('.work-card').length === 11);
+    await routes.locator('.work-paper-stage').waitFor({state:'visible'});
+  });
+  const expectedHome = new URL('index.html', origin).href;
+  assert.equal(await routes.locator('.chrome .brand').evaluate(a => a.href), expectedHome);
+  await routes.locator('.chrome .brand').evaluate(a => a.click());
+  assert.equal(routes.url(), expectedHome);
+  await routes.close();
+  console.log('Work → About → Playground → Work and brand navigation OK');
   assert.deepEqual(errors, [], 'Browser script errors occurred');
 } finally {
   await browser.close();
