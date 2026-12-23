@@ -36,27 +36,27 @@
 
 | 路由 | 入口 | 页面专用模块 | 主要风险 |
 | --- | --- | --- | --- |
-| Work `/` | `index.html` | `work.js`、`work.css` | 卡片循环、浮层、计数与移动端切换 |
-| About `/about/` | `about/index.html` | `about-sprites.js`、`about-sprites.css` | 图片/精灵帧与点击状态、页内旧样式 |
+| Work `/` | `index.html` | `assets/pages/work/work.js`、`assets/pages/work/work.css` | 卡片循环、浮层、计数与移动端切换 |
+| About `/about/` | `about/index.html` | `assets/pages/about/about-sprites.js`、`assets/pages/about/about-sprites.css` | 图片/精灵帧与点击状态、页内旧样式 |
 | Particle Showcase `/particle-showcase/` | `particle-showcase/index.html` | `particle-showcase/panel-transitions.js` | 同源 About iframe、GSAP pinned panels、粒子进度同步 |
-| Playground `/playground.html` | `playground.html` | `playground.js` 与 `style.css` | 图片墙独立滚动、数字与素材加载 |
-| Contact `/contact.html` | `contact.html` | `contact-redesign.css` | 插画底部定位、社交标识与菜单样式冲突 |
+| Playground `/playground.html` | `playground.html` | `assets/pages/playground/playground.js` 与 `assets/shared/style.css` | 图片墙独立滚动、数字与素材加载 |
+| Contact `/contact.html` | `contact.html` | `assets/pages/contact/contact-redesign.css` | 插画底部定位、社交标识与菜单样式冲突 |
 | 案例 `/fromanother.html` | `fromanother.html` | `app.js` | 独立案例、远程图片、历史页头 |
 
 主要共享文件：
 
-- `style.css`：全局基准与历史页面样式；部分规则压缩，修改时避免无意义的整文件重排。
-- `mobile-responsive.css`：手机布局、折叠菜单及各主页面响应式覆盖，当前主要断点为 `760px`；还包含更窄设备与减弱动效规则。
-- `site-header.js`：导航/折叠菜单、北京时间、Web Audio 音频；旧事件监听使用捕获阶段，新增监听前必须排除冲突。
-- `locale.js`：中英双语映射、语言持久化、动态文本节点监听。
-- `page-transition.js`：Work / About / Playground / Contact 采用同文档路由与页面 DOM 缓存；保留同一个 Audio 实例、页面转场、历史记录与页面滚动状态。非白名单页面仍按普通链接导航。
-- `brand-template.html` + `brand.css` + `brand-motion.js`：四个主页面的共享四面翻转标识。
+- `assets/shared/style.css`：全局基准与历史页面样式；部分规则压缩，修改时避免无意义的整文件重排。
+- `assets/shared/mobile-responsive.css`：手机布局、折叠菜单及各主页面响应式覆盖，当前主要断点为 `760px`；还包含更窄设备与减弱动效规则。
+- `assets/shared/site-header.js`：导航/折叠菜单、北京时间、Web Audio 音频；旧事件监听使用捕获阶段，新增监听前必须排除冲突。
+- `assets/shared/locale.js`：中英双语映射、语言持久化、动态文本节点监听。
+- `assets/shared/page-transition.js`：Work / About / Playground / Contact 采用同文档路由与页面 DOM 缓存；保留同一个 Audio 实例、页面转场、历史记录与页面滚动状态。非白名单页面仍按普通链接导航。
+- `assets/shared/brand-template.html` + `assets/shared/brand.css` + `assets/shared/brand-motion.js`：四个主页面的共享四面翻转标识。
 - `vite.config.js`：多页面入口、全局品牌注入、经典脚本复制与 CSS 顺序/缓存哈希处理。
 - `scripts/verify-global-brand.mjs`：主要页面品牌契约检查。
 - `scripts/test-mobile.mjs`：移动端浏览器断点检查。
 - `scripts/verify-work-release.mjs` 与 `scripts/test-work-release.mjs`：Work/图标构建契约和桌面、手机浏览器回归；相关 PR 与主线部署前运行。
 
-**修改新页面时**：同步核对 Vite 多入口配置、所需共享资源、导航链接、语言词典与 `page-transition.js` 的路由白名单。`fromanother.html` 属于单独的历史案例页，不能假设它已使用四页共享品牌模板。
+**修改新页面时**：同步核对 Vite 多入口配置、所需共享资源、导航链接、语言词典与 `assets/shared/page-transition.js` 的路由白名单。`fromanother.html` 属于单独的历史案例页，不能假设它已使用四页共享品牌模板。
 
 ## 4. 不可破坏的公共标识契约
 
@@ -70,24 +70,24 @@
 <a class="brand" data-global-brand></a>
 ```
 
-构建/开发阶段由 `vite.config.js` 的 `sharedBrand()` 插件读取 `brand-template.html` 并注入四个面（front / right / back / left）。About 以 `../` 解析资源，其他三页以根目录相对路径解析。
+构建/开发阶段由 `vite.config.js` 的 `sharedBrand()` 插件读取 `assets/shared/brand-template.html` 并注入四个面（front / right / back / left）。About 以 `../` 解析资源，其他三页以根目录相对路径解析。
 
 **禁止事项：**
 
 - 在任一页面复制完整 `brand-face-*` HTML，或恢复旧版竖排文字 LOGO；
 - 为某页新增 `.chrome .brand`、`.brand-flip`、`.brand-face-*` 的页面专用覆盖；
 - 在改 Contact、Playground、About 时顺便替换公用 SVG；
-- 调换 `brand.css` 为页面局部 CSS 之前加载；
-- 删除/替换 `brand-motion.js` 的滚动驱动而不更新其他页面。
+- 调换 `assets/shared/brand.css` 为页面局部 CSS 之前加载；
+- 删除/替换 `assets/shared/brand-motion.js` 的滚动驱动而不更新其他页面。
 
 ### 4.2 结构、外观与动作的权责
 
 | 文件 | 负责 | 不负责 |
 | --- | --- | --- |
-| `brand-template.html` | 统一 HTML 与 SVG 面组成 | 页面业务内容 |
-| `brand.css` | 统一尺寸、透视、Hover 与响应式基本样式 | 单页排版 |
-| `brand-motion.js` | GSAP Y 轴翻转与滚动事件同步 | 页面菜单、项目业务 |
-| `site-header.js` | 公共菜单/时钟/音频 | 版权旋转几何 |
+| `assets/shared/brand-template.html` | 统一 HTML 与 SVG 面组成 | 页面业务内容 |
+| `assets/shared/brand.css` | 统一尺寸、透视、Hover 与响应式基本样式 | 单页排版 |
+| `assets/shared/brand-motion.js` | GSAP Y 轴翻转与滚动事件同步 | 页面菜单、项目业务 |
+| `assets/shared/site-header.js` | 公共菜单/时钟/音频 | 版权旋转几何 |
 
 目前翻转会读取常规页面滚动；Work 通过 `work:position` 自定义事件同步；Playground 可监听右侧 `.play-grid` 滚动。修改任一输入逻辑时应验证另外两种场景。
 
@@ -104,7 +104,7 @@ CI 在部署前执行相同的全局品牌验证。如检查失败，**停止发
 
 ### 5.1 Work：环形卡片堆叠
 
-`work.js` 定义 20 项项目数据，每项包含名称、类型、日期、描述、职责、奖项、图片源等字段。原有项目的衍生对象使用本地 `assets/work/NN.ext` 与远程 `framerusercontent.com` 兜底，新增 NEON HOUND 使用独立的本地素材目录。
+`assets/pages/work/work.js` 定义 20 项项目数据，每项包含名称、类型、日期、描述、职责、奖项、图片源等字段。原有项目的衍生对象使用本地 `assets/work/NN.ext` 与远程 `framerusercontent.com` 兜底，新增 NEON HOUND 使用独立的本地素材目录。
 
 - 项目数据顺序与本地 `NN.ext` 图片编号有耦合；调整 `projects` 顺序时必须同时核对资源对应关系。
 - 项目数组后存在基于硬编码下标的 `splice()` 重排；增删项目时需重新核对下标。
@@ -117,7 +117,7 @@ CI 在部署前执行相同的全局品牌验证。如检查失败，**停止发
 
 ### 5.2 Playground：图片墙与入场动画
 
-- `playground.js` 通过 npm ES module 导入 GSAP，负责实验图像渲染、卡片入场与数值计数。
+- `assets/pages/playground/playground.js` 通过 npm ES module 导入 GSAP，负责实验图像渲染、卡片入场与数值计数。
 - 主页面只保留图片墙和指定文案；**不要恢复此前删除的橙红色页脚**以及 `EXPERIMENTS AND COUNTING` 标签。
 - `playground-body` 布局下桌面端仅右侧 `.play-grid` 滚动；改动溢出/固定定位时需同时测试窄屏。
 - 计数动画对首次访问使用 localStorage 标记；减少动画偏好下要有合理静态状态。
@@ -126,19 +126,19 @@ CI 在部署前执行相同的全局品牌验证。如检查失败，**停止发
 ### 5.3 About：插画和动画素材
 
 - 首屏/简历布局由 `about/index.html` 定义；交互脚本与雪碧图素材分散在 `about-sprites.*`、`assets/about/` 等位置。
-- 当前 `about-sprites.js` 使用 48 帧（8 列）循环逻辑；素材帧布局或尺寸变化时必须同步检查帧数、列数、宽高与 CSS。
+- 当前 `assets/pages/about/about-sprites.js` 使用 48 帧（8 列）循环逻辑；素材帧布局或尺寸变化时必须同步检查帧数、列数、宽高与 CSS。
 - Hover 与点击应保持原有元素的位置、比例和交互区域；如仅请求文案修改，不得重新生成/替换插画。
 - 切换移动端布局时确认元素没有裁切、重叠或脱离可点击区域。
 
 ### 5.4 Contact：页面排版与品牌隔离
 
-- 页面布局、标题间距、插画、社交图标在 `contact-redesign.css` 与 `contact.html` 中维护。
-- 更改底部社交元素或人物位置，**不得顺带修改 `site-header.js`、品牌模板、导航项或其他页面 CSS**。
-- Contact 曾因复制公共版权样式而产生外观差异；严格维持 `brand.css` 为公共标识样式的最终来源。
+- 页面布局、标题间距、插画、社交图标在 `assets/pages/contact/contact-redesign.css` 与 `contact.html` 中维护。
+- 更改底部社交元素或人物位置，**不得顺带修改 `assets/shared/site-header.js`、品牌模板、导航项或其他页面 CSS**。
+- Contact 曾因复制公共版权样式而产生外观差异；严格维持 `assets/shared/brand.css` 为公共标识样式的最终来源。
 
 ### 5.5 公共菜单与响应式
 
-- `site-header.js` 在手机断点通过 `mobile-menu-open` 实现菜单开关，保持 `aria-expanded`、`aria-controls` 和打开/关闭标签同步。
+- `assets/shared/site-header.js` 在手机断点通过 `mobile-menu-open` 实现菜单开关，保持 `aria-expanded`、`aria-controls` 和打开/关闭标签同步。
 - 移动端菜单包含导航、音频、语言与联系方式。菜单默认闭合；桌面导航不能因移动端变更而隐藏。
 - 对 `760px`、`850px` 两套历史断点存在交叉的功能要重点测试，例如 `760–850px` 区间。
 - 在 320 / 375 / 390 / 430px 等典型手机宽度下检查横向溢出、叠层和关闭状态。
@@ -153,7 +153,7 @@ CI 在部署前执行相同的全局品牌验证。如检查失败，**停止发
 
 ## 6. 国际化与文案修改规范
 
-`locale.js` 为文本节点翻译机制，并非完整的属性级 i18n 框架。应优先沿用当前的词典设计，不擅自改变语义或持久化键：
+`assets/shared/locale.js` 为文本节点翻译机制，并非完整的属性级 i18n 框架。应优先沿用当前的词典设计，不擅自改变语义或持久化键：
 
 1. `zh` 将英文源文本映射为中文；`en` 基于该映射反转并带有中文源文本的显式覆盖。
 2. 文本替换按独立文本节点匹配，空白会规范化；标点、箭头、特殊空格等字符要精确对齐。
@@ -167,13 +167,13 @@ CI 在部署前执行相同的全局品牌验证。如检查失败，**停止发
 ## 7. 构建、CSS 与资源管理
 
 - **Vite 多页面入口**：`index.html`、`about/index.html`、`playground.html`、`contact.html`、`fromanother.html`、`particle-showcase/index.html`。
-- **经典脚本**：历史脚本按原页面声明的顺序加载，`vite.config.js` 的 `copyClassicAssets()` 会把根目录相应静态资源与 `assets/` 复制到 `dist/`。新建脚本必须确认是否被插件复制；`playground.js` 等 ES modules 走 Vite。
+- **经典脚本**：历史脚本按原页面声明的顺序加载，`vite.config.js` 的 `copyClassicAssets()` 仅复制经典脚本白名单与实际静态资源到 `dist/`，不再复制已编译的 ES 模块、raw 模板和重复 CSS 构建产物。新建脚本必须确认是否被插件复制；`assets/pages/playground/playground.js` 等 ES modules 走 Vite。
 - **样式顺序**：构建阶段恢复源 HTML 的样式顺序，并为本地 CSS 链接加入基于文件内容的 12 位哈希 `?v=...`。不要以源 HTML 中的旧字符串判断线上缓存版本。
-- **样式边界**：`style.css` 为通用基准；`work.css`、`contact-redesign.css`、`mobile-responsive.css` 分别负责相应范围。公共版权样式始终在 `brand.css` 维护。
+- **样式边界**：`assets/shared/style.css` 为通用基准；`assets/pages/work/work.css`、`assets/pages/contact/contact-redesign.css`、`assets/shared/mobile-responsive.css` 分别负责相应范围。公共版权样式始终在 `assets/shared/brand.css` 维护。
 - **压缩文件**：已有 HTML/CSS 可能将多个规则写在单行。优先局部精准替换，避免不必要的整文件格式化和噪声差异。
 - **素材**：新增图片时控制压缩、尺寸、格式及路径；检查 lazy/eager 加载与替代文本，不因试验资源覆盖原有作品素材。
 - **外部资源**：远程图片不等于已获得转载/商用授权；对授权状态不明的资源，注明依赖与待确认状态。
-- **版本控制**：不直接编辑 `versions/1.0/` 历史快照或 `dist/` 作为业务源文件；遵守 `.gitignore`，勿提交 `node_modules/`。
+- **版本控制**：历史快照由 Git 版本记录保存，不再在当前分支设置 versions/ 副本；不编辑 `dist/` 作为业务源文件；遵守 `.gitignore`，勿提交 `node_modules/`。
 
 ## 8. 测试和验收矩阵
 
@@ -196,9 +196,9 @@ npm ci
 npm run build
 node scripts/verify-global-brand.mjs
 node scripts/verify-work-release.mjs
-node --check site-header.js
-node --check work.js
-node --check locale.js
+node --check assets/shared/site-header.js
+node --check assets/pages/work/work.js
+node --check assets/shared/locale.js
 ```
 
 `scripts/test-mobile.mjs` 依赖 Playwright 和正在服务的构建站点：仓库已有 `.github/workflows/mobile-ci.yml` 指明安装和执行方式。此浏览器检查目前通过**指定文件发生变化的 PR** 触发；`main` 的 Pages 发布流程不等同于全套移动端截图回归。`scripts/test-work-release.mjs` 同样需要 Playwright/预览服务器，但会在相关 PR 和每次主线部署前运行。
@@ -246,7 +246,7 @@ node --check locale.js
 | 高 | 远程作品/实验素材依赖 | 需要确认版权授权与网络可用性；长期建议建立来源清单 |
 | 中 | 计数和作品顺序硬编码 | `/19` 分母、本地图片序号、`splice` 下标易在添加作品时产生错配 |
 | 中 | 旧案例页品牌实现 | `fromanother.html` 当前仍有历史页头结构，不应误称五页都共用品牌模板 |
-| 中 | 国际化中的历史注释或遗留映射 | `locale.js` 内部分注释与当前默认语言/页面结构可能不同，应以实际逻辑核对 |
+| 中 | 国际化中的历史注释或遗留映射 | `assets/shared/locale.js` 内部分注释与当前默认语言/页面结构可能不同，应以实际逻辑核对 |
 | 中 | 构建目录历史跟踪文件 | `dist/` 曾被跟踪；生产构建会清空再生成，避免误操作或错误引用 |
 | 中 | 开场动画时长与体验一致性 | 历史页面时长和行为并不完全相同，改动时应先定义统一体验 |
 
@@ -271,7 +271,7 @@ node --check locale.js
 
 ### Work 封面排序维护规则
 
-作品显示顺序由 work.js 的 presentation / displayOrder 统一决定，禁止用新增位置决定展示顺序。
+作品显示顺序由 assets/pages/work/work.js 的 presentation / displayOrder 统一决定，禁止用新增位置决定展示顺序。
 先按封面明暗分组（0 浅色、1 彩色过渡、2 深色），再按组内关联属性和编辑顺位排列。
 新增作品必须声明 displayOrder: [明暗组, 属性组, 顺位]，或补入 presentation。
 浅色组优先品牌与产品，再到 IP；彩色组衔接 IP 与插画；深色组集中安防、AI 数据与数字孪生。
@@ -284,6 +284,6 @@ node --check locale.js
 
 ## 菜单维护入口
 
-Work 的桌面卡片动效在 `assets/pages/work/desktop-gallery.js`，作品数据、详情和移动交互在 `work.js`。Playground 图片清单在 `assets/pages/playground/projects.js`，弹窗与卡片在同目录的 `gallery.js`。Contact 视频转场在 `assets/pages/contact/video-transition.js`。对应根目录模块是兼容入口。
+Work 的桌面卡片动效在 `assets/pages/work/desktop-gallery.js`，作品数据、详情和移动交互在 `assets/pages/work/work.js`。Playground 图片清单在 `assets/pages/playground/projects.js`，弹窗与卡片在同目录的 `gallery.js`。Contact 视频转场在 `assets/pages/contact/video-transition.js`。对应页面目录中的模块是入口；共享脚本与样式统一位于 assets/shared/。
 
 About 的插画墙与原照恢复模板同在 `assets/center-v6b/sections.html`。滑板场景在 `skater-third.html`，手势及父页面滚动同步在同目录的 `skater-sync.js`。修改时从最新预览分支开始，发布后用预览站 release.json 核对源提交。

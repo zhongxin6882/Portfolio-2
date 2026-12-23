@@ -4,12 +4,12 @@ import { resolve } from 'node:path';
 
 const read = name => readFileSync(resolve(process.cwd(), name), 'utf8');
 const routes = ['index.html', 'about/index.html', 'playground.html', 'contact.html'];
-const template = read('brand-template.html').trim();
+const template = read('assets/shared/brand-template.html').trim();
 const placeholder = '<a class="brand" data-global-brand></a>';
 const faces = ['front', 'right', 'back', 'left'];
-const assets = ['copyright.svg', 'brand-person-normal.svg', 'brand-person-hover.svg'];
-const brandCss = read('brand.css');
-assert(!read('contact-redesign.css').includes('.contact-redesign .chrome .brand'),
+const assets = ['assets/shared/copyright.svg', 'assets/shared/brand-person-normal.svg', 'assets/shared/brand-person-hover.svg'];
+const brandCss = read('assets/shared/brand.css');
+assert(!read('assets/pages/contact/contact-redesign.css').includes('.contact-redesign .chrome .brand'),
   'Do not override the global brand from Contact CSS');
 for (const face of faces) {
   assert(template.includes('brand-face-' + face), 'Missing template face ' + face);
@@ -29,12 +29,12 @@ for (const page of routes) {
   assert(!dist.includes(placeholder), page + ': unexpanded placeholder');
   assert(dist.includes(markup), page + ': generated logo differs from global source');
   const styles = [...dist.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(x => x[0]);
-  assert(styles.at(-1)?.includes('href="' + prefix + 'brand.css?'),
-    page + ': shared brand.css must load last');
+  assert(styles.at(-1)?.includes('href="' + prefix + 'assets/shared/brand.css?'),
+    page + ': shared assets/shared/brand.css must load last');
   // Vite may merge brand-motion into the Playground entry chunk.
-  assert(source.includes('src="' + prefix + 'brand-motion.js"'), page + ': source GSAP flip script missing');
+  assert(source.includes('src="' + prefix + 'assets/shared/brand-motion.js"'), page + ': source GSAP flip script missing');
   assert(/<script[^>]*src="\/Portfolio-2\/assets\/[^"]+\.js"/.test(dist), page + ': compiled module script missing');
-  assert(dist.includes('src="' + prefix + 'site-header.js'), page + ': missing global header');
+  assert(dist.includes('src="' + prefix + 'assets/shared/site-header.js'), page + ': missing global header');
   for (const face of faces) {
     const count = (dist.match(new RegExp('class="brand-face brand-face-' + face + '"', 'g')) || []).length;
     assert.equal(count, 1, page + ': ' + face + ' face must appear exactly once');

@@ -41,9 +41,9 @@
 **全局交互**
 
 - 顶部导航：桌面端目录与当前页状态；小屏设备切换为折叠菜单。
-- 全局导航：Work、About、Playground、Contact 和旧案例页统一使用 `.chrome .header-slot #menu`、`#menuToggle` 和 `site-header.js`。桌面字体、选中箭头和悬停虚化由 `brand.css` 维护，移动端折叠菜单由 `mobile-responsive.css` 维护。新增带主导航的页面应复用这套实现。案例页用 `aria-current="location"` 标记所属栏目。
+- 全局导航：Work、About、Playground、Contact 和旧案例页统一使用 `.chrome .header-slot #menu`、`#menuToggle` 和 `assets/shared/site-header.js`。桌面字体、选中箭头和悬停虚化由 `assets/shared/brand.css` 维护，移动端折叠菜单由 `assets/shared/mobile-responsive.css` 维护。新增带主导航的页面应复用这套实现。案例页用 `aria-current="location"` 标记所属栏目。
 - 公共标识：版权 SVG 与人物 SVG 构成四面翻转标识。Work、About、Playground、Contact 共用一份 HTML 模板。
-- 多语言：`locale.js` 实现中文/英文运行时文本替换；各页源文本可能不同，新增文案应按实际源文维护映射。
+- 多语言：`assets/shared/locale.js` 实现中文/英文运行时文本替换；各页源文本可能不同，新增文案应按实际源文维护映射。
 - 音频：WORK、ABOUT、PLAYGROUND、CONTACT 共用 `assets/audio/summer-piano.mp3`；由用户主动开启，循环播放。
 - 动效可访问性：部分动画根据 `prefers-reduced-motion` 降级或停用。
 
@@ -57,7 +57,7 @@
 | 构建工具 | Vite `8.3.5`（以 `package.json` 为准） |
 | 动画库 | GSAP `3.15.0`，通过 npm 安装并以 ES module 使用 |
 | 资源形式 | 本地 SVG / PNG / WebP / JPG；个别案例或实验图片依赖远程 `framerusercontent.com` |
-| 国际化 | 自定义 `locale.js` 文本节点翻译 |
+| 国际化 | 自定义 `assets/shared/locale.js` 文本节点翻译 |
 | 部署 | GitHub Pages + GitHub Actions |
 | Node.js | CI 使用 Node.js 22；本地建议与 CI 保持一致 |
 
@@ -72,17 +72,18 @@ Portfolio-2/
 ├── particle-showcase/index.html # About → 人物粒子 → 联系的滚动叙事页
 ├── particle-showcase/panel-transitions.js # GSAP ScrollTrigger 固定面板与 overscroll
 ├── fromanother.html           # 独立案例
-├── style.css                  # 基础/通用样式
-├── work.css / work.js         # Work 页面
-├── mobile-responsive.css      # 移动端响应式适配
-├── contact-redesign.css       # Contact 专用样式
-├── brand-template.html        # 四大页面共用的版权/人物标识结构
-├── brand.css / brand-motion.js # 公共标识样式与翻转动画
-├── site-header.js             # 菜单、时钟、音频
-├── page-transition.js        # 页面转场
-├── locale.js                  # 中英文替换
-├── playground.js              # Playground 渲染与动画
-├── assets/                    # 插画、项目与社交资源
+├── assets/
+│   ├── shared/                 # 通用样式、导航、路由、语言、品牌
+│   ├── pages/                  # 页面私有 CSS / JS
+│   │   ├── work/
+│   │   ├── about/
+│   │   ├── playground/
+│   │   └── contact/
+│   ├── work/                   # 作品封面及详情素材
+│   ├── playground/             # 分类图片库
+│   ├── about/ / center-v6b/    # About 插画、叙事与独立场景
+│   ├── contact/                # 联系页插画与视频
+│   └── audio/ / fonts/ / motion/ # 公共媒体
 ├── scripts/                   # 构建回归检查与素材脚本
 ├── vite.config.js             # 六入口构建与资源复制
 ├── .github/workflows/         # 发布与移动端检查流程
@@ -90,7 +91,7 @@ Portfolio-2/
 └── VERSION.md                 # 版本定义与发布约定
 ```
 
-注：仓库历史中可能存在已被 Git 跟踪的 `dist/` 文件，但当前发布流程**以新构建生成的 `dist/` 为准**，不要把历史产物当作源代码维护。
+注：仓库历史中可能存在已被 Git 跟踪的 `dist/` 文件，但当前发布流程**以新构建生成的 `dist/` 为准**，不要把历史产物当作源代码维护。历史快照及已替换素材已移出当前分支，可由 Git 历史恢复。旧资源不再打入发布包；经典脚本及样式按原顺序、带内容版本号加载，ES 模块仅发布 Vite 生成的文件。
 
 ## 本地开发
 
@@ -118,14 +119,14 @@ npm run preview
 
 | 需求 | 优先修改 |
 | --- | --- |
-| Work 卡片滚动与项目数据 | `work.js`、`work.css`；桌面纸张网格渲染在 `work-desktop-paper21.js` |
-| About 交互与雪碧图 | `about/index.html`、`about-sprites.js`、`about-sprites.css` |
-| Playground 卡片墙 | `playground.js`、相关 `style.css` 规则 |
-| Contact 图文排版 | `contact.html`、`contact-redesign.css` |
-| 手机端响应式 | `mobile-responsive.css`、必要时 `site-header.js` |
-| 导航与音频 | `site-header.js`；使用共享导航结构 |
-| 中英文文案 | `locale.js` + 对应页面的源文本 |
-| 公共版权/人物翻转 | `brand-template.html`、`brand.css`、`brand-motion.js` |
+| Work 卡片滚动与项目数据 | `assets/pages/work/work.js`、`assets/pages/work/work.css`；桌面纸张网格渲染在 `assets/pages/work/work-desktop-paper21.js` |
+| About 交互与雪碧图 | `about/index.html`、`assets/pages/about/about-sprites.js`、`assets/pages/about/about-sprites.css` |
+| Playground 卡片墙 | `assets/pages/playground/playground.js`、相关 `assets/shared/style.css` 规则 |
+| Contact 图文排版 | `contact.html`、`assets/pages/contact/contact-redesign.css` |
+| 手机端响应式 | `assets/shared/mobile-responsive.css`、必要时 `assets/shared/site-header.js` |
+| 导航与音频 | `assets/shared/site-header.js`；使用共享导航结构 |
+| 中英文文案 | `assets/shared/locale.js` + 对应页面的源文本 |
+| 公共版权/人物翻转 | `assets/shared/brand-template.html`、`assets/shared/brand.css`、`assets/shared/brand-motion.js` |
 
 **禁止为单个页面复制一套新的版权标识。** Work、About、Playground、Contact 在源 HTML 中使用 `<a class="brand" data-global-brand></a>` 占位符，由 Vite 在构建阶段注入共享模板。更多约束见 [AGENTS.md](AGENTS.md)。
 

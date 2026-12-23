@@ -4,8 +4,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'brand-motion.js'
-      - 'style.css'
+      - 'assets/shared/brand-motion.js'
+      - 'assets/shared/style.css'
       - 'scripts/test-audio-wave.mjs'
       - '.github/workflows/audio-wave-ci.yml'
 

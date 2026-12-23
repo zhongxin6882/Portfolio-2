@@ -31,7 +31,7 @@ for (const route of routes) {
   }
 }
 
-for (const name of ['favicon.ico', 'favicon.png', 'work-desktop-paper21.js']) {
+for (const name of ['favicon.ico', 'favicon.png']) {
   assert(existsSync(join(dist, name)), `${name} not copied to dist`);
 }
 const workHtml = readFileSync(join(dist, 'index.html'), 'utf8');

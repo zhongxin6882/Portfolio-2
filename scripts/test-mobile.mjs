@@ -20,7 +20,7 @@ try {
         expanded:document.querySelector('#menuToggle').getAttribute('aria-expanded'),
         menu:getComputedStyle(document.querySelector('#menu')).display,
         mark:!!document.querySelector('.chrome .brand-flip'),
-        css:[...document.styleSheets].some(x => x.href?.includes('mobile-responsive.css')),
+        css:[...document.styleSheets].some(x => x.href?.includes('assets/shared/mobile-responsive.css')),
         overflow:document.documentElement.scrollWidth-window.innerWidth,
         brandText:getComputedStyle(document.querySelector('.chrome .brand'),'::after').content,
         brandFace:getComputedStyle(document.querySelector('.chrome .brand-flip')).display,
@@ -87,9 +87,9 @@ try {
         assert(current!=='01','Work scroll counter did not update at '+width);
       }
       if(route==='playground.html'){
-        assert(await page.locator('.play-card').count()===29,'Playground cards missing');
-        const cols=await page.locator('.play-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-        assert.equal(cols,1,'Playground must be single-column');
+        assert(await page.locator('.play-card').count()===150,'Playground cards missing');
+        const cols=await page.locator('.play-card').evaluateAll(cards=>new Set(cards.map(card=>Math.round(card.getBoundingClientRect().x))).size);
+        assert.equal(cols,2,'Playground must use two equal-width masonry columns');
         const top=await page.locator('.play-grid').boundingBox();
         const number=await page.locator('.play-count').boundingBox();
         assert(top.y>=number.y+number.height,'Playground count must precede images');
@@ -141,7 +141,8 @@ try {
       assert.equal(await desktop.locator('.work-mobile-caption').first().evaluate(el=>getComputedStyle(el).display),'none','Desktop mobile caption must remain hidden');
     }
     if(route==='playground.html'){
-      const cols=await desktop.locator('.play-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      await desktop.locator('.play-card').first().waitFor({state:'attached'});
+      const cols=await desktop.locator('.play-card').evaluateAll(cards=>new Set(cards.map(card=>Math.round(card.getBoundingClientRect().x))).size);
       assert.equal(cols,4,'Desktop Playground must retain four columns');
     }
     if(route==='contact.html'){

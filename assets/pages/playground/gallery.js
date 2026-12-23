@@ -182,9 +182,10 @@ function renderCategory(category) {
     const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;card.dataset.ratio=p.width/p.height;
     const button=document.createElement('button');button.type='button';button.className='play-open';button.setAttribute('aria-label',titleOf(p));
     const wrap=document.createElement('span');wrap.className='play-image-wrap';
-    const img=document.createElement('img');img.src=url(p.image);img.alt=titleOf(p);img.decoding=i<eager?'sync':'async';img.loading=i<eager?'eager':'lazy';
+    const img=document.createElement('img');img.alt=titleOf(p);img.decoding='async';img.loading=i<eager?'eager':'lazy';
     img.width=p.width;img.height=p.height;
     if(i<4) img.fetchPriority='high';
+    img.src=url(p.image);
     wrap.append(img);button.append(wrap);card.append(button);masonry.append(card);
     if(revealObserver){card.classList.add('reveal-on-scroll');revealObserver.observe(card);}
     button.addEventListener('focus',()=>card.classList.add('is-revealed'));

@@ -4,9 +4,9 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'mobile-responsive.css'
-      - 'site-header.js'
-      - 'work.js'
+      - 'assets/shared/mobile-responsive.css'
+      - 'assets/shared/site-header.js'
+      - 'assets/pages/work/work.js'
       - 'index.html'
       - 'about/index.html'
       - 'playground.html'

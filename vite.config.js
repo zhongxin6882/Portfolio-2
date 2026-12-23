@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const root = process.cwd();
@@ -21,7 +21,7 @@ function sharedBrand() {
         if (html.split(placeholder).length !== 2)
           throw new Error('Expected one global brand placeholder: ' + name);
         const prefix = name.startsWith('about/') ? '../' : '';
-        const markup = readFileSync(resolve(root, 'brand-template.html'), 'utf8')
+        const markup = readFileSync(resolve(root, 'assets/shared/brand-template.html'), 'utf8')
           .trim().replaceAll('{{ROOT}}', prefix);
         return html.replace(placeholder, markup);
       }
@@ -30,12 +30,24 @@ function sharedBrand() {
 }
 
 
-// Legacy page scripts are classic scripts. Keep their URLs while GSAP moves to a Vite module.
+// The legacy cascade is intentionally kept in source order. Avoid asking Vite
+// to bundle these same styles and their large sprite images a second time.
+const pageEntries = ['index.html', 'about/index.html', 'playground.html', 'contact.html', 'fromanother.html'];
+const localStyleLink = /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="(?:\.\.\/)?assets\/[^"]+\.css(?:\?[^"]*)?")[^>]*>/g;
+const classicScripts = new Set([
+  'assets/shared/about.js', 'assets/shared/site-header.js',
+  'assets/shared/page-transition.js', 'assets/shared/locale.js',
+  'assets/pages/about/about-sprites.js'
+]);
+
 function copyClassicAssets() {
-  let base;
   return {
     name: 'copy-classic-assets',
-    configResolved(config) { base = config.base; },
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) { return html.replace(localStyleLink, ''); }
+    },
     closeBundle() {
       const output = resolve(root, 'dist');
       mkdirSync(output, { recursive: true });
@@ -44,61 +56,38 @@ function copyClassicAssets() {
         commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
       }
       writeFileSync(resolve(output, 'release.json'), JSON.stringify({ commit }) + '\n');
-      for (const name of readdirSync(root)) {
-        if (/^(?:vite\.config|playground)\.js$/.test(name)) continue;
-        if (/\.(?:css|js|svg|png|webp|jpg|jpeg|gif|ico)$/i.test(name)) {
-          copyFileSync(resolve(root, name), resolve(output, name));
+      for (const name of ['favicon.ico', 'favicon.png']) {
+        copyFileSync(resolve(root, name), resolve(output, name));
+      }
+      // Copy runtime-addressed media and classic scripts, not source-only ES
+      // modules or raw markup already included by Vite in its hashed chunks.
+      cpSync(resolve(root, 'assets'), resolve(output, 'assets'), {
+        recursive: true,
+        filter(source) {
+          const path = source.slice(root.length + 1).replaceAll('\\', '/');
+          if (path.endsWith('.js')) return classicScripts.has(path);
+          return !['assets/shared/brand-template.html', 'assets/center-v6b/sections.html',
+            'assets/center-v6b/extension.css'].includes(path);
         }
-      }
-      if (existsSync(resolve(root, 'assets'))) {
-        cpSync(resolve(root, 'assets'), resolve(output, 'assets'), { recursive: true });
-      }
-      // Keep the same stylesheet cascade as the source HTML. Vite's generated
-      // links can reorder independent CSS files across multiple entry pages.
-      for (const page of ['index.html', 'about/index.html', 'playground.html', 'contact.html', 'fromanother.html']) {
+      });
+      const versioned = (page, path) => {
+        const file = resolve(root, dirname(page), path);
+        const version = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+        return path + '?v=' + version;
+      };
+      for (const page of pageEntries) {
         const source = readFileSync(resolve(root, page), 'utf8');
-        const originalStyles = [...source.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)]
-          .map(([tag]) => tag)
-          .filter(tag => /href="(?:\.\.\/)?[^/:]+\.css(?:\?[^"]*)?"/.test(tag))
-          .map(tag => tag.replace(/href="((?:\.\.\/)?[^/:]+\.css)(?:\?[^"]*)?"/, (_, path) => {
-            const file = resolve(dirname(resolve(root, page)), path);
-            const version = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
-            return 'href="' + path + '?v=' + version + '"';
-          }));
-        if (!originalStyles.length) continue;
+        const styles = [...source.matchAll(localStyleLink)].map(([tag]) =>
+          tag.replace(/href="([^"?]+)(?:\?[^"]*)?"/, (_, path) => 'href="' + versioned(page, path) + '"'));
         const destination = resolve(output, page);
         let built = readFileSync(destination, 'utf8');
-        let inserted = false;
-        const styleLink = /<link\b(?=[^>]*\brel="stylesheet")[^>]*>/g;
-        const generatedStyleLink = tag => tag.match(/href="([^"]+)"/)?.[1]?.startsWith(base + 'assets/');
-        built = built.replace(styleLink, tag => {
-          if (!generatedStyleLink(tag)) return tag;
-          if (inserted) return '';
-          inserted = true;
-          return originalStyles.join('');
-        });
-        if (!inserted) {
-          const sourceStyleLink = /<link\b(?=[^>]*\brel="stylesheet")(?=[^>]*\bhref="(?:\/Portfolio-2\/)?(?:\.\.\/)?[^/:]+\.css(?:\?[^"]*)?")[^>]*>/g;
-          const existingSourceStyles = built.match(sourceStyleLink) || [];
-          if (existingSourceStyles.length) {
-            let replaced = false;
-            built = built.replace(sourceStyleLink, () => {
-              if (replaced) return '';
-              replaced = true;
-              return originalStyles.join('');
-            });
-          } else if (built.includes('</head>')) {
-            built = built.replace('</head>', originalStyles.join('') + '</head>');
-          } else {
-            throw new Error('Cannot restore source stylesheets in ' + page);
-          }
-        }
-        built = built.replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)?[\w-]+\.js)(?:\?[^"]*)?"/g, (tag, start, path) => {
-          const file = resolve(dirname(resolve(root, page)), path);
-          if (!existsSync(file)) return tag;
-          const version = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
-          return start + path + '?v=' + version + '"';
-        });
+        built = built.replace('</head>', styles.join('') + '</head>');
+        built = built.replace(/(<script\b[^>]*\bsrc=")((?:\.\.\/)?assets\/[^"?]+\.js)(?:\?[^"]*)?"/g,
+          (tag, start, path) => {
+            const file = resolve(root, dirname(page), path);
+            if (!existsSync(file)) return tag;
+            return start + versioned(page, path) + '"';
+          });
         writeFileSync(destination, built);
       }
       writeFileSync(resolve(output, '.nojekyll'), '');
