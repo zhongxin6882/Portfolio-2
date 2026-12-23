@@ -362,6 +362,32 @@ try {
   assert.equal(routes.url(), expectedHome);
   await routes.close();
   console.log('Work → About → Playground → Work and brand navigation OK');
+  // Check real media handoff, with both PC and mobile viewport settings.
+  for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+    const page = await browser.newPage({viewport, hasTouch:viewport.width<600, isMobile:viewport.width<600});
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(new URL('contact.html', origin).href, {waitUntil:'domcontentloaded'});
+    await page.waitForFunction(() => {
+      const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
+      return first && first.currentTime > .1 && Number.isFinite(first.duration);
+    }, {timeout:30000});
+    await page.evaluate(() => {
+      const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
+      window.__contactEnded = false;
+      first.addEventListener('ended', () => window.__contactEnded = true, {once:true});
+      first.currentTime = Math.max(0,first.duration - 0.5);
+    });
+    await page.waitForFunction(() => document.querySelector('.contact-motion-transition').classList.contains('is-visible'), {timeout:30000});
+    assert(await page.evaluate(() => window.__contactEnded && getComputedStyle(document.querySelector('.contact-motion:not(.contact-motion-second)')).visibility === 'hidden' && getComputedStyle(document.querySelector('.contact-motion-second')).opacity === '0'), 'Only transition canvas should be visible after intro ends');
+    await page.waitForFunction(() => {
+      const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
+      const second = document.querySelector('.contact-motion-second');
+      return !first.loop && first.paused && second.loop && !second.paused && second.currentTime > .1 && second.classList.contains('is-playing') && !document.querySelector('.contact-motion-transition').classList.contains('is-visible');
+    }, {timeout:30000});
+    assert(await page.locator('body').innerText().then(t => t.includes('hello@center.co') && t.includes('+86 173 1060 6882')));
+    await page.close();
+  }
+  console.log('Contact intro → canvas transition → looping second video OK');
   assert.deepEqual(errors, [], 'Browser script errors occurred');
 } finally {
   await browser.close();
