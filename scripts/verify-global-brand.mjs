@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const read = name => readFileSync(resolve(process.cwd(), name), 'utf8');
+const base = process.env.PORTFOLIO_BASE || '/Portfolio-2/';
 const routes = ['index.html', 'about/index.html', 'playground.html', 'contact.html'];
 const template = read('assets/shared/brand-template.html').trim();
 const placeholder = '<a class="brand" data-global-brand></a>';
@@ -33,7 +34,8 @@ for (const page of routes) {
     page + ': shared assets/shared/brand.css must load last');
   // Vite may merge brand-motion into the Playground entry chunk.
   assert(source.includes('src="' + prefix + 'assets/shared/brand-motion.js"'), page + ': source GSAP flip script missing');
-  assert(/<script[^>]*src="\/Portfolio-2\/assets\/[^"]+\.js"/.test(dist), page + ': compiled module script missing');
+  assert([...dist.matchAll(/<script[^>]*src="([^"]+\.js)"/g)]
+    .some(match => match[1].startsWith(base + 'assets/')), page + ': compiled module script missing');
   assert(dist.includes('src="' + prefix + 'assets/shared/site-header.js'), page + ': missing global header');
   for (const face of faces) {
     const count = (dist.match(new RegExp('class="brand-face brand-face-' + face + '"', 'g')) || []).length;
