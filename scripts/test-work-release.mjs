@@ -132,7 +132,7 @@ try {
           await img.decode();
           return [img.naturalWidth, img.naturalHeight];
         });
-        assert.deepEqual(cover, ['kunlun', 'etern-ai'].includes(project) ? [1494, 1052] : [1420, 1000], `Unexpected cover dimensions for ${project}`);
+        assert.deepEqual(cover, project === 'etern-ai' ? [3840, 2160] : project === 'kunlun' ? [1494, 1052] : [1420, 1000], `Unexpected cover dimensions for ${project}`);
       }
       await page.locator('.work-paper-hotspot').click();
       await page.locator('#work-detail').waitFor({ state: 'visible' });
@@ -149,6 +149,20 @@ try {
       assert.deepEqual(await popImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
         Array.from({length:9}, (_, i) => `${String(i + 1).padStart(2, '0')}${[0, 2, 4, 6].includes(i) ? '-fixed' : ''}.webp`), 'Pop visual images are out of order');
       await popImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
+      await page.keyboard.press('Escape');
+
+      await selectProject(page, '/etern-ai/');
+      await page.locator('.work-paper-hotspot').click();
+      const aiImages = page.locator('#work-detail .reference-gallery img');
+      await aiImages.first().waitFor({state:'visible'});
+      assert.deepEqual(await aiImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
+        Array.from({length:32}, (_, i) => `${String(i + 1).padStart(2, '0')}.webp`), 'Etern AI images are out of order');
+      assert.equal(await page.locator('#work-detail .reference-gallery video').count(), 1, 'Etern AI opening video missing');
+      for (const img of [aiImages.first(), aiImages.last()]) {
+        await img.scrollIntoViewIfNeeded();
+        const size = await img.evaluate(async el => {await el.decode(); return [el.naturalWidth, el.naturalHeight];});
+        assert.deepEqual(size, [3840, 2160]);
+      }
       await page.keyboard.press('Escape');
 
       await selectProject(page, '/etern-network-communications/');

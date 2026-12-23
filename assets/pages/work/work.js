@@ -126,8 +126,8 @@ const visibleProjects = new Set(['XIAOLU TENNIS', 'JINGWUTONG APP', 'LOW-ALTITUD
 for (let i = projects.length - 1; i >= 0; i--) {
   if (!visibleProjects.has(projects[i].name)) projects.splice(i, 1);
 }
-const eternAICover = 'assets/work/etern-ai/cover.webp?v=center-ai-logo-20261223';
-const eternAIAsset = file => `assets/work/etern-ai/${file}?v=center-ai-logo-20261223`;
+const eternAICover = 'assets/work/etern-ai/cover.webp?v=center-ai-logo-4k-20261223';
+const eternAIAsset = file => `assets/work/etern-ai/${file}?v=center-ai-logo-4k-20261223`;
 projects.push({
   name: 'Etern AI',
   type: 'Visual Identity',
@@ -136,6 +136,7 @@ projects.push({
   role: '',
   awards: '',
   image: eternAICover,
+  coverAspect: 3840 / 2160,
   remote: eternAICover,
   openingVideo: eternAIAsset('demo.mp4'),
   gallery: Array.from({length: 32}, (_, i) =>
