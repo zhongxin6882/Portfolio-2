@@ -17,12 +17,15 @@ async function requestPlayback(media) {
   media.setAttribute('muted', '');
   media.setAttribute('playsinline', '');
   const pending = setTimeout(() => { if (media.paused && !reduced.matches) playButton.hidden = false; }, 2500);
+  let playing = false;
   try {
     await media.play();
+    playing = true;
     playButton.hidden = true;
   } catch {
     playButton.hidden = reduced.matches;
   } finally { clearTimeout(pending); }
+  return playing;
 }
 playButton.addEventListener('click', () => requestPlayback(switched ? second : video));
 document.addEventListener('touchend', () => {
@@ -97,6 +100,12 @@ function render(oldFrame, newFrame, progress) {
     if(fold>1) {ctx.save();ctx.beginPath();ctx.moveTo(edge+slope,0);ctx.lineTo(edge+slope+fold,0);ctx.lineTo(edge-slope+fold,h);ctx.lineTo(edge-slope,h);ctx.closePath();let g=ctx.createLinearGradient(edge-fold,0,edge+fold*2,0);g.addColorStop(0,'#b8b8b8');g.addColorStop(.5,'#f1f1ef');g.addColorStop(1,'#d0d0cd');ctx.fillStyle=g;ctx.fill();ctx.restore();}
   }
 }
+function waitForPresentedFrame(media) {
+  return new Promise(resolve => {
+    if (typeof media.requestVideoFrameCallback === 'function') media.requestVideoFrameCallback(() => resolve());
+    else requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
 async function switchToSecond() {
   if(switched || reduced.matches || !video.videoWidth || video.loop) return;
   switched=true;video.pause();
@@ -134,8 +143,13 @@ async function switchToSecond() {
     render(oldFrame,newFrame,progress);
     if(progress<1) animation=requestAnimationFrame(tick);
     else {
-      second.classList.add('is-playing');video.style.visibility='hidden';
-      requestPlayback(second).finally(() => canvas.classList.remove('is-visible'));
+      second.classList.add('is-playing');
+      requestPlayback(second).then(async playing => {
+        if (playing) await waitForPresentedFrame(second);
+        if (!routeActive) return;
+        video.style.visibility='hidden';
+        canvas.classList.remove('is-visible');
+      });
     }
   }
   animation=requestAnimationFrame(tick);
