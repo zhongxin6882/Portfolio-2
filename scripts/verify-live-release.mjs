@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const site = process.env.LIVE_TEST_URL || 'https://zhongxin6882.github.io/Portfolio-2/';
+const base = process.env.PORTFOLIO_BASE || '/Portfolio-2/';
+const site = (process.env.LIVE_TEST_URL || `https://zhongxin6882.github.io${base}`).replace(/\/?$/, '/');
 const release = process.env.GITHUB_SHA || String(Date.now());
 const built = readFileSync('dist/index.html', 'utf8');
-const bundlePath = built.match(/src="(\/Portfolio-2\/assets\/work-[^"]+\.js)"/)?.[1];
+const bundlePath = [...built.matchAll(/src="([^"]+\/work-[^"]+\.js)"/g)]
+  .map(match => match[1]).find(path => path.startsWith(base + 'assets/'));
 assert(bundlePath, 'Built homepage has no Work JS bundle');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -34,6 +36,11 @@ for (let attempt = 1; attempt <= 12; attempt++) {
       const html = (await get(route)).toString('utf8');
       assert(html.includes('sizes="128x128"'), `${route} still declares the wrong PNG icon size`);
     }
+    const builtContact = readFileSync('dist/contact.html', 'utf8');
+    const liveContact = (await get('contact.html')).toString('utf8');
+    const contactBundle = [...builtContact.matchAll(/src="([^"]+\/contact-[^"]+\.js)"/g)]
+      .map(match => match[1]).find(path => path.startsWith(base + 'assets/'));
+    assert(contactBundle && liveContact.includes(contactBundle), 'Live Contact still uses an older motion bundle');
     const showcase = (await get('particle-showcase/')).toString('utf8');
     assert(showcase.includes('about-frame'), 'Live Particle Showcase does not use the About first screen');
     assert(showcase.includes('particle:progress'), 'Live Particle Showcase is missing its particle progress bridge');
