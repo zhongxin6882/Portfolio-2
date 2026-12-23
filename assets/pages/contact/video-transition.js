@@ -28,24 +28,38 @@ async function requestPlayback(media) {
   } finally { clearTimeout(pending); }
   return playing;
 }
-playButton.addEventListener('click', () => requestPlayback(switched ? second : video));
+playButton.addEventListener('click', () => {
+  if (video.ended && !switched && second.readyState < 2 && !switching) {
+    requestPlayback(second).then(playing => {
+      if (!playing || !routeActive || switched) return;
+      second.pause(); second.currentTime = 0;
+      switchToSecond();
+    });
+  } else resumePlayback();
+});
 document.addEventListener('touchend', () => {
-  if (!reduced.matches && (switched ? second : video).paused) requestPlayback(switched ? second : video);
+  if (!reduced.matches && (switched ? second : video).paused) resumePlayback();
 }, {passive:true});
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !reduced.matches) requestPlayback(switched ? second : video);
+  if (!document.hidden && !reduced.matches) resumePlayback();
 });
 window.addEventListener('pageshow', () => {
-  if (!reduced.matches) requestPlayback(switched ? second : video);
+  if (!reduced.matches) resumePlayback();
 });
 const ctx = canvas.getContext('2d');
 let animation, switched = false, switching = false, transitionToken = 0;
+function resumePlayback() {
+  if (!routeActive || reduced.matches || switching) return;
+  if (switched) return requestPlayback(second);
+  if (video.ended) return switchToSecond();
+  return requestPlayback(video);
+}
 function showVideo(useSecond) {
   canvas.classList.remove('is-visible');
   canvas.style.transition = 'none';
   video.style.visibility = useSecond ? 'hidden' : '';
   second.classList.toggle('is-playing', useSecond);
-  second.style.visibility = useSecond ? '' : 'hidden';
+  second.style.visibility = ''; // Keep the preloaded decoder eligible for playback; opacity is zero until committed.
 }
 window.addEventListener('portfolio:pagehide', () => {
   if (!video.isConnected) return;
@@ -61,7 +75,7 @@ window.addEventListener('portfolio:pageenter', () => {
   if (!video.isConnected) return;
   routeActive = true;
   showVideo(switched);
-  if (!reduced.matches) requestPlayback(switched ? second : video);
+  if (!reduced.matches) resumePlayback();
 });
 slider.addEventListener('input', () => label.textContent = `${Number(slider.value).toFixed(1)} 秒`);
 function frame(source = video) {
@@ -78,6 +92,13 @@ function frame(source = video) {
   const x = (bounds.left + (bounds.width - drawWidth) / 2 - area.left) * scaleX;
   const y = (bounds.bottom - drawHeight - area.top) * scaleY;
   context.drawImage(source, x, y, drawWidth * scaleX, drawHeight * scaleY);
+  // Reproduce the video's side-edge mask against the white multiply matte.
+  const edgeX = (bounds.left - area.left) * scaleX;
+  const edgeW = bounds.width * scaleX;
+  const fade = context.createLinearGradient(edgeX, 0, edgeX + edgeW, 0);
+  fade.addColorStop(0, '#fff'); fade.addColorStop(.04, '#fff0');
+  fade.addColorStop(.96, '#fff0'); fade.addColorStop(1, '#fff');
+  context.fillStyle = fade; context.fillRect(edgeX, 0, edgeW, image.height);
   return image;
 }
 // Two transitions based on the reference: a curling page and horizontal blinds.
@@ -121,14 +142,14 @@ function waitForPresentedFrame(media) {
   });
 }
 async function switchToSecond() {
-  if(switched || switching || !routeActive || !video.isConnected || reduced.matches || !video.videoWidth || video.loop) return;
+  if(switched || switching || !routeActive || !video.isConnected || reduced.matches || !video.videoWidth) return;
   switching=true;const token=++transitionToken;video.pause();
   const area=canvas.getBoundingClientRect();
   const scale=Math.min(window.devicePixelRatio || 1, 2);
   canvas.width=Math.max(1,Math.round(area.width*scale));canvas.height=Math.max(1,Math.round(area.height*scale));
   const oldFrame=frame(video);
   ctx.drawImage(oldFrame,0,0);canvas.style.transform='none';canvas.style.transition='none';canvas.classList.add('is-visible');
-  video.style.visibility='hidden';second.style.visibility='hidden';
+  video.style.visibility='hidden';second.classList.remove('is-playing');
   if (second.readyState < 2) {
     const ready = await new Promise(resolve => {
       const listeners = new AbortController();
@@ -139,19 +160,20 @@ async function switchToSecond() {
       };
       const timeout = setTimeout(() => finish(false), 8000);
       second.addEventListener('loadeddata', () => finish(true), {signal:listeners.signal});
+      second.addEventListener('canplay', () => finish(true), {signal:listeners.signal});
+      if (second.readyState >= 2) finish(true);
       second.addEventListener('error', () => finish(false), {signal:listeners.signal});
     });
     if (token !== transitionToken || !routeActive) return;
     if (!ready || reduced.matches) {
       switching = false;
+      // Preserve the ending frame instead of replaying the intro.
       showVideo(false);
-      if (!reduced.matches) {
-        video.loop = true;
-        requestPlayback(video);
-      }
+      if (!reduced.matches) playButton.hidden = false;
       return;
     }
   }
+  playButton.hidden = true;
   const newFrame=frame(second), duration=Number(slider.value)*1000;
   const start=performance.now();
   function tick(now){
@@ -172,15 +194,17 @@ async function switchToSecond() {
   }
   animation=requestAnimationFrame(tick);
 }
-video.addEventListener('playing', () => {
-  second.preload = 'auto';
-  second.load();
-}, {once:true});
-video.addEventListener('timeupdate',()=>{if(video.currentTime>=5) switchToSecond()});
+// Preload from page entry, without resetting a partially downloaded video.
+video.loop = false;
+second.loop = true;
+second.preload = 'auto';
+second.addEventListener('canplay', () => {
+  if (video.ended && !switched && !switching) switchToSecond();
+});
 video.addEventListener('ended',switchToSecond);
 reduced.addEventListener('change', () => {
   transitionToken++;switching=false;cancelAnimationFrame(animation);showVideo(switched);
-  if(reduced.matches){video.pause();second.pause();playButton.hidden=true}else requestPlayback(switched ? second : video);
+  if(reduced.matches){video.pause();second.pause();playButton.hidden=true}else resumePlayback();
 });
 showVideo(false);
 if (reduced.matches) {
@@ -191,6 +215,6 @@ if (reduced.matches) {
 }
 if ('IntersectionObserver' in window) {
   new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && !reduced.matches && !switched && video.paused) requestPlayback(video);
+    if (entry.isIntersecting && !reduced.matches && !switched && video.paused) resumePlayback();
   }).observe(video);
 }
