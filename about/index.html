@@ -375,7 +375,7 @@ body.about-english-only .inquiry-language { display:none!important; }
 
 </style>
 <link rel="stylesheet" href="../assets/pages/about/about-sprites.css?v=idle-blink-20261110">
-<link rel="stylesheet" href="../assets/shared/mobile-responsive.css?v=mobile-20261022a"><link rel="stylesheet" href="../assets/shared/scroll-cue.css"><link rel="stylesheet" href="../assets/shared/brand.css?v=brand-hover-20261022">
+<link rel="stylesheet" href="../assets/shared/mobile-responsive.css?v=mobile-20261022a"><link rel="stylesheet" href="../assets/shared/scroll-cue.css"><link rel="stylesheet" href="../assets/shared/image-viewer.css"><link rel="stylesheet" href="../assets/shared/brand.css?v=brand-hover-20261022">
 <style>
 /* Image-led idea cards keep the original artwork and interaction intact. */
 .about-scroll-hint{position:absolute;z-index:5;left:clamp(24px,3vw,52px);bottom:24px;display:flex;align-items:center;gap:10px;color:#777;font:500 12px/1 Arial,sans-serif;letter-spacing:.04em;pointer-events:none}
@@ -408,9 +408,18 @@ body.has-idea-preview main.about-page{z-index:30}
 .idea-preview{transform:translate(-50%,12px) rotate(-2deg)}
 .idea-preview.is-visible{transform:translate(-50%,0) rotate(-2deg)}
 @media(max-width:760px){.idea-preview{left:50%;transform:translate(-50%,12px) rotate(-1deg)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-1deg)}}
-.idea-preview{width:min(390px,calc(100% - 40px));}
-@media(min-width:761px){.idea-preview{transform:translate(-50%,12px) rotate(-2deg) scale(.7)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-2deg) scale(.7)}}
-@media(max-width:760px){.idea-preview{transform:translate(-50%,12px) rotate(-1deg) scale(.7)}.idea-preview.is-visible{transform:translate(-50%,0) rotate(-1deg) scale(.7)}}
+.idea-preview{width:min(341.25px,calc(100% - 40px));padding:8.4px}
+.idea-preview .idea-preview-content{padding:8.4px 3.5px 2px}
+.idea-preview h3{font-size:clamp(14px,1.4vw,16.8px);margin:5.6px 0 7px}
+.idea-preview p{font-size:14px;margin-bottom:7px}
+.idea-preview #idea-close{font-size:8.4px;padding:4.2px 0}
+.idea-preview .idea-image-trigger{display:block;width:100%;margin:0;padding:0;cursor:zoom-in}
+.idea-preview .idea-image-trigger:focus-visible{outline:2px solid #111;outline-offset:2px}
+@media(max-width:760px){
+  .idea-preview{padding:7px}
+  .idea-preview .idea-preview-content{padding:7px 3.5px 2px}
+  .idea-preview h3{font-size:14.7px;margin:4.9px 0}
+}
 @media(prefers-reduced-motion:reduce){.idea-preview{transition:none}}
 </style>
 <style>
@@ -469,7 +478,12 @@ body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { f
       <button class="art-orbit orbit-8 paper" type="button" data-sprite="paper" aria-label="了解写生手记"></button>
     </div>
     </div>
-    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><img class="idea-preview-image" id="idea-image" lang="zh-CN" alt=""><div class="idea-preview-content"><h3 id="idea-title" lang="en"></h3><p id="idea-description" lang="zh-CN"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
+    <aside class="idea-preview" id="idea-preview" role="dialog" aria-labelledby="idea-title" aria-hidden="true" inert><button type="button" class="idea-image-trigger" id="idea-image-trigger" aria-label="预览图片"><img class="idea-preview-image" id="idea-image" lang="zh-CN" alt=""></button><div class="idea-preview-content"><h3 id="idea-title" lang="en"></h3><p id="idea-description" lang="zh-CN"></p><button type="button" id="idea-close" aria-label="关闭灵感卡片">关闭 ×</button></div></aside>
+    <dialog class="work-image-viewer" id="idea-image-viewer" aria-label="图片预览">
+      <div class="work-viewer-top"><button type="button" class="work-viewer-close" aria-label="关闭">×</button></div>
+      <div class="work-viewer-stage"><img alt="" role="button" tabindex="0" aria-pressed="false"></div>
+      <div class="work-viewer-bottom"><span class="work-viewer-title"></span></div>
+    </dialog>
     <div class="about-scroll-hint site-scroll-hint" aria-hidden="true">Scroll</div>
   </section>
   <div class="right-panel">
@@ -507,6 +521,54 @@ body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { f
   const previewTitle = document.getElementById('idea-title');
   const previewDescription = document.getElementById('idea-description');
   const previewImage = document.getElementById('idea-image');
+  const imageTrigger = document.getElementById('idea-image-trigger');
+  const imageViewer = document.getElementById('idea-image-viewer');
+  const viewerStage = imageViewer.querySelector('.work-viewer-stage');
+  const viewerImage = viewerStage.querySelector('img');
+  const viewerClose = imageViewer.querySelector('.work-viewer-close');
+
+  function setZoom(zoomed) {
+    if (zoomed && !viewerImage.naturalWidth) return;
+    const width = zoomed ? viewerImage.getBoundingClientRect().width : 0;
+    viewerImage.style.width = zoomed ? `${width * 2}px` : '';
+    viewerImage.style.maxWidth = zoomed ? 'none' : '';
+    viewerImage.style.maxHeight = zoomed ? 'none' : '';
+    viewerImage.style.cursor = zoomed ? 'zoom-out' : '';
+    viewerImage.setAttribute('aria-pressed', String(zoomed));
+    viewerStage.classList.toggle('is-zoomed', zoomed);
+    if (!zoomed) viewerStage.scrollTo(0, 0);
+  }
+  function toggleZoom() {
+    setZoom(!viewerStage.classList.contains('is-zoomed'));
+  }
+  imageTrigger.addEventListener('click', () => {
+    const english = document.documentElement.lang.toLowerCase().startsWith('en');
+    viewerImage.src = previewImage.currentSrc || previewImage.src;
+    viewerImage.alt = previewImage.alt;
+    viewerImage.setAttribute('aria-label', english ? 'Zoom image' : '放大或缩小图片');
+    viewerClose.setAttribute('aria-label', english ? 'Close' : '关闭');
+    imageViewer.querySelector('.work-viewer-title').textContent = previewTitle.textContent;
+    imageViewer.setAttribute('aria-label', previewTitle.textContent);
+    imageViewer.showModal();
+  });
+  viewerClose.addEventListener('click', () => imageViewer.close());
+  viewerImage.addEventListener('click', toggleZoom);
+  viewerImage.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleZoom();
+    }
+  });
+  imageViewer.addEventListener('keydown', event => {
+    if (event.key === 'Escape') event.stopPropagation();
+  });
+  imageViewer.addEventListener('close', () => {
+    setZoom(false);
+    imageTrigger.focus({preventScroll: true});
+  });
+  window.addEventListener('portfolio:pagehide', () => {
+    if (imageViewer.open) imageViewer.close();
+  });
   const lifeCards = {
     ball: {
       title: "🏀 Basketball",
@@ -567,6 +629,7 @@ body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { f
       previewTitle.textContent = card.title;
       previewDescription.textContent = card.description;
       previewImage.alt = card.alt;
+      imageTrigger.setAttribute('aria-label', english ? 'Preview image: ' + card.alt : '预览图片：' + card.alt);
       previewImage.src = '../assets/about/life/' + card.image;
       const close = document.getElementById('idea-close');
       close.textContent = english ? 'Close ×' : '关闭 ×';
@@ -583,7 +646,7 @@ body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { f
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         preview.classList.remove('is-visible'); document.body.classList.remove('has-idea-preview');
       } else {
-        exitAnimation=preview.animate([{transform:getComputedStyle(preview).transform,opacity:1},{transform:'translate(-50%, 180px) rotate(9deg) scale(.7)',opacity:0}],{duration:420,easing:'cubic-bezier(.55,.05,.8,.4)',fill:'forwards'});
+        exitAnimation=preview.animate([{transform:getComputedStyle(preview).transform,opacity:1},{transform:'translate(-50%, 180px) rotate(9deg)',opacity:0}],{duration:420,easing:'cubic-bezier(.55,.05,.8,.4)',fill:'forwards'});
         exitAnimation.finished.then(()=>{if(!selected){preview.classList.remove('is-visible');document.body.classList.remove('has-idea-preview');}exitAnimation?.cancel();exitAnimation=null;}).catch(()=>{});
       }
     }
