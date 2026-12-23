@@ -96,7 +96,7 @@ function copyClassicAssets() {
 }
 
 export default defineConfig({
-  base: '/Portfolio-2/',
+  base: process.env.PORTFOLIO_BASE || '/Portfolio-2/',
   plugins: [sharedBrand(), copyClassicAssets()],
   build: {
     outDir: 'dist',

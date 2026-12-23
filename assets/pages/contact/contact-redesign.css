@@ -253,3 +253,40 @@ body.contact-redesign .chrome { z-index: 30; color: #080808; }
   color: #111;
   cursor: pointer;
 }
+
+/* iOS can composite a <video> on its own layer, skipping CSS blending.
+   Draw decoded frames on a regular canvas so the white matte blends reliably. */
+@media (max-width: 760px) {
+  .contact-intro.has-mobile-surface .contact-motion:not(.contact-motion-second),
+  .contact-intro.has-mobile-surface .contact-motion-second.is-playing {
+    opacity: .001;
+  }
+  .contact-intro.has-mobile-surface .contact-motion-fallback,
+  .contact-mobile-surface {
+    display: block;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    filter: grayscale(1) brightness(1.48) contrast(1.3);
+    z-index: 1;
+  }
+  .contact-mobile-surface:not(.has-frame),
+  .contact-motion-transition.is-visible ~ .contact-mobile-surface,
+  .contact-mobile-surface.has-frame ~ .contact-motion-fallback,
+  .contact-motion-transition.is-visible ~ .contact-motion-fallback {
+    display: none;
+  }
+  .contact-mobile-surface.is-intro { transform: translateY(1.4%); }
+  .contact-intro.has-mobile-surface .contact-play {
+    z-index: 3;
+    font-size: 13px;
+    min-height: 44px;
+    bottom: 12px;
+  }
+  .contact-intro.has-mobile-surface .contact-play[hidden] { display: none; }
+}
+@media (min-width: 761px), (prefers-reduced-motion: reduce) {
+  .contact-mobile-surface { display: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .contact-intro.has-mobile-surface .contact-motion-fallback { display: block; }
+}

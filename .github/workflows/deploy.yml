@@ -19,6 +19,7 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-24.04
     env:
+      PORTFOLIO_BASE: /${{ github.event.repository.name }}/
       PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     environment:
       name: github-pages
@@ -36,13 +37,13 @@ jobs:
       - name: Verify compiled Playground
         run: |
           test -f dist/playground.html
-          grep -Eq 'src="/Portfolio-2/assets/playground-[^"]+\.js"' dist/playground.html
+          grep -Eq "src=\"${PORTFOLIO_BASE}assets/playground-[^\"]+\.js\"" dist/playground.html
           ! grep -q 'src="assets/pages/playground/playground.js"' dist/playground.html
           test -f dist/assets/shared/style.css
           test -f dist/assets/shared/brand.css
           grep -Eq 'href="assets/shared/style.css\?v=[a-f0-9]{12}"' dist/playground.html
           grep -Eq 'href="assets/shared/brand.css\?v=[a-f0-9]{12}"' dist/playground.html
-          ! grep -Eq 'href="/Portfolio-2/assets/[^"]+\.css"' dist/playground.html
+          ! grep -Eq "href=\"${PORTFOLIO_BASE}assets/[^\"]+\.css\"" dist/playground.html
           grep -Fq '.play-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))' dist/assets/shared/style.css
           ! grep -Eq 'play-card-index|play-card-arrow|<h2>' dist/assets/playground-*.js
           # Regression check: Playground has no orange footer or count caption.
@@ -66,11 +67,12 @@ jobs:
           npx playwright install chromium
       - name: Verify desktop paper deck and mobile fallback in browser
         run: |
+          export WORK_TEST_URL="http://127.0.0.1:4173${PORTFOLIO_BASE}"
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/portfolio-work-preview.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
           for i in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:4173/Portfolio-2/index.html >/dev/null; then break; fi
+            if curl --silent --fail "${WORK_TEST_URL}index.html" >/dev/null; then break; fi
             sleep 1
           done
           node scripts/test-work-release.mjs
@@ -98,4 +100,6 @@ jobs:
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Verify the new release is served by GitHub Pages
+        env:
+          LIVE_TEST_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-live-release.mjs

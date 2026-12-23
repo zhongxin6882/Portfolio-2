@@ -9,6 +9,59 @@ const label = document.getElementById('contact-transition-value');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let routeActive = true;
 const playButton = document.querySelector('.contact-play');
+const mobile = matchMedia('(max-width: 760px)');
+let mobileFrame;
+
+function setupMobileSurface() {
+  if (!mobile.matches || mobileFrame) return;
+  const surface = document.createElement('canvas');
+  const context = surface.getContext('2d');
+  if (!context) return;
+  const intro = canvas.parentElement;
+  surface.className = 'contact-hero-illustration contact-mobile-surface';
+  surface.setAttribute('aria-hidden', 'true');
+  canvas.after(surface);
+  intro.classList.add('has-mobile-surface');
+
+  let scheduled = 0;
+  let lastMedia;
+  let lastTime = -1;
+  mobileFrame = () => {
+    if (scheduled) return;
+    scheduled = requestAnimationFrame(draw);
+  };
+  function draw() {
+    scheduled = 0;
+    if (!mobile.matches || !routeActive || !video.isConnected || reduced.matches || switching) return;
+    const source = switched ? second : video;
+    if (source.readyState < 2 || !source.videoWidth) return;
+
+    if (source !== lastMedia || source.currentTime !== lastTime) {
+      const width = Math.min(source.videoWidth, 960);
+      const height = Math.round(width * source.videoHeight / source.videoWidth);
+      if (surface.width !== width || surface.height !== height) {
+        surface.width = width;
+        surface.height = height;
+      }
+      try {
+        context.drawImage(source, 0, 0, width, height);
+      } catch {
+        return;
+      }
+      lastMedia = source;
+      lastTime = source.currentTime;
+      surface.classList.add('has-frame');
+      surface.classList.toggle('is-intro', source === video);
+    }
+    if (!source.paused && !source.ended) mobileFrame();
+  }
+
+  for (const source of [video, second]) {
+    source.addEventListener('playing', mobileFrame);
+    source.addEventListener('seeked', mobileFrame);
+  }
+  mobileFrame();
+}
 async function requestPlayback(media) {
   if (!routeActive || !media.isConnected) return false;
   media.muted = true;
@@ -37,7 +90,8 @@ playButton.addEventListener('click', () => {
     });
   } else resumePlayback();
 });
-document.addEventListener('touchend', () => {
+document.addEventListener('touchend', event => {
+  if (mobile.matches && playButton.contains(event.target)) return;
   if (!reduced.matches && (switched ? second : video).paused) resumePlayback();
 }, {passive:true});
 document.addEventListener('visibilitychange', () => {
@@ -59,7 +113,8 @@ function showVideo(useSecond) {
   canvas.style.transition = 'none';
   video.style.visibility = useSecond ? 'hidden' : '';
   second.classList.toggle('is-playing', useSecond);
-  second.style.visibility = ''; // Keep the preloaded decoder eligible for playback; opacity is zero until committed.
+  second.style.visibility = ''; // Keep the decoder eligible for playback.
+  mobileFrame?.();
 }
 window.addEventListener('portfolio:pagehide', () => {
   if (!video.isConnected) return;
@@ -206,6 +261,8 @@ reduced.addEventListener('change', () => {
   transitionToken++;switching=false;cancelAnimationFrame(animation);showVideo(switched);
   if(reduced.matches){video.pause();second.pause();playButton.hidden=true}else resumePlayback();
 });
+mobile.addEventListener('change', setupMobileSurface);
+setupMobileSurface();
 showVideo(false);
 if (reduced.matches) {
   video.pause();
