@@ -430,6 +430,12 @@
 
     try {
       let targetState = routeCache.get(key);
+      // A cached route must always have a detached DOM fragment ready to mount.
+      // If a previous interrupted transition consumed it, rebuild from the source HTML.
+      if (targetState && !targetState.fragment) {
+        routeCache.delete(key);
+        targetState = null;
+      }
       if (!targetState) {
         const response = await fetch(url.href, { credentials: 'same-origin', cache: 'no-cache' });
         if (!response.ok) throw new Error('Unable to load ' + url.href + ' (' + response.status + ')');
