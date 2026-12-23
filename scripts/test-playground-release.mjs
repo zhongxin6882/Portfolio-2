@@ -90,7 +90,25 @@ try{
   const last=animated.locator('.play-card').last();
   assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
   assert.equal(await last.locator('img').getAttribute('src'),null,'offscreen original requested too early');
+  // Hold an offscreen image request, simulate a failed connection, then retry.
+  let releaseRequest;
+  const held = new Promise(resolve => { releaseRequest = resolve; });
+  await animated.route('**/'+projects.at(-1).image, async route => {await held;await route.abort('failed');});
   await last.scrollIntoViewIfNeeded();
+  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='loading');
+  assert(await last.evaluate(card=>{
+    const skeleton=getComputedStyle(card,'::before');
+    return skeleton.content!=='none'&&skeleton.animationName==='play-image-skeleton'&&
+      getComputedStyle(card.querySelector('img')).visibility==='hidden'&&
+      card.clientWidth>0&&card.clientHeight>0;
+  }), 'Slow image must keep a visible intrinsic-size skeleton');
+  releaseRequest();
+  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='error');
+  assert(await last.locator('.play-image-status').isVisible(),'Image failure must display retry guidance');
+  await last.locator('button').click();
+  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='ready');
+  assert.equal(await last.evaluate(card=>getComputedStyle(card,'::before').content),'none','Loaded image still has a skeleton');
+
   await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
   await last.locator('img').evaluate(img=>img.decode());
   assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),projects.at(-1).width);

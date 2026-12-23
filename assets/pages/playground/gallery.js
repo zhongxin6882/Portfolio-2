@@ -123,7 +123,7 @@ viewer.addEventListener('touchcancel', () => {touchStart=null;}, {passive:true})
 function updateLanguage() {
   grid.querySelectorAll('.play-card').forEach(card => {
     const p = projects.find(p => p.id === card.dataset.project);
-    if (p) {card.querySelector('button').setAttribute('aria-label', titleOf(p));card.querySelector('img').alt=titleOf(p);}
+    if (p) {card.querySelector('img').alt=titleOf(p);setImageState(card,card.dataset.imageState);}
   });
   const empty = grid.querySelector('.play-empty');
   if (empty) empty.textContent = isChinese() ? '暂未添加作品' : 'No projects yet';
@@ -176,16 +176,31 @@ const revealObserver = !reduced && 'IntersectionObserver' in window ? new Inters
   for (const entry of entering) {
     // Cap the pending wave so a fast scroll never queues a long blank screen.
     const delay = Math.min(256, Math.max(0, Math.round(nextRevealAt - now)));
+    loadCardImage(entry.target);
     revealCard(entry.target, delay);
     nextRevealAt = now + delay + step;
   }
 }, {threshold:.025}) : null;
 let imageObserver = null;
-function loadCardImage(img) {
-  if (!img.dataset.src) return;
-  img.src = img.dataset.src;
-  delete img.dataset.src;
-  imageObserver?.unobserve(img);
+function setImageState(card, state) {
+  card.dataset.imageState = state;
+  const button = card.querySelector('button'), img = card.querySelector('img');
+  const busy = state === 'pending' || state === 'loading';
+  button.setAttribute('aria-busy', String(busy));
+  const retry = isChinese() ? '图片加载失败，点击重试' : 'Image failed to load — click to retry';
+  button.setAttribute('aria-label', state === 'error' ? img.alt + ' · ' + retry : img.alt);
+  card.querySelector('.play-image-status').textContent = state === 'error' ? retry : '';
+}
+function loadCardImage(card, retry = false) {
+  if (card.dataset.imageState !== 'pending' && !(retry && card.dataset.imageState === 'error')) return;
+  const img = card.querySelector('img');
+  setImageState(card, 'loading');
+  imageObserver?.unobserve(card);
+  img.loading = 'eager'; // IntersectionObserver alone schedules requests.
+  const source = new URL(img.dataset.source);
+  if (retry) source.searchParams.set('retry', Date.now());
+  img.src = source.href;
+  if (img.complete && img.naturalWidth) setImageState(card, 'ready');
 }
 function renderCategory(category) {
   selected = category;
@@ -204,22 +219,29 @@ function renderCategory(category) {
   const eager = mobile ? 4 : 12;
   imageObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) loadCardImage(entry.target);
-  }, {root:mobile?null:grid,rootMargin:'360px 0px'}) : null;
+  }, {rootMargin:'360px 0px'}) : null;
   filtered.forEach((p,i) => {
     const card=document.createElement('article');card.className='play-card';card.dataset.project=p.id;card.dataset.ratio=p.width/p.height;
     const button=document.createElement('button');button.type='button';button.className='play-open';button.setAttribute('aria-label',titleOf(p));
     const wrap=document.createElement('span');wrap.className='play-image-wrap';
-    const img=document.createElement('img');img.alt=titleOf(p);img.decoding='async';img.loading=i<eager?'eager':'lazy';
+    const img=document.createElement('img');img.alt=titleOf(p);img.decoding='async';img.loading='eager';
     img.width=p.width;img.height=p.height;
     if(i<4) img.fetchPriority='high';
-    if(i<eager || !imageObserver) img.src=url(p.image);
-    else img.dataset.src=url(p.image);
-    wrap.append(img);button.append(wrap);card.append(button);masonry.append(card);
+    img.dataset.source=url(p.image);
+    const status=document.createElement('span');status.className='play-image-status';status.setAttribute('aria-hidden','true');
+    wrap.append(img,status);button.append(wrap);card.append(button);masonry.append(card);
+    setImageState(card,'pending');
+    img.addEventListener('load',()=>setImageState(card,'ready'));
+    img.addEventListener('error',()=>setImageState(card,'error'));
     if(revealObserver){card.classList.add('reveal-on-scroll');revealObserver.observe(card);}
-    if(img.dataset.src) imageObserver.observe(img);
-    button.addEventListener('focus',()=>{loadCardImage(img);revealCard(card);});
-    if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);else img.src=img.dataset.motion;}
-    button.addEventListener('click',()=>openProject(p,button));
+    if(i<eager || !imageObserver) loadCardImage(card);
+    else imageObserver.observe(card);
+    button.addEventListener('focus',()=>{loadCardImage(card);revealCard(card);});
+    if (p.motion && !reduced) {img.dataset.motion=url(p.motion);if(motionObserver)motionObserver.observe(img);}
+    button.addEventListener('click',()=>{
+      if(card.dataset.imageState==='error'){loadCardImage(card,true);return;}
+      loadCardImage(card);openProject(p,button);
+    });
   });
   if (!filtered.length) {const empty=document.createElement('p');empty.className='play-empty';empty.textContent=isChinese()?'暂未添加作品':'No projects yet';grid.append(empty);}
   layoutMasonry(); masonryResize?.observe(masonry); masonryResize?.observe(grid);

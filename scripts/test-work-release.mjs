@@ -27,13 +27,30 @@ async function open(viewport, noWebGL = false) {
   return page;
 }
 
+async function assertDetailInfo(page) {
+  const rows=await page.locator('.reference-info-row').evaluateAll(items=>items.map(row=>{
+    const label=row.querySelector('span').getBoundingClientRect(), value=row.querySelector('p').getBoundingClientRect();
+    return {x:label.x, vx:value.x, w:value.width, top:label.top, bottom:row.getBoundingClientRect().bottom};
+  }));
+  assert.equal(rows.length,3);
+  assert(rows.every(row=>row.w>45),'Case metadata value column collapsed');
+  assert(Math.abs(rows[0].x-rows[1].x)<1&&Math.abs(rows[0].vx-rows[1].vx)<1,'Project Type does not align with About');
+  assert(rows[2].top>=rows[1].bottom,'Year must wrap beneath Project Type on narrow sidebars');
+  assert(Math.abs(rows[0].x-rows[2].x)<1&&Math.abs(rows[0].vx-rows[2].vx)<1,'Year does not align with About');
+}
+
 async function selectProject(page, path) {
   const index = await page.locator('.work-card img').evaluateAll((images, path) =>
     images.findIndex(image => image.src.includes(path)), path);
   assert(index >= 0, 'Project not found: ' + path);
   await page.evaluate(index => window.dispatchEvent(new CustomEvent('work:quick-switch', { detail: { index } })), index);
   await page.waitForFunction(index => document.querySelector('#work-number')?.textContent === String(index + 1).padStart(2, '0'), index);
-  await page.waitForFunction(index => Math.abs(window.__portfolioWorkPaper21.state().position - index) < .03, index);
+  await page.waitForFunction(index => {
+    const count = document.querySelectorAll('.work-card').length;
+    const p = window.__portfolioWorkPaper21.state().position;
+    // The gallery is circular; positions differing by one whole loop represent the same card.
+    return Math.abs(p - index - Math.round((p - index) / count) * count) < .03;
+  }, index);
 }
 
 async function ready(page, engine) {
@@ -104,6 +121,7 @@ try {
       await page.waitForFunction(() => document.querySelector('#work-detail')?.classList.contains('reference-ready'));
       await images.nth(0).evaluate(img => img.decode());
       await images.nth(1).evaluate(img => img.decode());
+      await assertDetailInfo(page);
       const galleryBox = await page.locator('#work-detail .reference-gallery').boundingBox();
       assert(Math.abs(galleryBox.width - 800) < 1, `Desktop gallery width is ${galleryBox.width}, expected 800px`);
       assert(Math.abs(galleryBox.x + galleryBox.width / 2 - viewport.width / 2) < 1, 'Desktop gallery is not centered');
@@ -132,7 +150,7 @@ try {
           await img.decode();
           return [img.naturalWidth, img.naturalHeight];
         });
-        assert.deepEqual(cover, ['kunlun', 'etern-ai'].includes(project) ? [1494, 1052] : [1420, 1000], `Unexpected cover dimensions for ${project}`);
+        assert.deepEqual(cover, project === 'etern-ai' ? [3840, 2160] : project === 'kunlun' ? [1494, 1052] : [1420, 1000], `Unexpected cover dimensions for ${project}`);
       }
       await page.locator('.work-paper-hotspot').click();
       await page.locator('#work-detail').waitFor({ state: 'visible' });
@@ -149,6 +167,20 @@ try {
       assert.deepEqual(await popImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
         Array.from({length:9}, (_, i) => `${String(i + 1).padStart(2, '0')}${[0, 2, 4, 6].includes(i) ? '-fixed' : ''}.webp`), 'Pop visual images are out of order');
       await popImages.evaluateAll(els => Promise.all(els.map(img => img.decode())));
+      await page.keyboard.press('Escape');
+
+      await selectProject(page, '/etern-ai/');
+      await page.locator('.work-paper-hotspot').click();
+      const aiImages = page.locator('#work-detail .reference-gallery img');
+      await aiImages.first().waitFor({state:'visible'});
+      assert.deepEqual(await aiImages.evaluateAll(els => els.map(el => new URL(el.src).pathname.split('/').pop())),
+        Array.from({length:32}, (_, i) => `${String(i + 1).padStart(2, '0')}.webp`), 'Etern AI images are out of order');
+      assert.equal(await page.locator('#work-detail .reference-gallery video').count(), 1, 'Etern AI opening video missing');
+      for (const img of [aiImages.first(), aiImages.last()]) {
+        await img.scrollIntoViewIfNeeded();
+        const size = await img.evaluate(async el => {await el.decode(); return [el.naturalWidth, el.naturalHeight];});
+        assert.deepEqual(size, [3840, 2160]);
+      }
       await page.keyboard.press('Escape');
 
       await selectProject(page, '/etern-network-communications/');
@@ -235,7 +267,7 @@ try {
     assert(await phone.locator('.work-card').first().isVisible(), `${viewport.width}px card is hidden`);
     if (viewport.width <= 760) {
       assert(await phone.locator('.work-mobile-caption').first().isVisible(), 'Phone caption missing');
-      await assertPhoneCaption(phone, 0, viewport.width);
+      await assertPhoneCaption(phone, 0, viewport.width, 3840 / 2160);
       const point = await phone.evaluate(() => {
         const button = document.querySelectorAll('.work-card button')[1], r = button.getBoundingClientRect();
         for (const yPart of [.4, .5, .3, .6, .7]) {
@@ -270,6 +302,10 @@ try {
       assert.equal(cover.fit,'contain','Communications product must not be cropped');
       const gap = await phone.locator('.work-card').nth(communicationIndex).evaluate(card => card.querySelector('.work-mobile-caption').getBoundingClientRect().top - card.querySelector('button').getBoundingClientRect().bottom);
       assert(Math.abs(gap-40)<1.5,'Original artwork must retain the 40px caption gap');
+      await phone.locator('#work-visit').evaluate(button=>button.click());
+      await phone.locator('.reference-info').waitFor({state:'visible'});
+      await assertDetailInfo(phone);
+      await phone.keyboard.press('Escape');
     }
     if (viewport.width === 850) {
       const original = phone.locator('.work-card img[src*="/etern-network-communications/cover.webp"]');
