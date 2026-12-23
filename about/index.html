@@ -112,7 +112,7 @@ body.about-english-only .inquiry-language { display:none!important; }
 .art-ideas .orbit-8{--t:70%;--r:74%;--b:8%;--l:7%;--tx:35%;--ty:-44%;--end-x:-10%;--end-y:0%;--rot:-22deg;--delay:.54s}
 /* Editorial typography and quiet information rows, inspired by the reference layout. */
 .right-panel{padding:118px clamp(30px,3vw,54px) 68px}
-.hero-copy{display:grid;grid-template-columns:27% minmax(0,1fr);column-gap:4%;row-gap:7px;max-width:none;margin:0}
+.hero-copy{display:grid;grid-template-columns:calc(27% - 20px) minmax(0,1fr);column-gap:4%;row-gap:7px;max-width:none;margin:0}
 .hero-copy h1{grid-column:2;margin:0 0 42px;white-space:normal;font:750 clamp(55px,5.25vw,78px)/1.05 Arial,sans-serif;letter-spacing: -.058em}
 .hero-copy::before{content:"INFO";grid-column:1;grid-row:2/span 3;font-size:11px;color:#858585;letter-spacing:.08em;padding-top:5px}
 .orange-square{display:none}
@@ -120,7 +120,7 @@ body.about-english-only .inquiry-language { display:none!important; }
 .hero-copy h2{font-size:24px;font-weight:650;letter-spacing: -.028em}
 .hero-role{margin:0;color:#686868;font-size:14px}
 .hero-summary{margin:21px 0 0;max-width:420px;font-size:14px;line-height:1.7}
-.resume,.skills-block,.contact-block{display:grid;grid-template-columns:27% minmax(0,1fr);column-gap:4%;margin-top:53px}
+.resume,.skills-block,.contact-block{display:grid;grid-template-columns:calc(27% - 20px) minmax(0,1fr);column-gap:4%;margin-top:53px}
 .section-label{grid-column:1;padding-top:3px;font-size:11px;letter-spacing:.08em;color:#858585}
 .experience-list{grid-column:2;gap:0}
 .experience-item{grid-template-columns:30% 1fr;min-height:0;padding:17px 0;border-top:1px solid #ddd9d5;column-gap:3%}
@@ -418,13 +418,16 @@ body.has-idea-preview main.about-page{z-index:30}
 body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important; }
 </style>
 <style>
-/* Education sits before email in the existing About contact row. */
-.contact-items .education-entry{display:flex;align-items:center;gap:11px;min-width:0}
-.contact-items .education-entry>i{flex:0 0 25px}
-.contact-items .education-copy{display:grid;gap:3px;min-width:0;line-height:1.2;white-space:normal}
-.contact-items .education-copy small{color:#858585;font-size:9px;line-height:1;letter-spacing:.08em}
-.contact-items .education-copy>span{font-size:13px;white-space:nowrap}
-@media(max-width:520px){.contact-items .education-copy>span{white-space:normal}}
+/* Education and contact share the skills grid, with one label per row. */
+.contact-block{align-items:center}
+.contact-block + .contact-block{margin-top:18px}
+.contact-block .section-label{padding-top:0}
+.contact-items .education-entry,.contact-items a{display:flex;align-items:center;gap:11px;min-width:0;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.contact-items .education-copy{min-width:0}
+.contact-items i{flex:0 0 23px;width:23px;height:23px}
+.contact-items i svg{display:block;width:23px;height:23px}
+@media(max-width:1100px){.contact-block{gap:8px}}
+@media(max-width:760px){.about-page .contact-block .contact-items i{flex-basis:17px;width:17px;height:17px}.about-page .contact-block .contact-items i svg{width:17px;height:17px}}
 </style>
 </head>
 <body class="about-english-only" data-language-key="about-page-language-en-20261203" data-default-language="en">
@@ -490,7 +493,8 @@ body, body *:not(#menu, #menu *, .page-transition__title, .site-scroll-hint) { f
         </div>
       </div>
     </section>
-    <section class="contact-block" aria-label="联系方式"><span class="section-label" data-en="CONTACT">联系方式</span><div class="contact-items"><span class="education-entry"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 8.5 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 11v5.2c3.4 2.5 7.6 2.5 11 0V11M21.5 9v6"/></svg></i><span class="education-copy"><small data-en="EDUCATION">毕业院校</small><span data-en="Northeast Normal University · Fine Arts">东北师范大学 · 美术学</span></span></span><a href="mailto:zhongxin6882@gmail.com"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></i>zhongxin6882@gmail.com</a></div></section>
+    <section class="contact-block education-block" aria-label="毕业院校"><span class="section-label" data-en="EDUCATION">毕业院校</span><div class="contact-items"><span class="education-entry"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 8.5 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 11v5.2c3.4 2.5 7.6 2.5 11 0V11M21.5 9v6"/></svg></i><span class="education-copy" data-en="Northeast Normal University · Fine Arts">东北师范大学 · 美术学</span></span></div></section>
+    <section class="contact-block" aria-label="联系方式"><span class="section-label" data-en="CONTACT">联系方式</span><div class="contact-items"><a href="mailto:zhongxin6882@gmail.com"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></i>zhongxin6882@gmail.com</a></div></section>
   </div>
 
 </main>
