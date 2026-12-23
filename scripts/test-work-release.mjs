@@ -362,15 +362,26 @@ try {
   assert.equal(routes.url(), expectedHome);
   await routes.close();
   console.log('Work → About → Playground → Work and brand navigation OK');
+  // Use the installed Chrome's proprietary MP4/H.264 decoder, not headless shell.
+  const mediaBrowser = await chromium.launch({
+    headless: true,
+    ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {channel:'chrome'}),
+    args:['--autoplay-policy=no-user-gesture-required']
+  });
+  try {
   // Check real media handoff, with both PC and mobile viewport settings.
   for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
-    const page = await browser.newPage({viewport, hasTouch:viewport.width<600, isMobile:viewport.width<600});
+    const page = await mediaBrowser.newPage({viewport, hasTouch:viewport.width<600, isMobile:viewport.width<600, reducedMotion:'no-preference'});
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(new URL('contact.html', origin).href, {waitUntil:'domcontentloaded'});
     await page.waitForFunction(() => {
       const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
       return first && first.currentTime > .1 && Number.isFinite(first.duration);
-    }, {timeout:30000});
+    }, null, {timeout:20000}).catch(async error => {
+      console.error('Contact video state:', await page.locator('video').evaluateAll(videos => videos.map(v=>({src:v.currentSrc,ready:v.readyState,network:v.networkState,error:v.error?.message,paused:v.paused,time:v.currentTime,duration:v.duration,codec:v.canPlayType('video/mp4; codecs="avc1.42E01E"')}))));
+      console.error('Page errors:', errors);
+      throw error;
+    });
     await page.evaluate(() => {
       const first = document.querySelector('.contact-motion:not(.contact-motion-second)');
       window.__contactEnded = false;
@@ -387,6 +398,7 @@ try {
     assert(await page.locator('body').innerText().then(t => t.includes('hello@center.co') && t.includes('+86 173 1060 6882')));
     await page.close();
   }
+  } finally { await mediaBrowser.close(); }
   console.log('Contact intro → canvas transition → looping second video OK');
   assert.deepEqual(errors, [], 'Browser script errors occurred');
 } finally {
