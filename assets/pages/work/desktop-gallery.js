@@ -197,7 +197,7 @@ ctx.globalAlpha=1;
 }
 
 function draw(){
-if(!ready||!mq.matches||!active)return;
+if(!stage.isConnected||!ready||!mq.matches||!active)return;
 const visible=images.map((item,i)=>({item,d:delta(i,pos)})).filter(x=>Math.abs(x.d)<4.2).sort((a,b)=>order(a.d)-order(b.d));
 if(cpu) drawCPU(visible);
 else {
@@ -219,7 +219,7 @@ if(soft<.00025&&wanted<.00025)soft=0;draw();velocity*=.84;
 if(soft>.001||Math.abs(skew.value)>.01||Math.abs(velocity)>.005)schedule();
 }
 function activate(){
-if(!ready||!mq.matches||!images[0]?.tex)return;
+if(!stage.isConnected||!ready||!mq.matches||!images[0]?.tex)return;
 W=innerWidth;H=innerHeight;const dpr=Math.min(devicePixelRatio||1,1.8);
 canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);fit();
 // fit() already places the upper and lower cards at 70%/45% viewport exposure.
@@ -247,7 +247,7 @@ window.addEventListener('work:entrance', ({ detail: { timeline } }) => {
     schedule();
   });
 }, { once: true });
-window.addEventListener('work:position',e=>{if(!ready||!mq.matches)return;
+window.addEventListener('work:position',e=>{if(!stage.isConnected||!ready||!mq.matches)return;
 const p=e.detail?.position??0,now=performance.now(),dt=clamp(now-lastT,12,100);
 velocity+=( ((p-lastPos)/dt*1000)-velocity)*.3;lastPos=p;lastT=now;pos=p;
 const candidate=clamp(-velocity*1.65,-16,16);
@@ -290,7 +290,8 @@ button.addEventListener('click',()=>{
   window.dispatchEvent(new CustomEvent('work:quick-switch',{detail:{index:Number(button.dataset.index)}}));
 });
 }
-window.addEventListener('resize',()=>{document.body.classList.remove('work-paper-ready');active=false;hit.hidden=true;flipHits.forEach(({button})=>button.hidden=true);setNeighborHover(0);if(mq.matches)activate();schedule()});
+window.addEventListener('portfolio:pagehide',()=>{if(!stage.isConnected)return;active=false;entrance.progress=1;entranceRunning=false;});
+window.addEventListener('resize',()=>{if(!stage.isConnected)return;document.body.classList.remove('work-paper-ready');active=false;hit.hidden=true;flipHits.forEach(({button})=>button.hidden=true);setNeighborHover(0);if(mq.matches)activate();schedule()});
 window.__portfolioWorkPaper21={state:()=>{
 const center=wrap(Math.round(pos));
 return {position:pos,topVisible:exposure(-1,images[wrap(center-1)]),bottomVisible:exposure(1,images[wrap(center+1)]),center:deform(0),loaded:images.filter(i=>i.tex).length,engine:gl?'WebGL':cpu?'Canvas2D Mesh':'original'};

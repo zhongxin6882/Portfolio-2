@@ -532,7 +532,7 @@ function render(){
 }
 // ── 动画循环：rAF 节流 + 指数缓动（每帧逼近目标 16%）+ 停止输入 180ms 后吸附到整数。
 function scheduleFrame(){if(framePending)return;framePending=true;requestAnimationFrame(tick)}
-function tick(){position+=(targetPosition-position)*(quickSwitch?.42:.16);if(Math.abs(targetPosition-position)<.001){position=targetPosition;quickSwitch=false}render();if(position!==targetPosition||Math.abs(motionBend)>.002)requestAnimationFrame(tick);else framePending=false}
+function tick(){if(!isWorkActive()){framePending=false;return;}position+=(targetPosition-position)*(quickSwitch?.42:.16);if(Math.abs(targetPosition-position)<.001){position=targetPosition;quickSwitch=false}render();if(position!==targetPosition||Math.abs(motionBend)>.002)requestAnimationFrame(tick);else framePending=false}
 function queueSnap(){clearTimeout(snapTimer);snapTimer=setTimeout(()=>{targetPosition=Math.round(targetPosition);scheduleFrame()},180)}
 function quickSwitchTo(i){if(focused>=0)return;clearTimeout(snapTimer);targetPosition=position+distance(i,position);quickSwitch=true;if(matchMedia('(prefers-reduced-motion: reduce)').matches){position=targetPosition;quickSwitch=false;render()}else scheduleFrame()}
 addEventListener('work:quick-switch',event=>{if(looping()&&Number.isInteger(event.detail?.index))quickSwitchTo(wrap(event.detail.index))});
@@ -704,7 +704,7 @@ imageViewer.addEventListener('keydown',event=>{
   else if(event.key==='ArrowLeft'){event.preventDefault();event.stopPropagation();changeViewerImage(-1)}
   else if(event.key==='ArrowRight'){event.preventDefault();event.stopPropagation();changeViewerImage(1)}
 });
-function closeOverlays(){document.querySelector('.project-route-transition')?.remove();try{sessionStorage.removeItem('portfolio-open-project')}catch{}delete document.body.dataset.projectTheme;detailLoadToken++;detailResizeObserver?.disconnect();detail.querySelectorAll('video').forEach(video=>video.pause());focus.hidden=true;detail.hidden=true;document.body.style.overflow='';focused=-1}focus.querySelector('.focus-close').onclick=closeOverlays;window.addEventListener('portfolio:pagehide',closeOverlays);detail.querySelector('.detail-close').onclick=closeOverlays;addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays()});
+function closeOverlays(){if(!isWorkActive())return;if(imageViewer.open)imageViewer.close();document.querySelector('.project-route-transition')?.remove();try{sessionStorage.removeItem('portfolio-open-project')}catch{}delete document.body.dataset.projectTheme;detailLoadToken++;detailResizeObserver?.disconnect();detail.querySelectorAll('video').forEach(video=>video.pause());focus.hidden=true;detail.hidden=true;document.body.style.overflow='';focused=-1}focus.querySelector('.focus-close').onclick=closeOverlays;window.addEventListener('portfolio:pagehide',closeOverlays);detail.querySelector('.detail-close').onclick=closeOverlays;addEventListener('keydown',e=>{if(e.key==='Escape')closeOverlays()});
 
 try {
   const savedProject=document.documentElement.classList.contains('restoring-project') ? sessionStorage.getItem('portfolio-open-project') : null;
@@ -719,7 +719,7 @@ addEventListener('pageshow',event=>{if(event.persisted)closeOverlays()});
 const loader = document.getElementById('intro-loader');
 const reducedEntrance = matchMedia('(prefers-reduced-motion: reduce)');
 if (loader) {
-  Promise.resolve(window.introSpriteReady).then(() => setTimeout(() => {
+  Promise.race([Promise.resolve(window.introSpriteReady),new Promise(resolve=>setTimeout(resolve,1500))]).then(() => setTimeout(() => {
     if (!loader.isConnected) return;
     if (reducedEntrance.matches || getComputedStyle(loader).display === 'none') {
       loader.classList.add('is-done');

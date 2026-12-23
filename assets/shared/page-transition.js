@@ -32,7 +32,11 @@
     const normalized = pathname.replace(/\/+$/, '');
     if (!normalized || normalized === siteRoot.pathname.replace(/\/+$/, '')) return 'index.html';
     const last = normalized.split('/').pop();
-    if (last === 'index.html') return 'index.html';
+    if (!normalized.startsWith(siteRoot.pathname)) return '';
+    const relative = normalized.slice(siteRoot.pathname.length);
+    if (relative === 'index.html') return 'index.html';
+    if (relative === 'about/index.html') return 'about';
+    if (relative.includes('/')) return '';
     if (last === 'about' || last === 'about.html') return 'about';
     return last;
   }
@@ -162,6 +166,7 @@
     for (const element of [...document.head.querySelectorAll('link[rel="stylesheet"],style')]) {
       if (element.tagName === 'LINK') {
         const url = new URL(element.href, location.href);
+        element.href = url.href;
         const shared = isSharedStyle(url);
         const styleKey = shared
           ? (url.origin === location.origin ? 'shared:' + url.pathname : 'shared:' + url.href)
@@ -266,7 +271,11 @@
       }
       fragment.appendChild(clone);
     }
-    const scripts = [...parsedDocument.body.querySelectorAll('script')]
+    // Vite emits the page entry module in head. Execute classic body scripts
+    // before deferred modules, as a normal document load would.
+    const scripts = [...parsedDocument.body.querySelectorAll('script:not([type="module"])'),
+      ...parsedDocument.head.querySelectorAll('script[type="module"][src]'),
+      ...parsedDocument.body.querySelectorAll('script[type="module"]')]
       .filter(script => !isSharedScript(script, baseUrl))
       .map(script => ({
         src: script.getAttribute('src') ? new URL(script.getAttribute('src'), baseUrl).href : '',
@@ -299,7 +308,7 @@
           continue;
         }
         if (descriptor.src) {
-          await new Promise(resolve => {
+          await new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = descriptor.src;
             script.async = descriptor.async;
@@ -307,7 +316,7 @@
             if (descriptor.integrity) script.integrity = descriptor.integrity;
             if (descriptor.crossOrigin) script.crossOrigin = descriptor.crossOrigin;
             script.addEventListener('load', resolve, { once: true });
-            script.addEventListener('error', resolve, { once: true });
+            script.addEventListener('error', () => reject(new Error('Unable to load ' + descriptor.src)), { once: true });
             document.body.appendChild(script);
           });
           continue;
@@ -327,11 +336,14 @@
         }
       } catch (error) {
         console.error('Portfolio route script failed:', descriptor.src || 'inline script', error);
+        throw error;
       }
     }
   }
 
   function updateNavigation(activeRoute) {
+    const brand = document.querySelector('.chrome a.brand');
+    if (brand) brand.href = new URL(routePaths['index.html'], siteRoot).href;
     const menu = document.querySelector('.chrome #menu');
     if (!menu) return;
     const identify = link => {
@@ -450,6 +462,8 @@
       await new Promise(resolve => setTimeout(resolve, 600));
       const scrollBefore = readScroll();
       window.dispatchEvent(new Event('portfolio:pagehide'));
+      document.documentElement.classList.remove('intro-sprite-pending', 'restoring-project');
+      document.documentElement.style.removeProperty('overflow');
       closeMobileMenu();
       captureCurrent(activeState, scrollBefore);
       if (push) {
@@ -490,11 +504,16 @@
       overlay.remove();
       document.documentElement.classList.remove('has-route-transition', 'route-ready');
       navigating = false;
-      if (push) location.assign(url.href);
+      if (push && location.href !== url.href) location.assign(url.href);
       else location.reload();
     }
   }
 
+  // Stale flags from a previous navigation must never hide a fresh document.
+  try { sessionStorage.removeItem('portfolio-route-transition'); } catch {}
+  document.documentElement.classList.remove('has-route-transition', 'route-ready');
+  const initialHeader = document.querySelector('.chrome');
+  if (initialHeader) normalizeElementUrls(initialHeader, location.href);
   activeState = routeSnapshot(activeKey);
   routeCache.set(activeKey, activeState);
   markInitialStyles(activeKey);
