@@ -348,6 +348,21 @@ try {
     await routes.mouse.wheel(0, 900);
     await routes.waitForFunction(() => window.scrollY > 10);
     assert.equal(await routes.evaluate(() => document.body.classList.contains('work-paper-ready')), false);
+    await routes.locator('#art-trigger').evaluate(button => button.click());
+    await routes.locator('.art-orbit[data-sprite="tablet"]').evaluate(button => button.click());
+    const card = routes.locator('#idea-preview');
+    await card.waitFor({state:'visible'});
+    assert.equal(await card.locator('#idea-description').evaluate(el => getComputedStyle(el).fontSize), '14px');
+    assert(Math.abs(await card.evaluate(el => parseFloat(getComputedStyle(el).width)) - 341.25) < 1);
+    await card.locator('#idea-image-trigger').evaluate(button => button.click());
+    const viewer = routes.locator('#idea-image-viewer');
+    await viewer.waitFor({state:'visible'});
+    assert(await viewer.locator('img').getAttribute('src').then(src => src.includes('04-workspace.webp')));
+    assert.equal(await viewer.evaluate(el => getComputedStyle(el,'::backdrop').backgroundColor), 'rgba(0, 0, 0, 0.9)');
+    await routes.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+    assert(await card.isVisible(), 'Closing the photo should leave the About card open');
+    await card.locator('#idea-close').evaluate(button => button.click());
   });
   await nav('playground.html', async () => {
     await routes.locator('.play-card').first().waitFor({state:'visible'});
