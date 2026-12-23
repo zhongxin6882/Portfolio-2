@@ -1,46 +1,34 @@
-# CENTER DESIGN — 1.0 版本与回退
+# CENTER DESIGN — center-1.0
 
-> 记录日期：2026-10-23。此处的“1.0”是本次整合后的新版本名称，不代表回到早期代码。
+## 分支策略
 
-[项目主页](README.md) · [线上网站](https://zhongxin6882.github.io/Portfolio-2/) · [GitHub 仓库](https://github.com/zhongxin6882/Portfolio-2)
+| 分支 | 用途 |
+| --- | --- |
+| `main` | 正式发布主线，可持续开发 |
+| `center-1.0` | 1.0 稳定快照，固定，不直接开发 |
+| `rollback/center-1.0` | 1.0 工程整理前的稳定回滚基线 |
 
-## 当前版本
+当前稳定版基于已上线并通过回归的提交 `611c80c2669d8fddc4ef7a7d010f6ddee9144d4f`，README 和版本说明更新不改变网站代码。回滚基线为 `79b7c533c6bf9de90d4656da5ebd8cf71e43fe41`，包含 Graphic 及 150 张原图的版本。
 
-- **版本：** 1.0（npm 包元数据：`1.0.0`）。
-- **发布主线：** `main`；其更新经 `.github/workflows/deploy.yml` 成功后发布到 GitHub Pages。
-- **版本快照：** `1.0` 分支应指向本次版本整理合并后的 `main` 提交，包含 Work、About、Playground、Contact 的桌面与移动端修改，以及此前已合并的功能分支内容。
-- **回退版本：** `rollback/pre-1.0-20261023`，固定于原 `1.1` 正式版本提交 `5184d8e3161307e475284dbbffc266320226225b`。它是源码回退基线，不自动部署。
+旧分支清理前已另行导出增量 Git bundle，保留主线未包含的提交；可在具有完整主线历史的本地 Git 仓库验证并恢复。旧版分支不再作为发布入口。
 
-本次整理前的原 `1.0` 提交为 `dfef90044f44599851fd12189763c885232ee910`；原 `1.1-镜像` 提交为 `f8441f55c97c98769416b4f35d8b609d11cc9ae1`。旧名称分支删除后，这些提交仍可通过 Git 历史查看。已合并的专项分支不再作为版本保留。
+## 回滚方法
 
-## 已纳入 1.0 的主要内容
+1. 核对线上 release.json 和回退目标。
+2. 从 `center-1.0` 或 `rollback/center-1.0` 创建恢复工作分支，经审查后合并到 main。
+3. 运行构建、资源验证和桌面/手机回归；确认 Pages 部署成功。不要强制重置 main。
 
-- Vite 多页面构建与 GitHub Pages 发布流程；
-- Work 环形卡片与移动端纵向项目布局；
-- About 人物与简历、Playground 桌面四列及手机单列作品流；
-- Contact 人物、社交入口和移动端间距优化；
-- 四页共享品牌结构，桌面翻转与手机固定横向 `CENTER©`；
-- 手机折叠菜单、语言与声音入口，以及构建/浏览器回归检查。
+## 正式站与预览站发布校验
 
-功能清单仅概括当前代码。发布事实应以合并提交、Actions 运行结果和线上页面验证为准。
+正式与预览站均从 main 构建，基路径分别为 /Portfolio-2/ 和 /Portfolio-2-Preview/。预览部署由独立仓库触发，不会写入正式仓库。
 
-## 回退方法
+```bash
+npm run build
+node scripts/verify-build-layout.mjs
+node scripts/verify-global-brand.mjs
+node scripts/verify-work-release.mjs
+# 两站均部署后，以目标源码 SHA 验证同步
+node scripts/verify-release-parity.mjs <source-commit-sha>
+```
 
-1. 确认要回退的 Pages 部署提交及具体问题，并与 `rollback/pre-1.0-20261023` 比较差异。
-2. 从回退分支创建新的恢复工作分支；不要强制重置 `main` 或直接覆盖线上。
-3. 构建并检查 Work、About、Playground、Contact 的桌面与手机布局、菜单、品牌标识、语言与声音交互。
-4. 通过可审查的 PR 合并恢复修改，确认 Pages 部署成功后再核验线上四页。
-
-回退分支只保存 Git 跟踪的源码与资源，不包含浏览器缓存、第三方资源、GitHub 配置或本地未提交文件。
-
-## 后续维护
-
-`main` 可以继续迭代；`1.0` 是固定快照，新的正式版本应新建明确的版本标识，不在 `1.0` 上开发。更新版本记录时区分源码快照、测试通过和线上部署三种状态。
-
-## 发布核验
-
-正式站 `main` 是发布基准。正式站与预览站的版本一致性及验收流程以 [README](README.md#正式站与预览站发布校验) 为准。
-
-## 2026-12-23 工程整理
-
-历史快照目录及已替换素材移出当前分支，仍可通过整理前提交 `79b7c533c6bf9de90d4656da5ebd8cf71e43fe41` 恢复。站点路由、作品原图与 Git 历史保留。页面模块归入 `assets/pages/`，公共模块归入 `assets/shared/`；发布构建不再重复输出已编译的源码和样式。
+发布必须验证 Actions 结果与线上版本，而非仅凭提交状态。

@@ -280,10 +280,10 @@ node --check assets/shared/locale.js
 
 ## 正式发布基准
 
-发布和验收遵循 [README 的正式站与预览站发布校验](README.md#正式站与预览站发布校验)。上线前同步最新 `main`，上线后核对两站部署同一源码提交，并检查两站手机与 PC 页面。
+发布和验收遵循 [VERSION 的正式站与预览站发布校验](VERSION.md#正式站与预览站发布校验)。上线前同步最新 `main`，上线后核对两站部署同一源码提交，并检查两站手机与 PC 页面。
 
 ## 菜单维护入口
 
 Work 的桌面卡片动效在 `assets/pages/work/desktop-gallery.js`，作品数据、详情和移动交互在 `assets/pages/work/work.js`。Playground 图片清单在 `assets/pages/playground/projects.js`，弹窗与卡片在同目录的 `gallery.js`。Contact 视频转场在 `assets/pages/contact/video-transition.js`。对应页面目录中的模块是入口；共享脚本与样式统一位于 assets/shared/。
 
-About 的插画墙与原照恢复模板同在 `assets/center-v6b/sections.html`。滑板场景在 `skater-third.html`，手势及父页面滚动同步在同目录的 `skater-sync.js`。修改时从最新预览分支开始，发布后用预览站 release.json 核对源提交。
+About 的插画墙与原照恢复模板同在 `assets/center-v6b/sections.html`。滑板场景在 `skater-third.html`，手势及父页面滚动同步在同目录的 `skater-sync.js`。修改时从最新 main 开始，在临时工作分支验证；正式与预览站发布后用 release.json 核对同一源提交。
