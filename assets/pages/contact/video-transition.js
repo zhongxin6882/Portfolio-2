@@ -10,7 +10,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let routeActive = true;
 const playButton = document.querySelector('.contact-play');
 async function requestPlayback(media) {
-  if (!routeActive) return;
+  if (!routeActive || !media.isConnected) return false;
   media.muted = true;
   media.defaultMuted = true;
   media.playsInline = true;
@@ -20,6 +20,7 @@ async function requestPlayback(media) {
   let playing = false;
   try {
     await media.play();
+    if (!routeActive || !media.isConnected) { media.pause(); return false; }
     playing = true;
     playButton.hidden = true;
   } catch {
@@ -38,17 +39,28 @@ window.addEventListener('pageshow', () => {
   if (!reduced.matches) requestPlayback(switched ? second : video);
 });
 const ctx = canvas.getContext('2d');
-let animation, switched = false;
-window.addEventListener('portfolio:pagehide', () => {
-  routeActive = false;
-  cancelAnimationFrame(animation);
+let animation, switched = false, switching = false, transitionToken = 0;
+function showVideo(useSecond) {
   canvas.classList.remove('is-visible');
-  video.style.visibility = '';
+  canvas.style.transition = 'none';
+  video.style.visibility = useSecond ? 'hidden' : '';
+  second.classList.toggle('is-playing', useSecond);
+  second.style.visibility = useSecond ? '' : 'hidden';
+}
+window.addEventListener('portfolio:pagehide', () => {
+  if (!video.isConnected) return;
+  routeActive = false;
+  transitionToken++;
+  switching = false;
+  cancelAnimationFrame(animation);
+  showVideo(switched);
   video.pause();
   second.pause();
 });
 window.addEventListener('portfolio:pageenter', () => {
+  if (!video.isConnected) return;
   routeActive = true;
+  showVideo(switched);
   if (!reduced.matches) requestPlayback(switched ? second : video);
 });
 slider.addEventListener('input', () => label.textContent = `${Number(slider.value).toFixed(1)} 秒`);
@@ -102,18 +114,21 @@ function render(oldFrame, newFrame, progress) {
 }
 function waitForPresentedFrame(media) {
   return new Promise(resolve => {
-    if (typeof media.requestVideoFrameCallback === 'function') media.requestVideoFrameCallback(() => resolve());
-    else requestAnimationFrame(() => requestAnimationFrame(resolve));
+    const timeout = setTimeout(resolve, 700);
+    const finish = () => { clearTimeout(timeout); resolve(); };
+    if (typeof media.requestVideoFrameCallback === 'function') media.requestVideoFrameCallback(finish);
+    else requestAnimationFrame(() => requestAnimationFrame(finish));
   });
 }
 async function switchToSecond() {
-  if(switched || reduced.matches || !video.videoWidth || video.loop) return;
-  switched=true;video.pause();
+  if(switched || switching || !routeActive || !video.isConnected || reduced.matches || !video.videoWidth || video.loop) return;
+  switching=true;const token=++transitionToken;video.pause();
   const area=canvas.getBoundingClientRect();
   const scale=Math.min(window.devicePixelRatio || 1, 2);
   canvas.width=Math.max(1,Math.round(area.width*scale));canvas.height=Math.max(1,Math.round(area.height*scale));
   const oldFrame=frame(video);
-  ctx.drawImage(oldFrame,0,0);canvas.style.transform='none';canvas.classList.add('is-visible');
+  ctx.drawImage(oldFrame,0,0);canvas.style.transform='none';canvas.style.transition='none';canvas.classList.add('is-visible');
+  video.style.visibility='hidden';second.style.visibility='hidden';
   if (second.readyState < 2) {
     const ready = await new Promise(resolve => {
       const listeners = new AbortController();
@@ -126,9 +141,10 @@ async function switchToSecond() {
       second.addEventListener('loadeddata', () => finish(true), {signal:listeners.signal});
       second.addEventListener('error', () => finish(false), {signal:listeners.signal});
     });
+    if (token !== transitionToken || !routeActive) return;
     if (!ready || reduced.matches) {
-      switched = false;
-      canvas.classList.remove('is-visible');
+      switching = false;
+      showVideo(false);
       if (!reduced.matches) {
         video.loop = true;
         requestPlayback(video);
@@ -139,16 +155,18 @@ async function switchToSecond() {
   const newFrame=frame(second), duration=Number(slider.value)*1000;
   const start=performance.now();
   function tick(now){
+    if (token !== transitionToken || !routeActive) return;
     const progress=Math.min(1,(now-start)/duration);
     render(oldFrame,newFrame,progress);
     if(progress<1) animation=requestAnimationFrame(tick);
     else {
-      second.classList.add('is-playing');
       requestPlayback(second).then(async playing => {
         if (playing) await waitForPresentedFrame(second);
-        if (!routeActive) return;
-        video.style.visibility='hidden';
-        canvas.classList.remove('is-visible');
+        if (token !== transitionToken || !routeActive) return;
+        switched = true;switching = false;
+        // Commit the layer change atomically; never fade the frozen canvas over
+        // a moving video, which produces double silhouettes with multiply blend.
+        showVideo(true);
       });
     }
   }
@@ -161,9 +179,10 @@ video.addEventListener('playing', () => {
 video.addEventListener('timeupdate',()=>{if(video.currentTime>=5) switchToSecond()});
 video.addEventListener('ended',switchToSecond);
 reduced.addEventListener('change', () => {
-  cancelAnimationFrame(animation);canvas.classList.remove('is-visible');video.style.visibility='';
+  transitionToken++;switching=false;cancelAnimationFrame(animation);showVideo(switched);
   if(reduced.matches){video.pause();second.pause();playButton.hidden=true}else requestPlayback(switched ? second : video);
 });
+showVideo(false);
 if (reduced.matches) {
   video.pause();
   second.pause();
