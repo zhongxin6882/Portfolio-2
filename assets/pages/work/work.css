@@ -738,3 +738,23 @@ html[lang="zh-CN"] .project-language-zh{display:inline!important}
 }
 
 /* Match the menu lettering to the Work project titles. */
+
+/* Match the About inquiry: scope to Work so other pages and header layout stay unchanged. */
+.work-home .chrome .inquiry,
+.work-home .chrome .inquiry-copy-hint,
+.work-home .chrome .inquiry a[href^="mailto:"] {
+  font-family: "PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.work-home .chrome .inquiry-copy-hint {
+  display: inline;
+  color: inherit;
+  margin-right: 0;
+  white-space: inherit;
+}
+.work-home .chrome .inquiry a[href^="mailto:"] {
+  position: static;
+  text-decoration: none !important;
+}
+.work-home .chrome .inquiry a[href^="mailto:"]::after { content: none; }
