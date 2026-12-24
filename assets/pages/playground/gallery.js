@@ -193,7 +193,7 @@ viewer.addEventListener('touchcancel', () => {touchStart=null;}, {passive:true})
 function updateLanguage() {
   grid.querySelectorAll('.play-card').forEach(card => {
     const p = projects.find(p => p.id === card.dataset.project);
-    if (p) {card.querySelector('img').alt=titleOf(p);setImageState(card,card.dataset.imageState);const credit=card.querySelector('.play-reference-credit');if(credit)credit.textContent=isChinese()?'Milkinside · 设计参考':'Milkinside · Reference';}
+    if (p) {card.querySelector('img').alt=titleOf(p);setImageState(card,card.dataset.imageState);}
   });
   const empty = grid.querySelector('.play-empty');
   if (empty) empty.textContent = isChinese() ? '暂未添加作品' : 'No projects yet';
@@ -312,9 +312,7 @@ function renderCategory(category) {
       // The poster remains visible until playback actually starts.
       video.addEventListener('playing',()=>video.classList.add('is-playing'));
       for(const event of ['pause','emptied','error'])video.addEventListener(event,()=>video.classList.remove('is-playing'));
-      const credit=document.createElement('span');credit.className='play-reference-credit';
-      credit.textContent=isChinese()?'Milkinside · 设计参考':'Milkinside · Reference';
-      wrap.append(video,credit);
+      wrap.append(video);
       cardVideos.add(video);
       if(!reduced)videoObserver?.observe(video);
       button.addEventListener('pointerenter',e=>{
