@@ -87,7 +87,7 @@ try {
         assert(current!=='01','Work scroll counter did not update at '+width);
       }
       if(route==='playground.html'){
-        assert(await page.locator('.play-card').count()===150,'Playground cards missing');
+        assert(await page.locator('.play-card').count()===165,'Playground cards missing (150 original + 15 references)');
         const cols=await page.locator('.play-card').evaluateAll(cards=>new Set(cards.map(card=>Math.round(card.getBoundingClientRect().x))).size);
         assert.equal(cols,2,'Playground must use two equal-width masonry columns');
         const top=await page.locator('.play-grid').boundingBox();
