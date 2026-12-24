@@ -1,5 +1,5 @@
 // Playground: original-size artwork with intrinsic dimensions for masonry.
-export const categories = ["ALL","UI/UX","Font","Illustration","Poster","Art","Graphic"];
+export const categories = ["ALL","Art","UI/UX","Font","Illustration","Poster","Graphic"];
 export const projects = [
   {
     "id": "upload-font-01",
@@ -2058,7 +2058,8 @@ function shuffle(items, seed) {
   }
   return result;
 }
-const imageCategories = categories.filter(c=>c!=='ALL'&&projects.some(p=>p.category===c&&!p.video));
+// Keep the artwork mix tied to source order, independent of tab position.
+const imageCategories = [...new Set(projects.filter(p=>!p.video).map(p=>p.category))];
 const imageBuckets = new Map(imageCategories.map((c,i)=>[c,shuffle(projects.filter(p=>p.category===c&&!p.video),20261224+i*97)]));
 const staticFeed = [];
 for(let round=0;;round++){
