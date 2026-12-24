@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { categories, projects } from './projects.js';
+import { categories, projects, projectsForCategory } from './projects.js';
 
 const grid = document.querySelector('.play-grid');
 const tabs = document.querySelector('.play-tabs');
@@ -35,6 +35,7 @@ sourceLink.className = 'play-reference-source';
 sourceLink.hidden = true; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
 viewer.querySelector('.work-viewer-top').prepend(sourceLink);
 const visibleVideos = new Set();
+let hoveredVideo = null;
 const cardVideos = new Set();
 function stopVideo(video) {
   video.pause();
@@ -50,8 +51,8 @@ function playVideo(video) {
 function syncCardVideos() {
   const active = !reduced && !document.hidden && grid.isConnected && !viewer.open &&
     document.body.classList.contains('playground-body');
-  const targets = new Set(active ? [...visibleVideos].filter(v=>v.isConnected) : []);
-  cardVideos.forEach(v=>targets.has(v) ? playVideo(v) : stopVideo(v));
+  const target = active && hoveredVideo?.isConnected && (!videoObserver || visibleVideos.has(hoveredVideo)) ? hoveredVideo : null;
+  cardVideos.forEach(v=>v===target ? playVideo(v) : stopVideo(v));
 }
 const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   for (const entry of entries) {
@@ -61,10 +62,11 @@ const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserve
   syncCardVideos();
 },{threshold:.45}) : null;
 function resetCardVideos() {
-  videoObserver?.disconnect();
+  videoObserver?.disconnect(); hoveredVideo = null;
   cardVideos.forEach(stopVideo); visibleVideos.clear(); cardVideos.clear();
 }
 function suspendReferenceVideos() {
+  hoveredVideo = null;
   cardVideos.forEach(stopVideo); stopVideo(viewerVideo);
 }
 document.addEventListener('visibilitychange',()=>{
@@ -139,9 +141,9 @@ function openProject(p, trigger) {
   activeProject = p; slide = 0; wheelTotal = 0; wheelTime = 0;
   // A series retains its own Work-style image sequence. Single-image
   // experiments form a sequence of standalone cards within the active filter.
-  standaloneGroup = p.slides.length === 1 ? projects.filter(item => item.slides.length === 1 && (selected === 'ALL' || item.category === selected)) : [];
+  standaloneGroup = p.slides.length === 1 ? projectsForCategory(selected).filter(item => item.slides.length === 1) : [];
   standaloneIndex = standaloneGroup.indexOf(p);
-  lastStepTime = -Infinity; lastTrigger = trigger; renderSlide(); viewer.showModal(); syncCardVideos();
+  lastStepTime = -Infinity; lastTrigger = trigger; hoveredVideo = null; renderSlide(); viewer.showModal(); syncCardVideos();
 }
 function step(delta) {
   if (!activeProject || !viewer.open || browseLength() < 2) return;
@@ -273,7 +275,7 @@ function loadCardImage(card, retry = false) {
 }
 function renderCategory(category) {
   selected = category;
-  const filtered = projects.filter(p => category === 'ALL' || p.category === category);
+  const filtered = projectsForCategory(category);
   tabButtons.forEach(btn => { const on=btn.dataset.category===category;btn.setAttribute('aria-selected', String(on));btn.tabIndex=on?0:-1; });
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
   motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect(); imageObserver?.disconnect();
@@ -315,6 +317,13 @@ function renderCategory(category) {
       wrap.append(video,credit);
       cardVideos.add(video);
       if(!reduced)videoObserver?.observe(video);
+      button.addEventListener('pointerenter',e=>{
+        if(e.pointerType!=='mouse' || !matchMedia('(any-hover: hover)').matches || reduced) return;
+        hoveredVideo = video; syncCardVideos();
+      });
+      const leave=()=>{if(hoveredVideo===video){hoveredVideo=null; syncCardVideos();}};
+      button.addEventListener('pointerleave',leave);
+      button.addEventListener('pointercancel',leave);
     }
     setImageState(card,'pending');
     img.addEventListener('load',()=>setImageState(card,'ready'));

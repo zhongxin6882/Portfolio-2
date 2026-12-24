@@ -2046,3 +2046,36 @@ projects.push(...[
     "source": "https://www.milkinside.com/work/honor-magic-os"
   }
 ]);
+
+// Reproducible mixed ALL feed: distribute video references through the archive
+// so the composition is varied without jumping around on navigation or refresh.
+function shuffle(items, seed) {
+  const result = items.slice();
+  for (let i = result.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+const imageCategories = categories.filter(c=>c!=='ALL'&&projects.some(p=>p.category===c&&!p.video));
+const imageBuckets = new Map(imageCategories.map((c,i)=>[c,shuffle(projects.filter(p=>p.category===c&&!p.video),20261224+i*97)]));
+const staticFeed = [];
+for(let round=0;;round++){
+  const available=imageCategories.filter(c=>imageBuckets.get(c).length);
+  if(!available.length)break;
+  const order=shuffle(available,20261224+round*131);
+  if(order.length>1&&order[0]===staticFeed.at(-1)?.category)[order[0],order[1]]=[order[1],order[0]];
+  for(const category of order)staticFeed.push(imageBuckets.get(category).pop());
+}
+const videoFeed = shuffle(projects.filter(p=>p.video), 24122026);
+const mixedFeed = [];
+const interval = Math.max(1, Math.ceil(staticFeed.length / Math.max(1, videoFeed.length)));
+for (let i=0;i<staticFeed.length;i++) {
+  mixedFeed.push(staticFeed[i]);
+  if(i % interval === 2 && videoFeed.length) mixedFeed.push(videoFeed.shift());
+}
+mixedFeed.push(...videoFeed);
+export function projectsForCategory(category) {
+  return category === 'ALL' ? mixedFeed : projects.filter(p=>p.category===category);
+}
