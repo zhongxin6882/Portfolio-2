@@ -92,3 +92,21 @@ body > .page-transition.is-leaving { transform: translateY(-102%); pointer-event
 }
 
 .chrome .header-slot #menu.closed { visibility: hidden; pointer-events: none; }
+
+/* Shared header email copy interaction. */
+.chrome .inquiry-copy-hint{display:inline-block;color:#888;margin-right:.8em;white-space:nowrap}
+.chrome .inquiry a[href^="mailto:"]{text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* The email underline draws in from left to right on hover. */
+.chrome .inquiry a[href^="mailto:"]{position:relative;text-decoration:none!important}
+.chrome .inquiry a[href^="mailto:"]::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 1s cubic-bezier(.22,1,.36,1)}
+.chrome .inquiry a[href^="mailto:"]:hover::after,.chrome .inquiry a[href^="mailto:"]:focus-visible::after{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.chrome .inquiry a[href^="mailto:"]::after{transition:none}}
+/* Inquiry text uses the original Work typography on every main page. */
+.chrome .inquiry-copy-hint,
+.chrome .inquiry a[href^="mailto:"] {
+  font-family: "DM Sans", "PingFang SC", "苹方-简", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "微软雅黑", "Noto Sans SC", "Source Han Sans SC", Arial, sans-serif !important;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.chrome .inquiry a[href^="mailto:"] { color: #111; }
