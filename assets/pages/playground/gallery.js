@@ -23,6 +23,60 @@ document.body.append(viewer);
 const image = viewer.querySelector('img'), prev = viewer.querySelector('.work-viewer-prev'), next = viewer.querySelector('.work-viewer-next');
 const stage = viewer.querySelector('.work-viewer-stage');
 const pageTitle = viewer.querySelector('.work-viewer-title');
+// UI/UX reference media is sourced separately from the original image archive.
+const viewerVideo = document.createElement('video');
+viewerVideo.className = 'play-reference-viewer-video';
+viewerVideo.hidden = true; viewerVideo.muted = true; viewerVideo.defaultMuted = true;
+viewerVideo.playsInline = true; viewerVideo.loop = true; viewerVideo.controls = true;
+viewerVideo.preload = 'none';
+stage.append(viewerVideo);
+const sourceLink = document.createElement('a');
+sourceLink.className = 'play-reference-source';
+sourceLink.hidden = true; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer';
+viewer.querySelector('.work-viewer-top').prepend(sourceLink);
+const visibleVideos = new Set();
+const cardVideos = new Set();
+function stopVideo(video) {
+  video.pause();
+  if (video.hasAttribute('src')) {video.removeAttribute('src'); video.load();}
+}
+function referenceVideoSource(p,video) {
+  return url(p.videoWebm && video.canPlayType('video/webm; codecs="vp9"') ? p.videoWebm : p.video);
+}
+function playVideo(video) {
+  if (!video.hasAttribute('src')) video.src = video.dataset.source;
+  video.play().catch(()=>{});
+}
+function syncCardVideos() {
+  const active = !reduced && !document.hidden && grid.isConnected && !viewer.open &&
+    document.body.classList.contains('playground-body');
+  const targets = new Set(active ? [...visibleVideos].filter(v=>v.isConnected) : []);
+  cardVideos.forEach(v=>targets.has(v) ? playVideo(v) : stopVideo(v));
+}
+const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for (const entry of entries) {
+    const v=entry.target;
+    if (entry.isIntersecting && v.isConnected) visibleVideos.add(v); else visibleVideos.delete(v);
+  }
+  syncCardVideos();
+},{threshold:.45}) : null;
+function resetCardVideos() {
+  videoObserver?.disconnect();
+  cardVideos.forEach(stopVideo); visibleVideos.clear(); cardVideos.clear();
+}
+function suspendReferenceVideos() {
+  cardVideos.forEach(stopVideo); stopVideo(viewerVideo);
+}
+document.addEventListener('visibilitychange',()=>{
+  syncCardVideos();
+  if(document.hidden) stopVideo(viewerVideo);
+  else if(viewer.open && activeProject?.video) playVideo(viewerVideo);
+});
+window.addEventListener('portfolio:pagehide',suspendReferenceVideos);
+window.addEventListener('pagehide',suspendReferenceVideos);
+window.addEventListener('portfolio:pageenter',syncCardVideos);
+window.addEventListener('pageshow',syncCardVideos);
+
 let scale = 1, lastStepTime = 0;
 let standaloneGroup = [], standaloneIndex = 0;
 function browseLength() {return standaloneGroup.length || activeProject.slides.length;}
@@ -53,6 +107,19 @@ function renderSlide() {
   image.src = url(slide===0&&!reduced&&p.motion?p.motion:p.slides[slide]);
   image.alt = name + ' ' + (slide + 1);
   image.setAttribute('aria-label', zh ? '放大或缩小图片：' + image.alt : 'Zoom image: ' + image.alt);
+  if (p.video) {
+    image.style.display = 'none';
+    viewerVideo.hidden = false; viewerVideo.poster = url(p.image);
+    const videoSource = referenceVideoSource(p,viewerVideo);
+    if(viewerVideo.dataset.source !== videoSource) stopVideo(viewerVideo);
+    viewerVideo.dataset.source = videoSource;
+    playVideo(viewerVideo);
+    sourceLink.hidden = false; sourceLink.href = p.source;
+    sourceLink.textContent = zh ? '设计参考 · Milkinside ↗' : 'Design reference · Milkinside ↗';
+  } else {
+    stopVideo(viewerVideo); viewerVideo.hidden = true;
+    sourceLink.hidden = true; image.style.display = '';
+  }
   pageTitle.textContent = name;
   viewer.querySelector('.work-viewer-count').textContent = String(browseIndex() + 1).padStart(2, '0') + ' / ' + String(browseLength()).padStart(2, '0');
   viewer.querySelector('[data-close]').setAttribute('aria-label', zh ? '关闭' : 'Close');
@@ -74,7 +141,7 @@ function openProject(p, trigger) {
   // experiments form a sequence of standalone cards within the active filter.
   standaloneGroup = p.slides.length === 1 ? projects.filter(item => item.slides.length === 1 && (selected === 'ALL' || item.category === selected)) : [];
   standaloneIndex = standaloneGroup.indexOf(p);
-  lastStepTime = -Infinity; lastTrigger = trigger; renderSlide(); viewer.showModal();
+  lastStepTime = -Infinity; lastTrigger = trigger; renderSlide(); viewer.showModal(); syncCardVideos();
 }
 function step(delta) {
   if (!activeProject || !viewer.open || browseLength() < 2) return;
@@ -89,6 +156,7 @@ next.addEventListener('click', () => step(1));
 image.addEventListener('click', () => setScale(scale === 1 ? 2 : 1));
 viewer.addEventListener('close', () => {
   setScale(1); activeProject = null; standaloneGroup = [];
+  stopVideo(viewerVideo); viewerVideo.hidden=true; syncCardVideos();
   if (lastTrigger?.isConnected) lastTrigger.focus({preventScroll:true});
 });
 viewer.addEventListener('click', e => {if (e.target === viewer) viewer.close();});
@@ -101,7 +169,7 @@ viewer.addEventListener('keydown', e => {
 // Keep existing Playground vertical browsing, but give native scrolling
 // priority when the shared image viewer is zoomed.
 viewer.addEventListener('wheel', e => {
-  if (scale > 1 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (e.target === viewerVideo || scale > 1 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
   const now = performance.now();
   if (now - wheelTime > 240) wheelTotal = 0;
@@ -113,7 +181,7 @@ viewer.addEventListener('wheel', e => {
 }, {passive:false});
 viewer.addEventListener('touchstart', e => {touchStart=scale===1&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;}, {passive:true});
 viewer.addEventListener('touchend', e => {
-  if (!touchStart || scale > 1) return;
+  if (!touchStart || scale > 1 || e.target === viewerVideo) return;
   const t=e.changedTouches[0]; const dy=touchStart.y-t.clientY, dx=touchStart.x-t.clientX;
   if (Math.abs(dy)>45 && Math.abs(dy)>Math.abs(dx)) step(Math.sign(dy));
   touchStart=null;
@@ -123,7 +191,7 @@ viewer.addEventListener('touchcancel', () => {touchStart=null;}, {passive:true})
 function updateLanguage() {
   grid.querySelectorAll('.play-card').forEach(card => {
     const p = projects.find(p => p.id === card.dataset.project);
-    if (p) {card.querySelector('img').alt=titleOf(p);setImageState(card,card.dataset.imageState);}
+    if (p) {card.querySelector('img').alt=titleOf(p);setImageState(card,card.dataset.imageState);const credit=card.querySelector('.play-reference-credit');if(credit)credit.textContent=isChinese()?'Milkinside · 设计参考':'Milkinside · Reference';}
   });
   const empty = grid.querySelector('.play-empty');
   if (empty) empty.textContent = isChinese() ? '暂未添加作品' : 'No projects yet';
@@ -188,7 +256,8 @@ function setImageState(card, state) {
   const busy = state === 'pending' || state === 'loading';
   button.setAttribute('aria-busy', String(busy));
   const retry = isChinese() ? '图片加载失败，点击重试' : 'Image failed to load — click to retry';
-  button.setAttribute('aria-label', state === 'error' ? img.alt + ' · ' + retry : img.alt);
+  const label=img.alt+(card.classList.contains('play-reference-card')?(isChinese()?' · Milkinside 设计参考':' · Milkinside design reference'):'');
+  button.setAttribute('aria-label', state === 'error' ? label + ' · ' + retry : label);
   card.querySelector('.play-image-status').textContent = state === 'error' ? retry : '';
 }
 function loadCardImage(card, retry = false) {
@@ -209,6 +278,7 @@ function renderCategory(category) {
   grid.setAttribute('aria-labelledby','play-tab-'+categories.indexOf(category));
   motionObserver?.disconnect(); revealObserver?.disconnect(); masonryResize?.disconnect(); imageObserver?.disconnect();
   nextRevealAt=0;
+  resetCardVideos();
   grid.replaceChildren();
   grid.scrollTop=0;
   count.textContent=filtered.length;
@@ -230,6 +300,22 @@ function renderCategory(category) {
     img.dataset.source=url(p.image);
     const status=document.createElement('span');status.className='play-image-status';status.setAttribute('aria-hidden','true');
     wrap.append(img,status);button.append(wrap);card.append(button);masonry.append(card);
+    if (p.video) {
+      card.classList.add('play-reference-card');
+      const video=document.createElement('video');
+      video.className='play-reference-loop'; video.muted=true; video.defaultMuted=true;
+      video.loop=true; video.playsInline=true; video.preload='none';
+      video.dataset.source=referenceVideoSource(p,video);
+      video.setAttribute('aria-hidden','true'); video.tabIndex=-1;
+      // The poster remains visible until playback actually starts.
+      video.addEventListener('playing',()=>video.classList.add('is-playing'));
+      for(const event of ['pause','emptied','error'])video.addEventListener(event,()=>video.classList.remove('is-playing'));
+      const credit=document.createElement('span');credit.className='play-reference-credit';
+      credit.textContent=isChinese()?'Milkinside · 设计参考':'Milkinside · Reference';
+      wrap.append(video,credit);
+      cardVideos.add(video);
+      if(!reduced)videoObserver?.observe(video);
+    }
     setImageState(card,'pending');
     img.addEventListener('load',()=>setImageState(card,'ready'));
     img.addEventListener('error',()=>setImageState(card,'error'));
@@ -256,7 +342,7 @@ tabs.addEventListener('keydown', e => {
 });
 renderCategory('ALL');
 new MutationObserver(updateLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.addEventListener('portfolio:routechange',()=>{if(viewer.open) viewer.close();});
+window.addEventListener('portfolio:routechange',()=>{if(viewer.open) viewer.close(); syncCardVideos();});
 const tagline=document.querySelector('.play-tagline');
 if(!reduced && tagline){
   gsap.from(tagline,{y:16,opacity:0,duration:.6,ease:'power3.out',clearProps:'opacity,transform'});

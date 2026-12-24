@@ -1,5 +1,5 @@
 // Playground: original-size artwork with intrinsic dimensions for masonry.
-export const categories = ["ALL","Font","Illustration","Poster","Art","Graphic"];
+export const categories = ["ALL","UI/UX","Font","Illustration","Poster","Art","Graphic"];
 export const projects = [
   {
     "id": "upload-font-01",
@@ -1802,3 +1802,247 @@ export const projects = [
     "height": 1312
   }
 ];
+
+// Third-party design references, explicitly credited (not CENTER projects).
+projects.push(...[
+  {
+    "id": "reference-milkinside-02",
+    "title": "Vital Card",
+    "english": "Vital Card",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/02-vital-card-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/02-vital-card-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/02-vital-card-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/02-vital-card-detail.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/vital-card"
+  },
+  {
+    "id": "reference-milkinside-03",
+    "title": "Xiaomi HyperOS",
+    "english": "Xiaomi HyperOS",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/03-xiaomi-hyper-os.webp",
+    "slides": [
+      "assets/playground/milkinside/03-xiaomi-hyper-os.webp"
+    ],
+    "video": "assets/playground/milkinside/03-xiaomi-hyper-os.mp4",
+    "videoWebm": "assets/playground/milkinside/03-xiaomi-hyper-os.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/xiaomi-hyper-os"
+  },
+  {
+    "id": "reference-milkinside-04",
+    "title": "SAS Airline",
+    "english": "SAS Airline",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/04-sas-airline-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/04-sas-airline-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/04-sas-airline-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/04-sas-airline-detail.webm",
+    "width": 800,
+    "height": 600,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/official-sas-airline-app-design"
+  },
+  {
+    "id": "reference-milkinside-06",
+    "title": "OPPO ColorOS 15",
+    "english": "OPPO ColorOS 15",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/06-oppo-coloros-15-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/06-oppo-coloros-15-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/06-oppo-coloros-15-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/06-oppo-coloros-15-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/oppo-color-os-15_"
+  },
+  {
+    "id": "reference-milkinside-07",
+    "title": "Mercedes-Benz AMG",
+    "english": "Mercedes-Benz AMG",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/07-mercedes-benz-amg-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/07-mercedes-benz-amg-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/07-mercedes-benz-amg-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/07-mercedes-benz-amg-detail.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/mercedes-benz-vision"
+  },
+  {
+    "id": "reference-milkinside-08",
+    "title": "Honda AI",
+    "english": "Honda AI",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/08-honda-ai.webp",
+    "slides": [
+      "assets/playground/milkinside/08-honda-ai.webp"
+    ],
+    "video": "assets/playground/milkinside/08-honda-ai.mp4",
+    "videoWebm": "assets/playground/milkinside/08-honda-ai.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/honda-ai"
+  },
+  {
+    "id": "reference-milkinside-09",
+    "title": "Spotify",
+    "english": "Spotify",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/09-spotify-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/09-spotify-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/09-spotify-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/09-spotify-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/spotify"
+  },
+  {
+    "id": "reference-milkinside-11",
+    "title": "Cirus Foundation",
+    "english": "Cirus Foundation",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/11-cirus-foundation-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/11-cirus-foundation-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/11-cirus-foundation-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/11-cirus-foundation-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/cirus-foundation"
+  },
+  {
+    "id": "reference-milkinside-12",
+    "title": "Bryzos",
+    "english": "Bryzos",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/12-bryzos-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/12-bryzos-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/12-bryzos-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/12-bryzos-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/bryzos-logo-and-brand-book"
+  },
+  {
+    "id": "reference-milkinside-13",
+    "title": "Viture XR Glasses",
+    "english": "Viture XR Glasses",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/13-viture-xr-glasses-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/13-viture-xr-glasses-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/13-viture-xr-glasses-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/13-viture-xr-glasses-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/viture-xr-glasses"
+  },
+  {
+    "id": "reference-milkinside-14",
+    "title": "Viture Game Pad",
+    "english": "Viture Game Pad",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/14-viture-game-pad.webp",
+    "slides": [
+      "assets/playground/milkinside/14-viture-game-pad.webp"
+    ],
+    "video": "assets/playground/milkinside/14-viture-game-pad.mp4",
+    "videoWebm": "assets/playground/milkinside/14-viture-game-pad.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/viture-game-pad"
+  },
+  {
+    "id": "reference-milkinside-15",
+    "title": "Viture Luma",
+    "english": "Viture Luma",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/15-viture-luma-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/15-viture-luma-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/15-viture-luma-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/15-viture-luma-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/viture-lumia-xr"
+  },
+  {
+    "id": "reference-milkinside-16",
+    "title": "GAC AION",
+    "english": "GAC AION",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/16-gac-aion-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/16-gac-aion-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/16-gac-aion-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/16-gac-aion-detail.webm",
+    "width": 960,
+    "height": 540,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/gac-motors"
+  },
+  {
+    "id": "reference-milkinside-17",
+    "title": "Samsung",
+    "english": "Samsung",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/17-samsung-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/17-samsung-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/17-samsung-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/17-samsung-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/samsung-starlabs"
+  },
+  {
+    "id": "reference-milkinside-18",
+    "title": "HONOR MagicOS",
+    "english": "HONOR MagicOS",
+    "category": "UI/UX",
+    "image": "assets/playground/milkinside/18-honor-magicos-detail.webp",
+    "slides": [
+      "assets/playground/milkinside/18-honor-magicos-detail.webp"
+    ],
+    "video": "assets/playground/milkinside/18-honor-magicos-detail.mp4",
+    "videoWebm": "assets/playground/milkinside/18-honor-magicos-detail.webm",
+    "width": 960,
+    "height": 720,
+    "reference": "Milkinside",
+    "source": "https://www.milkinside.com/work/honor-magic-os"
+  }
+]);

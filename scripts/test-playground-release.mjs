@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { projects } from '../assets/pages/playground/projects.js';
 const base=process.env.WORK_TEST_URL||'http://127.0.0.1:4173/Portfolio-2/';
-const expected={ALL:150,Font:32,Illustration:35,Poster:32,Art:31,Graphic:20};
-assert.equal(projects.length,150);
-assert.equal(new Set(projects.map(p=>p.id)).size,150);
+const expected={ALL:165,"UI/UX":15,Font:32,Illustration:35,Poster:32,Art:31,Graphic:20};
+assert.equal(projects.length,165);
+assert.equal(new Set(projects.map(p=>p.id)).size,165);
 assert.equal(projects.filter(p=>p.motion).length,0);
-assert(projects.every(p=>p.category!=='UI/UX' && p.slides.length===1));
+assert(projects.every(p=>p.slides.length===1));
+assert.equal(projects.filter(p=>p.category==='UI/UX' && p.video && p.reference==='Milkinside' && p.source.startsWith('https://www.milkinside.com/')).length,15);
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
 try{
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
@@ -15,7 +16,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(new URL('playground.html',base).href,{waitUntil:'domcontentloaded'});
   await page.addStyleTag({content:'#intro-loader,.page-transition{display:none!important} html.has-route-transition:not(.route-ready) body{visibility:visible!important}'});
-  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,150);
+  await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,165);
   for(const [category,count] of Object.entries(expected)){
    await page.locator('.play-tabs button').filter({hasText:new RegExp('^'+category+'$')}).click();
    await page.waitForFunction(n=>document.querySelectorAll('.play-card').length===n,count);
@@ -55,23 +56,29 @@ try{
    await page.keyboard.press('ArrowLeft');
    assert.equal(await image.getAttribute('src'),first);
    await image.evaluate(img=>img.decode());
-   await image.click();
-   assert(await viewer.locator('.work-viewer-stage').evaluate(x=>x.classList.contains('is-zoomed')));
-   await image.click();
-   assert(!(await viewer.locator('.work-viewer-stage').evaluate(x=>x.classList.contains('is-zoomed'))));
+   if(firstProject.video){
+     assert(await viewer.locator('.play-reference-viewer-video').isVisible());
+     assert(await viewer.locator('.play-reference-viewer-video').evaluate(v=>v.loop&&v.muted&&v.playsInline));
+     assert(await viewer.locator('.play-reference-source').isVisible());
+   } else {
+     await image.click();
+     assert(await viewer.locator('.work-viewer-stage').evaluate(x=>x.classList.contains('is-zoomed')));
+     await image.click();
+     assert(!(await viewer.locator('.work-viewer-stage').evaluate(x=>x.classList.contains('is-zoomed'))));
+   }
    await viewer.locator('[data-close]').click();
    await viewer.waitFor({state:'hidden'});
   }
   // Validate all served asset paths, not merely the first visible lazy-loaded image.
   for(const p of projects){
-    const paths=new Set([p.image,...p.slides,...(p.motion?[p.motion]:[])]);
+    const paths=new Set([p.image,...p.slides,...(p.motion?[p.motion]:[]),...(p.video?[p.video,p.videoWebm]:[])]);
     for(const path of paths){
       const response=await page.request.head(new URL(path,base).href);
       assert(response.ok(),'Missing asset: '+path);
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS Playground '+viewport.width+'px: categories, 150 cards, viewer, image dimensions, all local image paths.');
+  console.log('PASS Playground '+viewport.width+'px: categories, 165 cards, viewer, image dimensions, all local image paths.');
   await page.close();
  }
  for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
@@ -87,15 +94,16 @@ try{
   assert(new Set(batch.map(card=>card.delay)).size>1,'visible cards must use distinct stagger delays');
   assert(batch.every(card=>card.delay>=0&&card.delay<=256),'stagger delay should be bounded');
   const first=animated.locator('.play-card').first(), firstDelay=await first.evaluate(card=>card.style.getPropertyValue('--play-reveal-delay'));
-  const last=animated.locator('.play-card').last();
+  const originalLast=projects.filter(p=>!p.video).at(-1);
+  const last=animated.locator('.play-card[data-project="'+originalLast.id+'"]');
   assert(!(await last.evaluate(el=>el.classList.contains('is-revealed'))),'offscreen card revealed too early');
   assert.equal(await last.locator('img').getAttribute('src'),null,'offscreen original requested too early');
   // Hold an offscreen image request, simulate a failed connection, then retry.
   let releaseRequest;
   const held = new Promise(resolve => { releaseRequest = resolve; });
-  await animated.route('**/'+projects.at(-1).image, async route => {await held;await route.abort('failed');});
+  await animated.route('**/'+originalLast.image, async route => {await held;await route.abort('failed');});
   await last.scrollIntoViewIfNeeded();
-  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='loading');
+  await animated.waitForFunction(()=>document.querySelector('[data-project="upload-graphic-20"]').dataset.imageState==='loading');
   assert(await last.evaluate(card=>{
     const skeleton=getComputedStyle(card,'::before');
     return skeleton.content!=='none'&&skeleton.animationName==='play-image-skeleton'&&
@@ -103,18 +111,25 @@ try{
       card.clientWidth>0&&card.clientHeight>0;
   }), 'Slow image must keep a visible intrinsic-size skeleton');
   releaseRequest();
-  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='error');
+  await animated.waitForFunction(()=>document.querySelector('[data-project="upload-graphic-20"]').dataset.imageState==='error');
   assert(await last.locator('.play-image-status').isVisible(),'Image failure must display retry guidance');
   await last.locator('button').click();
-  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').dataset.imageState==='ready');
+  await animated.waitForFunction(()=>document.querySelector('[data-project="upload-graphic-20"]').dataset.imageState==='ready');
   assert.equal(await last.evaluate(card=>getComputedStyle(card,'::before').content),'none','Loaded image still has a skeleton');
 
-  await animated.waitForFunction(()=>document.querySelector('.play-card:last-child').classList.contains('is-revealed'));
+  await animated.waitForFunction(()=>document.querySelector('[data-project="upload-graphic-20"]').classList.contains('is-revealed'));
   await last.locator('img').evaluate(img=>img.decode());
-  assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),projects.at(-1).width);
-  await animated.waitForFunction(()=>getComputedStyle(document.querySelector('.play-card:last-child .play-open')).opacity==='1'&&getComputedStyle(document.querySelector('.play-card:last-child .play-open')).transform==='none');
+  assert.equal(await last.locator('img').evaluate(img=>img.naturalWidth),originalLast.width);
+  await animated.waitForFunction(()=>getComputedStyle(document.querySelector('[data-project="upload-graphic-20"] .play-open')).opacity==='1'&&getComputedStyle(document.querySelector('[data-project="upload-graphic-20"] .play-open')).transform==='none');
   await first.scrollIntoViewIfNeeded();
   assert.equal(await first.evaluate(card=>card.style.getPropertyValue('--play-reveal-delay')),firstDelay,'return scroll should not replay reveal');
+  await animated.locator('.play-tabs button[data-category="UI/UX"]').click();
+  await animated.waitForFunction(()=>[...document.querySelectorAll('.play-reference-loop')].some(v=>v.currentTime>0&&!v.paused));
+  assert.equal(await animated.locator('.play-reference-loop').count(),15);
+  assert(await animated.locator('.play-reference-loop').evaluateAll(vs=>vs.every(v=>v.loop&&v.muted&&v.playsInline)));
+  assert(await animated.locator('.play-reference-loop[src]').evaluateAll(vs=>vs.every(v=>{const r=v.getBoundingClientRect(),g=v.closest('.play-grid').getBoundingClientRect();return r.bottom>Math.max(0,g.top)&&r.top<Math.min(innerHeight,g.bottom)})));
+  await animated.locator('.play-tabs button[data-category="Font"]').click();
+  assert.equal(await animated.locator('.play-reference-loop').count(),0);
   await animated.close();
   console.log('PASS '+viewport.width+'px scroll-triggered stagger, bounded delay, original images, and no replay.');
  }

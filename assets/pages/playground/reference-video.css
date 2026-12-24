@@ -1,0 +1,9 @@
+/* Scoped UI/UX design-reference media. Original image cards remain unchanged. */
+.playground-body .play-reference-card .play-image-wrap{position:relative;overflow:hidden}
+.play-reference-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0}
+.play-reference-loop.is-playing{opacity:1}
+.play-reference-credit{position:absolute;left:6px;bottom:6px;z-index:1;padding:4px 6px;background:rgba(0,0,0,.72);color:#fff;border-radius:3px;font:500 10px/1.3 var(--font-sans);white-space:nowrap;pointer-events:none}
+.work-viewer-stage .play-reference-viewer-video:not([hidden]){display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.work-viewer-stage .play-reference-viewer-video[hidden],.play-reference-source[hidden]{display:none}
+.play-reference-source{margin-right:auto;color:#fff;text-decoration:underline;text-underline-offset:3px;font:12px/1.4 var(--font-sans)}
+@media(max-width:760px){.play-reference-credit{font-size:9px;left:4px;bottom:4px;padding:3px 5px}}
