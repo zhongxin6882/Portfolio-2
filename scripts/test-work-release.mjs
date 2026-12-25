@@ -342,7 +342,18 @@ try {
     assert(await routes.evaluate(() => window.__workRouteTest), 'Unexpected document reload');
     await check();
   }
+  const aboutPath = new URL('about/', origin).pathname;
+  let aboutRequests = 0;
+  routes.on('request', req => { if (new URL(req.url()).pathname === aboutPath) aboutRequests++; });
+  const coverReady = routes.waitForResponse(res => new URL(res.url()).pathname === aboutPath && res.ok());
+  await routes.locator('.chrome #menu a').evaluateAll((links, pathname) => {
+    links.find(link => new URL(link.href).pathname === pathname)
+      .dispatchEvent(new PointerEvent('pointerover', {bubbles:true, pointerType:'mouse'}));
+  }, aboutPath);
+  await coverReady;
+  assert.equal(routes.url(), new URL('index.html', origin).href, 'Prefetch should leave Work mounted');
   await nav('about/', async () => {
+    assert.equal(aboutRequests, 1, 'Navigation should use the prefetched About document');
     await routes.locator('main.about-page').waitFor({state:'visible'});
     await routes.mouse.move(700, 500);
     await routes.mouse.wheel(0, 900);
