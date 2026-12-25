@@ -21,6 +21,7 @@
   };
   const sharedStyleNames = new Set(['mobile-responsive.css', 'scroll-cue.css', 'brand.css']);
   const routeCache = new Map();
+  const prefetchedDocuments = new Map();
   let activeKey = pageName(location.pathname);
   let activeState;
   let navigating = false;
@@ -409,6 +410,56 @@
     }));
   }
 
+  function documentUrl(url) {
+    const requestUrl = new URL(url.href);
+    requestUrl.hash = '';
+    return requestUrl.href;
+  }
+
+  async function fetchRouteDocument(href, priority) {
+    const response = await fetch(href, { credentials: 'same-origin', cache: 'no-cache', priority });
+    if (!response.ok) throw new Error('Unable to load ' + href + ' (' + response.status + ')');
+    return { html: await response.text(), baseUrl: response.url || href };
+  }
+
+  function prefetchNavigationLink(event) {
+    if (navigating || document.hidden || event.pointerType === 'touch') return;
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType || '')) return;
+    const link = event.target.closest?.('.chrome #menu a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    const url = new URL(link.href);
+    const key = pageName(url.pathname);
+    if (url.origin !== location.origin || url.search || !routeLabels[key] ||
+        key === activeKey || routeCache.get(key)?.fragment) return;
+    const href = documentUrl(url);
+    if (prefetchedDocuments.get(href)?.expiresAt > Date.now()) return;
+    // Fetch only the small HTML response on intent. No detached media or scripts
+    // are started before the visitor actually navigates.
+    prefetchedDocuments.set(href, {
+      expiresAt: Date.now() + 30000,
+      response: fetchRouteDocument(href, 'low').catch(() => null)
+    });
+  }
+
+  function preloadRouteModules(parsed, baseUrl) {
+    if (!document.createElement('link').relList.supports?.('modulepreload')) return;
+    const existing = new Set([...document.querySelectorAll('link[rel="modulepreload"]')].map(link => link.href));
+    const sources = parsed.head.querySelectorAll('link[rel="modulepreload"][href], script[type="module"][src]');
+    for (const source of sources) {
+      const url = new URL(source.getAttribute('href') || source.getAttribute('src'), baseUrl);
+      if (url.origin !== location.origin || existing.has(url.href)) continue;
+      const preload = document.createElement('link');
+      preload.rel = 'modulepreload';
+      preload.href = url.href;
+      for (const name of ['crossorigin', 'integrity']) {
+        if (source.hasAttribute(name)) preload.setAttribute(name, source.getAttribute(name));
+      }
+      document.head.append(preload);
+      existing.add(url.href);
+    }
+  }
+
   async function navigate(destination, options = {}) {
     const push = options.push !== false;
     if (navigating) return;
@@ -438,6 +489,7 @@
 
     navigating = true;
     const overlay = makeOverlay(routeLabels[key]);
+    const minimumCover = new Promise(resolve => setTimeout(resolve, 600));
     document.documentElement.classList.add('has-route-transition', 'route-ready');
 
     try {
@@ -449,17 +501,20 @@
         targetState = null;
       }
       if (!targetState) {
-        const response = await fetch(url.href, { credentials: 'same-origin', cache: 'no-cache' });
-        if (!response.ok) throw new Error('Unable to load ' + url.href + ' (' + response.status + ')');
-        const html = await response.text();
+        const href = documentUrl(url);
+        const prefetched = prefetchedDocuments.get(href);
+        prefetchedDocuments.delete(href);
+        const prepared = prefetched?.expiresAt > Date.now() ? await prefetched.response : null;
+        const { html, baseUrl } = prepared || await fetchRouteDocument(href, 'high');
         const parsed = new DOMParser().parseFromString(html, 'text/html');
         if (!parsed.querySelector('.chrome')) throw new Error('The requested page does not contain the shared site header.');
-        await registerStyles(parsed, key, response.url || url.href);
-        targetState = buildRouteState(parsed, key, response.url || url.href);
+        preloadRouteModules(parsed, baseUrl);
+        await registerStyles(parsed, key, baseUrl);
+        targetState = buildRouteState(parsed, key, baseUrl);
         routeCache.set(key, targetState);
       }
 
-      await new Promise(resolve => setTimeout(resolve, 600));
+      await minimumCover;
       const scrollBefore = readScroll();
       window.dispatchEvent(new Event('portfolio:pagehide'));
       document.documentElement.classList.remove('intro-sprite-pending', 'restoring-project');
@@ -518,6 +573,9 @@
   routeCache.set(activeKey, activeState);
   markInitialStyles(activeKey);
   updateNavigation(activeKey);
+
+  document.addEventListener('pointerover', prefetchNavigationLink, { passive: true });
+  document.addEventListener('focusin', prefetchNavigationLink);
 
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
